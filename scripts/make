@@ -39,12 +39,14 @@ REQUIRED_STRUCTURE = [
     "chapters/04-ai-gateway-governance.md",
     "chapters/05-observability-autoscaling-sre.md",
     "chapters/06-capstone-siamshield-ai.md",
+    "chapters/07-cluster-training-kueue-dra-slurm.md",
     "labs/m1-foundations/verify_m1.sh",
     "labs/m2-k8s-gpu/verify_m2.sh",
     "labs/m3-vllm/verify_m3.sh",
     "labs/m4-gateway/verify_m4.sh",
     "labs/m5-observability-sre/verify_m5.sh",
     "labs/m6-capstone-siamshield/verify_capstone.sh",
+    "labs/m7-cluster-training/verify_m7.sh",
     "labs/optional-cloud-aws/verify_aws_optional.sh",
     "dist",
 ]
@@ -138,6 +140,7 @@ def execute_target(target: str, cwd: Path, repo_root: Path, dry_run: bool) -> in
             (["bash", str(repo_root / "labs/m4-gateway/verify_m4.sh")], {"VERIFY_MODE": "static"}),
             (["bash", str(repo_root / "labs/m5-observability-sre/verify_m5.sh")], {"VERIFY_MODE": "static"}),
             (["bash", str(repo_root / "labs/m6-capstone-siamshield/verify_capstone.sh"), "--target", "examples"], {"VERIFY_MODE": "static"}),
+            (["bash", str(repo_root / "labs/m7-cluster-training/verify_m7.sh")], {"VERIFY_MODE": "static"}),
             (["bash", str(repo_root / "labs/optional-cloud-aws/verify_aws_optional.sh")], {"VERIFY_MODE": "static"}),
         ]
         for cmd, env in checks:
@@ -155,6 +158,7 @@ def execute_target(target: str, cwd: Path, repo_root: Path, dry_run: bool) -> in
             ["bash", str(repo_root / "labs/m4-gateway/verify_m4.sh")],
             ["bash", str(repo_root / "labs/m5-observability-sre/verify_m5.sh")],
             ["bash", str(repo_root / "labs/m6-capstone-siamshield/verify_capstone.sh")],
+            ["bash", str(repo_root / "labs/m7-cluster-training/verify_m7.sh")],
         ]
         for cmd in checks:
             rc = run_step(cmd, repo_root, dry_run, env={"VERIFY_MODE": "cluster"})

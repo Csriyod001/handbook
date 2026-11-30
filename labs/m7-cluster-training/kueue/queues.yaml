@@ -1,0 +1,159 @@
+# ==============================================================================
+# Module 7 (M7): Kubernetes Kueue Multi-Tenant Queues & Cohort Borrowing
+# Namespace: ai-platform | Cohort: gpu-shared-cohort
+# Supports both Cloud L4 GPU (gpu-l4-flavor) and Local 16GB Kind (cpu-local-flavor)
+# ==============================================================================
+apiVersion: kueue.x-k8s.io/v1beta1
+kind: ResourceFlavor
+metadata:
+  name: gpu-l4-flavor
+  labels:
+    app.kubernetes.io/part-of: ai-infra-handbook
+    app.kubernetes.io/component: kueue-scheduling
+spec:
+  nodeLabels:
+    accelerator: nvidia-l4
+  tolerations:
+    - key: nvidia.com/gpu
+      operator: Exists
+      effect: NoSchedule
+---
+apiVersion: kueue.x-k8s.io/v1beta1
+kind: ResourceFlavor
+metadata:
+  name: cpu-local-flavor
+  labels:
+    app.kubernetes.io/part-of: ai-infra-handbook
+    app.kubernetes.io/component: kueue-scheduling
+spec:
+  nodeLabels:
+    kubernetes.io/os: linux
+---
+apiVersion: kueue.x-k8s.io/v1beta1
+kind: WorkloadPriorityClass
+metadata:
+  name: training-high-priority
+  labels:
+    app.kubernetes.io/part-of: ai-infra-handbook
+value: 1000
+description: "High-priority production LLM fine-tuning and scheduled training runs (can reclaim cohort quota)"
+---
+apiVersion: kueue.x-k8s.io/v1beta1
+kind: WorkloadPriorityClass
+metadata:
+  name: research-low-priority
+  labels:
+    app.kubernetes.io/part-of: ai-infra-handbook
+value: 100
+description: "Exploratory evaluation sweeps and preemptible research experiments"
+---
+apiVersion: kueue.x-k8s.io/v1beta1
+kind: ClusterQueue
+metadata:
+  name: training-team-cq
+  labels:
+    app.kubernetes.io/part-of: ai-infra-handbook
+spec:
+  namespaceSelector: {}
+  cohort: gpu-shared-cohort
+  queueingStrategy: BestEffortFIFO
+  preemption:
+    reclaimWithinCohort: Any
+    withinClusterQueue: LowerPriority
+    borrowWithinCohort:
+      policy: Never
+  resourceGroups:
+    - coveredResources: ["cpu", "memory", "nvidia.com/gpu"]
+      flavors:
+        - name: gpu-l4-flavor
+          resources:
+            - name: "cpu"
+              nominalQuota: "16"
+              borrowingLimit: "8"
+              lendingLimit: "8"
+            - name: "memory"
+              nominalQuota: "64Gi"
+              borrowingLimit: "32Gi"
+              lendingLimit: "32Gi"
+            - name: "nvidia.com/gpu"
+              nominalQuota: "4"
+              borrowingLimit: "2"
+              lendingLimit: "2"
+    - coveredResources: ["cpu", "memory"]
+      flavors:
+        - name: cpu-local-flavor
+          resources:
+            - name: "cpu"
+              nominalQuota: "4"
+              borrowingLimit: "2"
+              lendingLimit: "2"
+            - name: "memory"
+              nominalQuota: "8Gi"
+              borrowingLimit: "4Gi"
+              lendingLimit: "4Gi"
+---
+apiVersion: kueue.x-k8s.io/v1beta1
+kind: ClusterQueue
+metadata:
+  name: research-team-cq
+  labels:
+    app.kubernetes.io/part-of: ai-infra-handbook
+spec:
+  namespaceSelector: {}
+  cohort: gpu-shared-cohort
+  queueingStrategy: BestEffortFIFO
+  preemption:
+    reclaimWithinCohort: Any
+    withinClusterQueue: LowerPriority
+    borrowWithinCohort:
+      policy: LowerPriority
+      maxPriorityThreshold: 500
+  resourceGroups:
+    - coveredResources: ["cpu", "memory", "nvidia.com/gpu"]
+      flavors:
+        - name: gpu-l4-flavor
+          resources:
+            - name: "cpu"
+              nominalQuota: "8"
+              borrowingLimit: "16"
+              lendingLimit: "8"
+            - name: "memory"
+              nominalQuota: "32Gi"
+              borrowingLimit: "64Gi"
+              lendingLimit: "32Gi"
+            - name: "nvidia.com/gpu"
+              nominalQuota: "2"
+              borrowingLimit: "4"
+              lendingLimit: "2"
+    - coveredResources: ["cpu", "memory"]
+      flavors:
+        - name: cpu-local-flavor
+          resources:
+            - name: "cpu"
+              nominalQuota: "2"
+              borrowingLimit: "4"
+              lendingLimit: "2"
+            - name: "memory"
+              nominalQuota: "4Gi"
+              borrowingLimit: "8Gi"
+              lendingLimit: "4Gi"
+---
+apiVersion: kueue.x-k8s.io/v1beta1
+kind: LocalQueue
+metadata:
+  name: training-team-lq
+  namespace: ai-platform
+  labels:
+    app.kubernetes.io/part-of: ai-infra-handbook
+spec:
+  clusterQueue: training-team-cq
+---
+apiVersion: kueue.x-k8s.io/v1beta1
+kind: LocalQueue
+metadata:
+  name: research-team-lq
+  namespace: ai-platform
+  labels:
+    app.kubernetes.io/part-of: ai-infra-handbook
+spec:
+  clusterQueue: research-team-cq

@@ -35,7 +35,7 @@ init-cache: ## สร้างโฟลเดอร์กลางสำหร�
 check-env: init-cache ## ตรวจสอบความพร้อมของเครื่อง (RAM, GPU, Disk, Docker, kind, kubectl, helm, tofu, uv)
 	@bash scripts/check-env.sh
 
-verify-structure: ## ตรวจสอบความครบถ้วนของบทเรียนที่ 0–6 และแล็บทุกโมดูลใน Repository
+verify-structure: ## ตรวจสอบความครบถ้วนของบทเรียนที่ 0–7 และแล็บทุกโมดูลใน Repository
 	@MISSING=0; \
 	for path in \
 		"README.md" \
@@ -50,12 +50,14 @@ verify-structure: ## ตรวจสอบความครบถ้วนข�
 		"chapters/04-ai-gateway-governance.md" \
 		"chapters/05-observability-autoscaling-sre.md" \
 		"chapters/06-capstone-siamshield-ai.md" \
+		"chapters/07-cluster-training-kueue-dra-slurm.md" \
 		"labs/m1-foundations/verify_m1.sh" \
 		"labs/m2-k8s-gpu/verify_m2.sh" \
 		"labs/m3-vllm/verify_m3.sh" \
 		"labs/m4-gateway/verify_m4.sh" \
 		"labs/m5-observability-sre/verify_m5.sh" \
 		"labs/m6-capstone-siamshield/verify_capstone.sh" \
+		"labs/m7-cluster-training/verify_m7.sh" \
 		"labs/optional-cloud-aws/verify_aws_optional.sh" \
 		"dist"; do \
 		if [ -e "$$path" ]; then \
@@ -67,7 +69,7 @@ verify-structure: ## ตรวจสอบความครบถ้วนข�
 	done; \
 	if [ "$$MISSING" -eq 0 ]; then \
 		echo "--------------------------------------------------------------------------------"; \
-		echo "  [SUCCESS] บทที่ 0–6 และแล็บ M1–M6 + Optional AWS พร้อมใช้งานครบสมบูรณ์ 100%!"; \
+		echo "  [SUCCESS] บทที่ 0–7 และแล็บ M1–M7 + Optional AWS พร้อมใช้งานครบสมบูรณ์ 100%!"; \
 		echo "--------------------------------------------------------------------------------"; \
 	else \
 		exit 1; \
@@ -92,6 +94,7 @@ verify-static: check-env verify-structure ## ตรวจสคริปต์�
 	@VERIFY_MODE=static bash labs/m4-gateway/verify_m4.sh
 	@VERIFY_MODE=static bash labs/m5-observability-sre/verify_m5.sh
 	@VERIFY_MODE=static bash labs/m6-capstone-siamshield/verify_capstone.sh --target examples
+	@VERIFY_MODE=static bash labs/m7-cluster-training/verify_m7.sh
 	@VERIFY_MODE=static bash labs/optional-cloud-aws/verify_aws_optional.sh
 
 verify-cluster: check-env ## ตรวจ Runtime, OpenTofu, Helm, Container และ Endpoint จริงบน Kind/Cluster
@@ -100,6 +103,7 @@ verify-cluster: check-env ## ตรวจ Runtime, OpenTofu, Helm, Container แ
 	@VERIFY_MODE=cluster bash labs/m4-gateway/verify_m4.sh
 	@VERIFY_MODE=cluster bash labs/m5-observability-sre/verify_m5.sh
 	@VERIFY_MODE=cluster bash labs/m6-capstone-siamshield/verify_capstone.sh
+	@VERIFY_MODE=cluster bash labs/m7-cluster-training/verify_m7.sh
 
 verify-all: verify-static ## รันชุดตรวจสอบอัตโนมัติทุกโมดูล (Alias ของ verify-static)
 

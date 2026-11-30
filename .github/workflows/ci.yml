@@ -126,8 +126,9 @@ jobs:
       - name: Install PyYAML
         run: pip install pyyaml
 
-      - name: Run Static & 51-Test E2E Suite
+      - name: Run Static (M1-M7 + Optional AWS) & 51-Test E2E Suite
         run: |
           python3 scripts/make verify-static
+          VERIFY_MODE=static bash labs/m7-cluster-training/verify_m7.sh
           python3 scripts/build_manuscript.py --check
           python3 tests/e2e/test_runner.py

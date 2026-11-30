@@ -2,7 +2,7 @@
 
 เอกสารฉบับนี้คือ **Single Source of Truth (SSOT)** สำหรับการเขียนเนื้อหาทุกบทใน `chapters/` และการพัฒนาโค้ดปฏิบัติการทุกโมดูลใน `labs/` ของหนังสือคู่มือเชิงปฏิบัติการ **"Zero to Mid-Level-Capable AI Platform & AI Infrastructure Engineering Handbook (12-Week Competency-Based Roadmap)"**
 
-ผู้เขียนและผู้พัฒนาโค้ดในทุกบท (Chapters 00–06) และทุกแล็บ (`labs/m1-foundations` ถึง `labs/m6-capstone-siamshield`) **ต้องยึดถือโครงสร้าง ชื่อตัวแปร พอร์ต ชื่อโมเดล ชื่อ Prometheus Metrics และกฎความถูกต้องทางวิศวกรรมในเอกสารนี้ตรงกัน 100%** ห้ามตั้งชื่อต่างกันข้ามบทโดยเด็ดขาด
+ผู้เขียนและผู้พัฒนาโค้ดในทุกบท (Chapters 00–07) และทุกแล็บ (`labs/m1-foundations` ถึง `labs/m7-cluster-training`) **ต้องยึดถือโครงสร้าง ชื่อตัวแปร พอร์ต ชื่อโมเดล ชื่อ Prometheus Metrics และกฎความถูกต้องทางวิศวกรรมในเอกสารนี้ตรงกัน 100%** ห้ามตั้งชื่อต่างกันข้ามบทโดยเด็ดขาด
 
 ---
 
@@ -21,7 +21,8 @@ ai-infra-handbook/
 │   ├── 03-vllm-serving-optimization.md    # บทที่ 3 (W5-W6): vLLM V1 Internals, PagedAttention, APC, Quantization & Benchmarking
 │   ├── 04-ai-gateway-governance.md        # บทที่ 4 (W7-W8): LiteLLM Proxy, Virtual Keys, Redis Cache, Fallbacks, PDPA & K8s EPP
 │   ├── 05-observability-autoscaling-sre.md# บทที่ 5 (W9-W10): Prometheus/Grafana, DCGM, vLLM V1 Metrics, KEDA & Incident Drill
-│   └── 06-capstone-siamshield-ai.md       # บทที่ 6 (W11-W12): Capstone Design Doc, Two-Tier Platform, Chaos & Interview Defense
+│   ├── 06-capstone-siamshield-ai.md       # บทที่ 6 (W11-W12): Capstone Design Doc, Two-Tier Platform, Chaos & Interview Defense
+│   └── 07-cluster-training-kueue-dra-slurm.md # บทที่ 7 (W19-W21): AI Cluster Scheduling & Training Infra (Kueue, DRA, Slurm)
 ├── labs/                                  # โค้ดปฏิบัติการจริง, Starter Scaffolds, Manifests และสคริปต์ตรวจผลลัพธ์
 │   ├── m1-foundations/                    # แล็บ Module 1 (Dockerfile, FastAPI Bounded Queue, OpenTofu, Trivy CI)
 │   ├── m2-k8s-gpu/                        # แล็บ Module 2 (Helm Chart, Startup/Readiness Probes, VRAM Calculator, Time-slicing)
@@ -29,6 +30,7 @@ ai-infra-handbook/
 │   ├── m4-gateway/                        # แล็บ Module 4 (LiteLLM Config, Mock vLLM Server + Dockerfile, PDPA Guardrail, GAIE v1 & NetworkPolicy; symlinked as m4-ai-gateway)
 │   ├── m5-observability-sre/              # แล็บ Module 5 (Grafana Dashboard JSON, Alert Rules, KEDA ScaledObject, Live/Sim Chaos Script & docs/)
 │   ├── m6-capstone-siamshield/            # แล็บ Module 6 (End-to-End Project SiamShield AI: Multi-Tier Realtime + Batch Platform)
+│   ├── m7-cluster-training/               # แล็บ Module 7 (Kueue Queues & Sample Jobs, Kubernetes DRA, Slurm-in-Docker Sim, ADR-005)
 │   └── optional-cloud-aws/                # แล็บเสริม Cloud AWS (S3 Model Cache, ECR, IAM, Budgets & Optional g6.xlarge Spot + Auto-Terminate)
 └── dist/                                  # ไฟล์หนังสือฉบับรวมเล่มสมบูรณ์ (Compiled Complete Handbook Artifacts)
 ```
@@ -37,7 +39,7 @@ ai-infra-handbook/
 
 ## 2. โครงสร้างบังคับของทุกบทใน `chapters/` (Mandatory Chapter Template)
 
-ทุกบทเรียนตั้งแต่บทที่ 1 ถึงบทที่ 6 (`chapters/01-*.md` ถึง `chapters/06-*.md`) **ต้องมีความยาวและความลึกระดับหนังสือเรียนเชิงวิศวกรรม (Textbook-Grade Engineering Depth)** ห้ามเขียนสรุปย่อแบบสไลด์หรือเขียนข้ามขั้นตอน และต้องประกอบด้วย **8 หัวข้อบังคับตามลำดับต่อไปนี้ครบทุกบท**:
+ทุกบทเรียนตั้งแต่บทที่ 1 ถึงบทที่ 7 (`chapters/01-*.md` ถึง `chapters/07-*.md`) **ต้องมีความยาวและความลึกระดับหนังสือเรียนเชิงวิศวกรรม (Textbook-Grade Engineering Depth)** ห้ามเขียนสรุปย่อแบบสไลด์หรือเขียนข้ามขั้นตอน และต้องประกอบด้วย **8 หัวข้อบังคับตามลำดับต่อไปนี้ครบทุกบท**:
 
 ### หัวข้อที่ 1: Chapter Overview & Learning Objectives (ภาพรวมและเป้าหมายเชิงสมรรถนะ)
 - ระบุสัปดาห์ที่เรียน (Week), เวลาที่ใช้ (15 ชม./สัปดาห์: ทฤษฎี 4 ชม. + Lab/Optimization 9 ชม. + Documentation/Review 2 ชม.)
@@ -57,6 +59,7 @@ ai-infra-handbook/
   - สูตรคำนวณ **Cache Hit Savings, Retry Amplification Factor และ Tail-Latency Hedging** (บทที่ 4)
   - สูตร **PromQL Histograms (`histogram_quantile`), KEDA Scaling Thresholds และ Error Budget Burn Rate** (บทที่ 5)
   - สูตร **Multi-Tier Latency Budget Breakdown & Capacity Planning** (บทที่ 6)
+  - สูตร **Effective Training Goodput, Young-Daly Checkpoint Interval, Cohort Borrowing & Ring-AllReduce Communication Volume** (บทที่ 7)
 - ต้องมี **ตารางเปรียบเทียบทางเลือก (Trade-off Matrix)** อย่างน้อย 1 ตารางในทุกบท
 
 ### หัวข้อที่ 4: Step-by-Step Hands-On Lab (แล็บปฏิบัติการแยก 2 เส้นทางชัดเจน)

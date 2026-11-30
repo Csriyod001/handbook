@@ -1,0 +1,105 @@
+# ==============================================================================
+# Module 7 (M7): Kubernetes Dynamic Resource Allocation (DRA) Example
+# API: resource.k8s.io/v1beta1 (DeviceClass + ResourceClaimTemplate + Pod)
+#
+# Comparison vs M2 Device Plugin Time-Slicing (labs/m2-k8s-gpu/gpu-time-slicing-config.yaml):
+#   - M2 Device Plugin: Exposes opaque integer count `nvidia.com/gpu: 4` per node;
+#     all pods share identical time-slicing config without per-job attribute filters.
+#   - M7 Kubernetes DRA: Uses structured parameters & CEL selectors (`DeviceClass` +
+#     `ResourceClaimTemplate`) so workloads can select exact GPU attributes (driver,
+#     VRAM capacity, architecture, or MIG/MPS slice config) cleanly per claim.
+# ==============================================================================
+apiVersion: resource.k8s.io/v1beta1
+kind: DeviceClass
+metadata:
+  name: gpu.nvidia.com
+  labels:
+    app.kubernetes.io/part-of: ai-infra-handbook
+    app.kubernetes.io/component: dra-device-class
+spec:
+  selectors:
+    - cel:
+        expression: 'device.driver == "gpu.nvidia.com"'
+---
+apiVersion: resource.k8s.io/v1beta1
+kind: ResourceClaimTemplate
+metadata:
+  name: l4-gpu-claim-template
+  namespace: ai-platform
+  labels:
+    app.kubernetes.io/part-of: ai-infra-handbook
+    app.kubernetes.io/component: dra-claim-template
+spec:
+  spec:
+    devices:
+      requests:
+        - name: single-l4-gpu
+          deviceClassName: gpu.nvidia.com
+          allocationMode: ExactCount
+          count: 1
+          selectors:
+            - cel:
+                expression: 'device.attributes["gpu.nvidia.com"].memory >= quantity("20Gi")'
+---
+apiVersion: v1
+kind: Pod
+metadata:
+  name: dra-training-worker
+  namespace: ai-platform
+  labels:
+    app.kubernetes.io/part-of: ai-infra-handbook
+    app: dra-training-worker
+spec:
+  restartPolicy: Never
+  terminationGracePeriodSeconds: 60
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+    runAsGroup: 10001
+    fsGroup: 10001
+    seccompProfile:
+      type: RuntimeDefault
+  resourceClaims:
+    - name: gpu-claim
+      resourceClaimTemplateName: l4-gpu-claim-template
+  containers:
+    - name: dra-worker
+      image: python:3.12.8-slim
+      imagePullPolicy: IfNotPresent
+      command:
+        - /bin/sh
+        - -c
+        - |
+          echo "[DRA] Worker started with HF_HOME=${HF_HOME}, VLLM_CACHE_ROOT=${VLLM_CACHE_ROOT}"
+          sleep 5
+      env:
+        - name: HF_HOME
+          value: /cache/huggingface
+        - name: VLLM_CACHE_ROOT
+          value: /tmp/vllm-cache
+      resources:
+        requests:
+          cpu: "250m"
+          memory: "256Mi"
+        limits:
+          cpu: "500m"
+          memory: "512Mi"
+        claims:
+          - name: gpu-claim
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+      volumeMounts:
+        - name: hf-cache
+          mountPath: /cache/huggingface
+        - name: tmp-dir
+          mountPath: /tmp
+  volumes:
+    - name: hf-cache
+      persistentVolumeClaim:
+        claimName: hf-model-cache-pvc
+    - name: tmp-dir
+      emptyDir:
+        sizeLimit: 256Mi

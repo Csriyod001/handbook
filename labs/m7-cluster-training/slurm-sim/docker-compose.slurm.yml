@@ -1,0 +1,72 @@
+# ==============================================================================
+# Module 7 (M7): Lightweight Slurm-in-Docker Simulation (16GB RAM Safe)
+# Reference: https://github.com/giovtorres/slurm-docker-cluster
+# Usage:
+#   docker compose -f labs/m7-cluster-training/slurm-sim/docker-compose.slurm.yml up -d
+#   docker exec -it m7-slurmctld sinfo
+#   docker exec -it m7-slurmctld sbatch /data/submit_mock_train.sbatch
+#   docker exec -it m7-slurmctld squeue
+#   docker exec -it m7-slurmctld scontrol update NodeName=c1 State=DRAIN Reason="GPU Xid 79"
+# ==============================================================================
+services:
+  slurmctld:
+    image: giovtorres/slurm-docker-cluster:23.02.7
+    container_name: m7-slurmctld
+    hostname: slurmctld
+    command: ["slurmctld"]
+    mem_limit: 512m
+    environment:
+      HF_HOME: /cache/huggingface
+      VLLM_CACHE_ROOT: /tmp/vllm-cache
+    volumes:
+      - etc_munge:/etc/munge
+      - etc_slurm:/etc/slurm
+      - slurm_jobdir:/data
+      - ./submit_mock_train.sbatch:/data/submit_mock_train.sbatch:ro
+    networks:
+      - slurm-net
+
+  c1:
+    image: giovtorres/slurm-docker-cluster:23.02.7
+    container_name: m7-slurm-c1
+    hostname: c1
+    command: ["slurmd"]
+    mem_limit: 512m
+    depends_on:
+      - slurmctld
+    environment:
+      HF_HOME: /cache/huggingface
+      VLLM_CACHE_ROOT: /tmp/vllm-cache
+    volumes:
+      - etc_munge:/etc/munge
+      - etc_slurm:/etc/slurm
+      - slurm_jobdir:/data
+    networks:
+      - slurm-net
+
+  c2:
+    image: giovtorres/slurm-docker-cluster:23.02.7
+    container_name: m7-slurm-c2
+    hostname: c2
+    command: ["slurmd"]
+    mem_limit: 512m
+    depends_on:
+      - slurmctld
+    environment:
+      HF_HOME: /cache/huggingface
+      VLLM_CACHE_ROOT: /tmp/vllm-cache
+    volumes:
+      - etc_munge:/etc/munge
+      - etc_slurm:/etc/slurm
+      - slurm_jobdir:/data
+    networks:
+      - slurm-net
+
+volumes:
+  etc_munge:
+  etc_slurm:
+  slurm_jobdir:
+
+networks:
+  slurm-net:
+    driver: bridge

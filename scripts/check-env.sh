@@ -105,12 +105,14 @@ for path in \
   "chapters/04-ai-gateway-governance.md" \
   "chapters/05-observability-autoscaling-sre.md" \
   "chapters/06-capstone-siamshield-ai.md" \
+  "chapters/07-cluster-training-kueue-dra-slurm.md" \
   "labs/m1-foundations" \
   "labs/m2-k8s-gpu" \
   "labs/m3-vllm" \
   "labs/m4-gateway" \
   "labs/m5-observability-sre" \
   "labs/m6-capstone-siamshield" \
+  "labs/m7-cluster-training" \
   "labs/optional-cloud-aws" \
   "dist"; do
   if [ -e "$path" ]; then
@@ -123,7 +125,7 @@ done
 
 if [ "$MISSING" -eq 0 ]; then
   echo "--------------------------------------------------------------------------------"
-  echo "  [SUCCESS] โครงสร้างบทที่ 0–6 และแล็บ M1–M6 + Optional AWS ครบถ้วนสมบูรณ์ 100%!"
+  echo "  [SUCCESS] โครงสร้างบทที่ 0–7 และแล็บ M1–M7 + Optional AWS ครบถ้วนสมบูรณ์ 100%!"
   echo "--------------------------------------------------------------------------------"
 else
   exit 1

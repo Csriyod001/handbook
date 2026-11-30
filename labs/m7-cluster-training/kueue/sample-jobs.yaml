@@ -1,0 +1,176 @@
+# ==============================================================================
+# Module 7 (M7): Kueue Sample Jobs (High-Priority Training vs Low-Priority Research)
+# Canonical Guardrails:
+#   - Namespace: ai-platform
+#   - Security: runAsNonRoot: true, runAsUser: 10001, readOnlyRootFilesystem: true
+#   - Cache: HF_HOME=/cache/huggingface (hf-model-cache-pvc), VLLM_CACHE_ROOT=/tmp/vllm-cache
+#   - Images: Pinned python:3.12.8-slim (NO unpinned tag)
+#   - Note: Local 16GB Kind uses lightweight CPU/RAM limits; on Cloud L4 add `nvidia.com/gpu: "1"`
+# ==============================================================================
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: training-llm-finetune-high
+  namespace: ai-platform
+  labels:
+    app.kubernetes.io/part-of: ai-infra-handbook
+    kueue.x-k8s.io/queue-name: training-team-lq
+    kueue.x-k8s.io/priority-class: training-high-priority
+spec:
+  suspend: true
+  parallelism: 2
+  completions: 2
+  backoffLimit: 3
+  template:
+    metadata:
+      labels:
+        app: training-llm-finetune-high
+    spec:
+      restartPolicy: OnFailure
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: trainer
+          image: python:3.12.8-slim
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -c
+            - |
+              python3 -c '
+              import os, signal, sys, time
+              ckpt_path = os.path.join(os.environ["CHECKPOINT_DIR"], "latest_step.txt")
+              os.makedirs(os.environ["CHECKPOINT_DIR"], exist_ok=True)
+              def handle_sigterm(signum, frame):
+                  with open(ckpt_path, "w", encoding="utf-8") as f:
+                      f.write("checkpoint_saved_on_sigterm\n")
+                  print("[HIGH] SIGTERM received; saved checkpoint cleanly.", flush=True)
+                  sys.exit(0)
+              signal.signal(signal.SIGTERM, handle_sigterm)
+              for step in range(1, 6):
+                  print(f"[HIGH] step={step}/5 hf_home={os.environ[\"HF_HOME\"]}", flush=True)
+                  time.sleep(2)
+              print("[HIGH] Training job completed.", flush=True)
+              '
+          env:
+            - name: HF_HOME
+              value: /cache/huggingface
+            - name: VLLM_CACHE_ROOT
+              value: /tmp/vllm-cache
+            - name: CHECKPOINT_DIR
+              value: /tmp/checkpoints
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+              # nvidia.com/gpu: "1"  # Uncomment on Cloud L4 GPU Path
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: hf-cache
+              mountPath: /cache/huggingface
+            - name: tmp-dir
+              mountPath: /tmp
+      volumes:
+        - name: hf-cache
+          persistentVolumeClaim:
+            claimName: hf-model-cache-pvc
+        - name: tmp-dir
+          emptyDir:
+            sizeLimit: 256Mi
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: research-eval-sweep-low
+  namespace: ai-platform
+  labels:
+    app.kubernetes.io/part-of: ai-infra-handbook
+    kueue.x-k8s.io/queue-name: research-team-lq
+    kueue.x-k8s.io/priority-class: research-low-priority
+spec:
+  suspend: true
+  parallelism: 2
+  completions: 2
+  backoffLimit: 2
+  template:
+    metadata:
+      labels:
+        app: research-eval-sweep-low
+    spec:
+      restartPolicy: OnFailure
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: evaluator
+          image: python:3.12.8-slim
+          imagePullPolicy: IfNotPresent
+          command:
+            - /bin/sh
+            - -c
+            - |
+              python3 -c '
+              import os, signal, sys, time
+              ckpt_path = os.path.join(os.environ["CHECKPOINT_DIR"], "research_preempt.txt")
+              os.makedirs(os.environ["CHECKPOINT_DIR"], exist_ok=True)
+              def handle_sigterm(signum, frame):
+                  with open(ckpt_path, "w", encoding="utf-8") as f:
+                      f.write("preempted_checkpoint_saved\n")
+                  print("[LOW] SIGTERM received (preempted); checkpoint flushed.", flush=True)
+                  sys.exit(0)
+              signal.signal(signal.SIGTERM, handle_sigterm)
+              for step in range(1, 16):
+                  print(f"[LOW] sweep_step={step}/15 hf_home={os.environ[\"HF_HOME\"]}", flush=True)
+                  time.sleep(2)
+              print("[LOW] Research sweep completed.", flush=True)
+              '
+          env:
+            - name: HF_HOME
+              value: /cache/huggingface
+            - name: VLLM_CACHE_ROOT
+              value: /tmp/vllm-cache
+            - name: CHECKPOINT_DIR
+              value: /tmp/checkpoints
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+              # nvidia.com/gpu: "1"  # Uncomment on Cloud L4 GPU Path
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: hf-cache
+              mountPath: /cache/huggingface
+            - name: tmp-dir
+              mountPath: /tmp
+      volumes:
+        - name: hf-cache
+          persistentVolumeClaim:
+            claimName: hf-model-cache-pvc
+        - name: tmp-dir
+          emptyDir:
+            sizeLimit: 256Mi
