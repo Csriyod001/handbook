@@ -1,6 +1,8 @@
 # AI Infrastructure & Platform Engineering Handbook
 ### Zero to Mid-Level-Capable in 12 Weeks (Competency-Based Roadmap & Hands-On Labs)
 
+> 🌐 **Language:** **ภาษาไทย (หลัก)** | [English Showcase](./README.en.md) | [High-Scale System Design Playbooks](./docs/system-design-playbooks.md)
+
 [![Track](https://img.shields.io/badge/Primary_Track-GPU_Serving_%26_vLLM_on_K8s-0066CC?style=for-the-badge)](#)
 [![Secondary Track](https://img.shields.io/badge/Secondary_Track-Enterprise_AI_Gateway_%26_SRE-009966?style=for-the-badge)](#)
 [![Local Hardware](https://img.shields.io/badge/Local_Lab-16GB_Safe_%2F_32GB%2BRTX4050-FF9900?style=for-the-badge)](#)

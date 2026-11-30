@@ -1,7 +1,8 @@
 # 24-Week Hybrid Pathway: AI Infrastructure & Platform Engineering
 
 > **เส้นทางฝึกปฏิบัติ 24 สัปดาห์ (8 บล็อก × 3 สัปดาห์ | 12–15 ชม./สัปดาห์ = 288–360 ชม.)**  
-> ผสานเนื้อหาและแล็บมาตรฐานใน `ai-infra-handbook` (Core 12-Week Competency Roadmap) เข้ากับ **Free External Simulators & Unseen Incident Drills** จากแหล่งทางการ เพื่อปั้นทักษะจากพื้นฐานสู่ระดับ **Mid-Level-Capable AI Platform / AI Infrastructure Engineer** โดยใช้เส้นทาง **`No-GPU Local Path ($0 — 16GB RAM Safe)`** เป็นหลัก (85–90% ของเวลาเรียน) และเสริม Cloud L4 GPU เฉพาะช่วง Benchmark
+> ผสานเนื้อหาและแล็บมาตรฐานใน `ai-infra-handbook` (Core 12-Week Competency Roadmap) เข้ากับ **Free External Simulators & Unseen Incident Drills** จากแหล่งทางการ เพื่อปั้นทักษะจากพื้นฐานสู่ระดับ **Mid-Level-Capable AI Platform / AI Infrastructure Engineer** โดยใช้เส้นทาง **`No-GPU Local Path ($0 — 16GB RAM Safe)`** เป็นหลัก (85–90% ของเวลาเรียน) และเสริม Cloud L4 GPU เฉพาะช่วง Benchmark  
+> **Portfolio & Interview Prep:** [`README.en.md`](./README.en.md) | [`docs/system-design-playbooks.md`](./docs/system-design-playbooks.md)
 
 ---
 
@@ -102,6 +103,7 @@
 - **Cluster + Workspace Pass:**
   - [ ] กรอกเอกสาร Workspace ครบ 5 ไฟล์ (`design-doc.md`, `capstone-optimization-report.md`, `capstone-runbook.md`, `capstone-postmortem.md`, `interview-defense-guide.md`) โดยไม่เหลือ `<TODO>`
   - [ ] รัน `VERIFY_MODE=cluster bash labs/m6-capstone-siamshield/verify_capstone.sh --target workspace` ได้คะแนน **100 / 100** (และไม่ติด Auto-Fail ทั้ง 3 ข้อ)
+  - [ ] ซ้อมรอบ Whiteboard System Design 45–60 นาที ด้วย [`docs/system-design-playbooks.md`](./docs/system-design-playbooks.md) และตรวจสอบหน้า Portfolio ภาษาอังกฤษ [`README.en.md`](./README.en.md) ก่อนยื่นสมัครงาน
 
 ---
 
