@@ -1,0 +1,29 @@
+# ==============================================================================
+# Optional 32GB RAM Overlay: LiteLLM Gateway OTel GenAI Tracing Patch
+# Applies OTLP gRPC export env vars to Deployment/litellm-gateway (`ai-platform`)
+# following OpenTelemetry GenAI Semantic Conventions:
+#   Gateway -> PDPA Guardrail -> Redis Cache -> vLLM Backend
+# Note: In litellm_config.yaml, enable `callbacks: ["otel"]` alongside
+#       `pdpa_guardrail.proxy_handler_instance` when using this overlay.
+# ==============================================================================
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: litellm-gateway
+  namespace: ai-platform
+spec:
+  template:
+    spec:
+      containers:
+        - name: litellm-gateway
+          env:
+            - name: OTEL_EXPORTER_OTLP_ENDPOINT
+              value: "http://otel-collector-svc.monitoring.svc.cluster.local:4317"
+            - name: OTEL_EXPORTER_OTLP_PROTOCOL
+              value: "grpc"
+            - name: OTEL_SERVICE_NAME
+              value: "litellm-gateway"
+            - name: OTEL_RESOURCE_ATTRIBUTES
+              value: "deployment.environment=local-32gb,service.namespace=ai-platform,gen_ai.system=vllm"
+            - name: LITELLM_OTEL_CALLBACKS
+              value: "otel"

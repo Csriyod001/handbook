@@ -521,3 +521,8 @@ VERIFY_MODE=cluster bash labs/m4-gateway/verify_m4.sh
    - URL: https://genai.owasp.org/llm-top-10/ และ https://llm-d.ai/  
    - ส่วนที่ควรอ่าน: *LLM02:2025 Sensitive Information Disclosure*, *LLM10:2025 Unbounded Consumption* และ `InferenceObjective` Routing (ใช้เวลาอ่าน ~2 ชั่วโมง | ฟรี)
 4. **[หนังสืออ้างอิงแนะนำ]** **Production Kubernetes** *(O'Reilly — NetworkPolicies & Ingress Security)* และ **AI Engineering** *(Chip Huyen, O'Reilly 2025 — Guardrails & Gateway Routing)*
+
+### Paired Free External Labs & Unseen Drills
+สำหรับผู้เรียนตามเส้นทาง [24-Week Hybrid Pathway](../PATHWAY_24_WEEKS.md) (Block 4: W10–W12) แนะนำให้ฝึกโจทย์ด้าน Traffic Routing, Security Isolation และสถาปัตยกรรมอ้างอิงเพิ่มเติมจาก:
+- **Killercoda:** https://killercoda.com/ — ฝึกโจทย์ **Gateway API & NetworkPolicies** เพื่อทดสอบการควบคุม Ingress/Egress Traffic และ Zero-Trust Isolation ระหว่าง Namespace
+- **NVIDIA AI Blueprints:** https://github.com/NVIDIA-AI-Blueprints และ https://build.nvidia.com/blueprints — ศึกษา Reference Architectures สำหรับ Enterprise AI Gateway, Guardrails และ Inference Routing ในระบบจริง

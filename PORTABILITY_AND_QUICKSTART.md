@@ -86,7 +86,22 @@ python3 scripts/make build-handbook
 
 ---
 
-## 5. Troubleshooting (การแก้ปัญหาที่พบบ่อย)
+## 5. Optional 32GB RAM Overlay: Live OTel GenAI Tracing (HP Victus Profile)
+
+สำหรับผู้เรียนที่ใช้เครื่อง **RAM 32GB** (เช่น HP Victus ที่ตั้ง `.wslconfig` `memory=22GB`) สามารถเปิดใช้งาน **Optional OTel + Tempo Overlay** ใน [`labs/m5-observability-sre/otel-32gb-overlay/`](./labs/m5-observability-sre/otel-32gb-overlay/README.md) เพื่อดู Trace แบบ End-to-End (`LiteLLM Gateway -> PDPA -> Redis -> vLLM`) ใน Grafana ได้ทันที *(ผู้เรียนที่ใช้เครื่อง 16GB RAM Safe ไม่ต้องเปิดใช้งาน Overlay นี้)*:
+
+```bash
+kubectl apply -f labs/m5-observability-sre/otel-32gb-overlay/tempo-lightweight.yaml
+kubectl apply -f labs/m5-observability-sre/otel-32gb-overlay/otel-collector.yaml
+kubectl patch deployment litellm-gateway -n ai-platform \
+  --patch-file labs/m5-observability-sre/otel-32gb-overlay/litellm-otel-patch.yaml
+```
+
+- ศึกษาพื้นฐาน OpenTelemetry เพิ่มเติมได้ฟรีที่ **Linux Foundation (`LFS148`)**: https://training.linuxfoundation.org/
+
+---
+
+## 6. Troubleshooting (การแก้ปัญหาที่พบบ่อย)
 
 1. **WSL2 มองเห็น RAM น้อยกว่า 16GB หรือ OOM ระหว่างรัน Kind:**
    ตรวจสอบ `%UserProfile%\.wslconfig` ฝั่ง Windows (สำหรับเครื่อง 32GB เช่น HP Victus ตั้ง `memory=22GB`, `processors=10`, `swap=4GB`) แล้วรัน `wsl --shutdown` ตามขั้นตอนใน [`chapters/00-onboarding-and-setup.md`](./chapters/00-onboarding-and-setup.md)

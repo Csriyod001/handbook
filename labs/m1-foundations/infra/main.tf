@@ -8,11 +8,18 @@
 
 resource "kind_cluster" "ai_platform_local" {
   name           = var.cluster_name
-  wait_for_ready = true
+  wait_for_ready = !var.enable_cilium_cni
 
   kind_config {
     kind        = "Cluster"
     api_version = "kind.x-k8s.io/v1alpha4"
+
+    dynamic "networking" {
+      for_each = var.enable_cilium_cni ? [1] : []
+      content {
+        disable_default_cni = true
+      }
+    }
 
     node {
       role = "control-plane"

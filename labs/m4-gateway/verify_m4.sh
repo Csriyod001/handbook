@@ -25,6 +25,7 @@ LITELLM_CFG="${SCRIPT_DIR}/litellm_config.yaml"
 K8S_MANIFEST="${SCRIPT_DIR}/k8s/gateway-stack.yaml"
 K8S_INF_EXT="${SCRIPT_DIR}/k8s/inference-extension-v1.yaml"
 K8S_NETPOL="${SCRIPT_DIR}/k8s/network-policies.yaml"
+K8S_KYVERNO="${SCRIPT_DIR}/k8s/kyverno-policies.yaml"
 K8S_ROUTE_MANIFEST="${SCRIPT_DIR}/k8s/gateway-api-route.yaml"
 ENV_EXAMPLE="${SCRIPT_DIR}/.env.example"
 ADR_FILE="${SCRIPT_DIR}/docs/adr-003-ai-gateway-and-inference-routing.md"
@@ -87,7 +88,9 @@ for req_file in \
   "${SCRIPT_DIR}/mock_vllm_server/Dockerfile" \
   "${K8S_INF_EXT}" \
   "${K8S_NETPOL}" \
+  "${K8S_KYVERNO}" \
   "${K8S_ROUTE_MANIFEST}" \
+  "${SCRIPT_DIR}/verify_netpol_live.sh" \
   "${ENV_EXAMPLE}"; do
   if [[ ! -f "${req_file}" ]]; then
     echo "[FAIL] Missing required M4 packaging file: ${req_file}" >&2
@@ -151,6 +154,33 @@ with open("${K8S_NETPOL}", "r", encoding="utf-8") as f:
     np_docs = [d for d in yaml.safe_load_all(f) if d is not None]
 assert len(np_docs) == 2 and all(d.get("kind") == "NetworkPolicy" for d in np_docs)
 
+with open("${K8S_KYVERNO}", "r", encoding="utf-8") as f:
+    kyv_docs = [d for d in yaml.safe_load_all(f) if d is not None]
+assert len(kyv_docs) == 3, f"Expected 3 Kyverno ClusterPolicies, got {len(kyv_docs)}"
+assert all(
+    d.get("apiVersion") == "kyverno.io/v1"
+    and d.get("kind") == "ClusterPolicy"
+    and d.get("spec", {}).get("validationFailureAction") == "Enforce"
+    for d in kyv_docs
+), "All Kyverno policies must be kyverno.io/v1 ClusterPolicy with Enforce"
+kyv_by_name = {d["metadata"]["name"]: d for d in kyv_docs}
+for pname in ("require-inference-nonroot-readonly", "require-vllm-revision-pinning", "disallow-latest-image-tag"):
+    assert pname in kyv_by_name, f"Missing Kyverno policy: {pname}"
+    rules = kyv_by_name[pname]["spec"]["rules"]
+    assert "ai-platform" in rules[0]["match"]["any"][0]["resources"]["namespaces"], f"{pname} must scope to ai-platform"
+
+nonroot_pat = kyv_by_name["require-inference-nonroot-readonly"]["spec"]["rules"][0]["validate"]["pattern"]["spec"]
+assert nonroot_pat["securityContext"]["runAsNonRoot"] is True
+assert nonroot_pat["securityContext"]["runAsUser"] == 10001
+assert nonroot_pat["containers"][0]["securityContext"]["allowPrivilegeEscalation"] is False
+assert nonroot_pat["containers"][0]["securityContext"]["readOnlyRootFilesystem"] is True
+
+rev_str = yaml.safe_dump(kyv_by_name["require-vllm-revision-pinning"])
+assert "vllm/vllm-openai" in rev_str and "--revision" in rev_str, "Revision pinning policy must check vllm/vllm-openai and --revision"
+
+latest_pat = kyv_by_name["disallow-latest-image-tag"]["spec"]["rules"][0]["validate"]["pattern"]["spec"]
+assert latest_pat["containers"][0]["image"] == "!*:latest"
+
 with open("${K8S_ROUTE_MANIFEST}", "r", encoding="utf-8") as f:
     route_docs = [d for d in yaml.safe_load_all(f) if d is not None]
 route_kinds = {d.get("kind") for d in route_docs}
@@ -190,6 +220,10 @@ epp = next(d for d in ext_docs if d.get("kind") == "Deployment" and d["metadata"
 assert epp["spec"]["template"]["spec"]["serviceAccountName"] == "vllm-qwen-epp-sa"
 PYEOF
 echo "[PASS] litellm_config.yaml, mock-vllm-server:1.0.0, ConfigMap/AST parity, core gateway-stack.yaml (14 docs), GAIE v1 inference-extension-v1.yaml (8 docs), NetworkPolicies (2 docs), and gateway-api-route.yaml verified."
+
+bash -n "${SCRIPT_DIR}/verify_netpol_live.sh"
+bash "${SCRIPT_DIR}/verify_netpol_live.sh" --dry-run >/dev/null
+echo "[PASS] verify_netpol_live.sh syntax and --dry-run verified."
 
 if command -v docker >/dev/null 2>&1 && docker --version >/dev/null 2>&1; then
   echo "[PASS] docker binary detected ($(docker --version | head -n 1))."

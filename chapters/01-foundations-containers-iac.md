@@ -306,13 +306,18 @@ docker rm -f ai-inference-test
 ```bash
 # (จากรากโปรเจกต์ ai-infra-handbook/)
 # Stage 1: สร้างคลัสเตอร์ Kind 3 โหนด (`ai-platform-local`) พร้อม extraMounts /cache/huggingface
+# โดย enable_cilium_cni = true (ค่าเริ่มต้น) จะปิด kindnetd (`disable_default_cni = true`) เพื่อรองรับ NetworkPolicy จริง
 cd labs/m1-foundations/infra
 tofu fmt -check
 tofu init -backend=false
 tofu validate
 tofu plan -var="enable_cloud_gpu_node=false"
 
-# Stage 2: หลังสั่ง tofu apply สร้าง Kind เสร็จแล้ว (ระบบจะสร้าง ./ai-platform-local-config ให้อัตโนมัติ)
+# ติดตั้ง Cilium CNI + Hubble Relay/UI หลัง Stage 1 (`tofu apply`) ก่อนเข้า Stage 2 เพื่อให้ Nodes พร้อมใช้งาน (Ready)
+bash install-cilium.sh --dry-run
+# bash install-cilium.sh
+
+# Stage 2: หลังสั่ง tofu apply และติดตั้ง Cilium เสร็จแล้ว (ระบบจะสร้าง ./ai-platform-local-config ให้อัตโนมัติ)
 # ให้สร้าง Namespaces และ hf-model-cache-pvc (หรือส่ง -var="kubeconfig_path=~/.kube/config" หากใช้ kind export kubeconfig)
 cd k8s-bootstrap
 tofu fmt -check
@@ -519,7 +524,7 @@ tofu destroy -auto-approve
 - `tests/test_main.py` — ชุดทดสอบ `pytest` 8 กรณีทดสอบ (รวมการตรวจ default `/cache/huggingface`, concurrent `/readyz`, HTTP `TestClient` เมื่อติดตั้ง FastAPI, และ HTTP 429 load shedding)
 - `Dockerfile` — Multi-stage build ด้วย `uv` + Non-root user (`UID 10001`) + `HF_HOME=/cache/huggingface` + `VLLM_CACHE_ROOT=/tmp/vllm-cache` (อิมเมจ `ai-inference-service:1.0.0`)
 - `Dockerfile.baseline` — ไฟล์เปรียบเทียบสำหรับโจทย์ Optimization (ยกเว้นใน `Trivy` `skip-files` ของ CI อย่างชัดเจน)
-- `infra/` และ `infra/k8s-bootstrap/` — โค้ด OpenTofu แบบ 2-Stage สำหรับคลัสเตอร์ `ai-platform-local`, Namespaces (`ai-platform`, `monitoring`, `gpu-operator`) และ `hf-model-cache-pvc`
+- `infra/` (รวม `install-cilium.sh`) และ `infra/k8s-bootstrap/` — โค้ด OpenTofu แบบ 2-Stage สำหรับคลัสเตอร์ `ai-platform-local`, Cilium CNI + Hubble Relay/UI, Namespaces (`ai-platform`, `monitoring`, `gpu-operator`) และ `hf-model-cache-pvc`
 - `.github/workflows/ci.yml` (ที่ root ของ Repository และใน `labs/m1-foundations/`) — สายพาน CI อัตโนมัติ (`pytest`, Docker build, `Trivy`, `OpenTofu`)
 - `docs/adr-001-container-and-model-cache-strategy.md` — เอกสาร ADR-001
 - `verify_m1.sh` — สคริปต์ตรวจสอบความถูกต้องของ Module 1 (`VERIFY_MODE=static|cluster`)
@@ -552,3 +557,9 @@ VERIFY_MODE=cluster bash labs/m1-foundations/verify_m1.sh
    - URL: https://trivy.dev/docs/ และ https://docs.github.com/en/actions  
    - ส่วนที่ควรอ่าน: *Trivy Container Image & Misconfiguration Scanning* (ใช้เวลาอ่าน ~2 ชั่วโมง | ฟรี)
 4. **[หนังสืออ้างอิงแนะนำ]** **AI Systems Performance Engineering** *(Chris Fregly, O'Reilly 2025 — บท OS/Docker/GPU Environment Tuning)* และ **Production Kubernetes** *(Josh Rosso et al., O'Reilly — บท Container Security & Resource Management)*
+
+### Paired Free External Labs & Unseen Drills
+สำหรับผู้เรียนตามเส้นทาง [24-Week Hybrid Pathway](../PATHWAY_24_WEEKS.md) (Block 1: W1–W3) แนะนำให้ฝึกโจทย์เสริมจาก Simulator ฟรีเพื่อซ้อมแก้ปัญหา Linux และ Container ที่ไม่เคยเห็นมาก่อน (Unseen Drills):
+- **iximiuz Labs:** https://labs.iximiuz.com/ — ฝึก Containers & Linux Networking (Namespaces, cgroups, Container Image Layers, Bridge/veth debugging)
+- **SadServers:** https://sadservers.com/ — ฝึกโจทย์ Linux Troubleshooting ระดับ **Easy (8–10 scenarios)** เพื่อสร้างความคล่องตัวด้าน Process, Port, Disk และ Permissions
+- **Linux Foundation Free Training:** https://training.linuxfoundation.org/ — ค้นหาหลักสูตร **LFS101** (*Introduction to Linux*) สำหรับทบทวนพื้นฐาน Linux System Administration

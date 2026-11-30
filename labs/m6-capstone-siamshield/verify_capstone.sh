@@ -41,6 +41,7 @@ CHAPTER_FILE="${REPO_ROOT}/chapters/06-capstone-siamshield-ai.md"
 K8S_STACK="${SCRIPT_DIR}/k8s/siamshield-platform.yaml"
 K8S_CRDS="${SCRIPT_DIR}/k8s/siamshield-crds.yaml"
 K8S_NETPOL="${REPO_ROOT}/labs/m4-gateway/k8s/network-policies.yaml"
+GITOPS_DIR="${SCRIPT_DIR}/gitops"
 SIMULATOR="${SCRIPT_DIR}/src/siamshield_simulator.py"
 DEFENSE_GUIDE="${SCRIPT_DIR}/docs/interview-defense-guide.md"
 
@@ -151,7 +152,7 @@ if grep -q "/root/\.cache/huggingface" "${K8S_STACK}"; then
   exit 1
 fi
 
-REPO_ROOT="${REPO_ROOT}" SIMULATOR="${SIMULATOR}" K8S_STACK="${K8S_STACK}" K8S_CRDS="${K8S_CRDS}" python3 - <<'PYEOF'
+REPO_ROOT="${REPO_ROOT}" SIMULATOR="${SIMULATOR}" K8S_STACK="${K8S_STACK}" K8S_CRDS="${K8S_CRDS}" GITOPS_DIR="${GITOPS_DIR}" python3 - <<'PYEOF'
 import ast
 import os
 import yaml
@@ -160,6 +161,7 @@ REPO_ROOT = os.environ["REPO_ROOT"]
 SIMULATOR = os.environ["SIMULATOR"]
 K8S_STACK = os.environ["K8S_STACK"]
 K8S_CRDS = os.environ["K8S_CRDS"]
+GITOPS_DIR = os.environ["GITOPS_DIR"]
 
 m4_cfg_path = f"{REPO_ROOT}/labs/m4-gateway/litellm_config.yaml"
 m4_pdpa_path = f"{REPO_ROOT}/labs/m4-gateway/mock_vllm_server/pdpa_guardrail.py"
@@ -259,6 +261,29 @@ assert 'pod=~"vllm-primary-.*"' in q_trig["metadata"]["query"]
 assert 'pod=~"vllm-primary-.*"' in kv_trig["metadata"]["query"]
 assert "server_id=" not in q_trig["metadata"]["query"]
 assert "server_id=" not in kv_trig["metadata"]["query"]
+
+with open(f"{GITOPS_DIR}/README.md", "r", encoding="utf-8") as f:
+    gitops_readme = f.read()
+assert "https://github.com/cnoe-io/idpbuilder" in gitops_readme, "gitops/README.md must reference CNOE idpbuilder"
+
+with open(f"{GITOPS_DIR}/root-app.yaml", "r", encoding="utf-8") as f:
+    root_app = yaml.safe_load(f)
+assert root_app["apiVersion"] == "argoproj.io/v1alpha1" and root_app["kind"] == "Application"
+assert root_app["metadata"]["namespace"] == "argocd"
+assert root_app["spec"]["source"]["path"] == "labs/m6-capstone-siamshield/gitops/apps"
+
+waves = {}
+for app_name in ("siamshield-core", "siamshield-netpol", "siamshield-kyverno", "siamshield-crds"):
+    with open(f"{GITOPS_DIR}/apps/{app_name}.yaml", "r", encoding="utf-8") as f:
+        app_doc = yaml.safe_load(f)
+    assert app_doc["apiVersion"] == "argoproj.io/v1alpha1" and app_doc["kind"] == "Application"
+    assert app_doc["spec"]["destination"]["namespace"] == "ai-platform"
+    waves[app_name] = int(app_doc["metadata"]["annotations"]["argocd.argoproj.io/sync-wave"])
+
+assert waves["siamshield-core"] < waves["siamshield-netpol"]
+assert waves["siamshield-core"] < waves["siamshield-kyverno"]
+assert waves["siamshield-netpol"] < waves["siamshield-crds"]
+assert waves["siamshield-kyverno"] < waves["siamshield-crds"]
 PYEOF
 
 if command -v kubectl >/dev/null 2>&1; then

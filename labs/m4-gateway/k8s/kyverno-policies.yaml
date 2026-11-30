@@ -1,0 +1,110 @@
+# ==============================================================================
+# Module 4 (M4) Optional Admission Policy Gate: Kyverno ClusterPolicies
+# Separate from `gateway-stack.yaml` (14 Core Zero-CRD docs preserved).
+# Enforces in namespace `ai-platform`:
+#   1. Non-root (UID 10001), allowPrivilegeEscalation: false, readOnlyRootFilesystem: true
+#   2. Model Supply Chain Pinning (--revision) on `vllm/vllm-openai` containers
+#   3. Disallow `:latest` image tags
+# ==============================================================================
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-inference-nonroot-readonly
+  annotations:
+    policies.kyverno.io/title: Require Non-Root and Read-Only RootFS for Inference
+    policies.kyverno.io/category: AI Platform Security
+    policies.kyverno.io/severity: high
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: check-vllm-serving-security-context
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - ai-platform
+              selector:
+                matchLabels:
+                  app: vllm-serving
+      validate:
+        message: "Inference pods in ai-platform must run as UID 10001 with runAsNonRoot=true, allowPrivilegeEscalation=false, and readOnlyRootFilesystem=true."
+        pattern:
+          spec:
+            securityContext:
+              runAsNonRoot: true
+              runAsUser: 10001
+            containers:
+              - securityContext:
+                  allowPrivilegeEscalation: false
+                  readOnlyRootFilesystem: true
+---
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-vllm-revision-pinning
+  annotations:
+    policies.kyverno.io/title: Require Model Revision Pinning for vLLM OpenAI
+    policies.kyverno.io/category: Model Supply Chain
+    policies.kyverno.io/severity: high
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: check-vllm-revision-flag
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - ai-platform
+      validate:
+        message: "Containers using vllm/vllm-openai in ai-platform must pass --revision <commit-sha> for model supply chain pinning."
+        foreach:
+          - list: "request.object.spec.containers"
+            preconditions:
+              all:
+                - key: "{{ element.image }}"
+                  operator: Equals
+                  value: "*vllm/vllm-openai*"
+            deny:
+              conditions:
+                all:
+                  - key: "{{ contains(join(' ', element.args || `[]`), '--revision') }}"
+                    operator: Equals
+                    value: false
+                  - key: "{{ contains(join(' ', element.command || `[]`), '--revision') }}"
+                    operator: Equals
+                    value: false
+---
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-latest-image-tag
+  annotations:
+    policies.kyverno.io/title: Disallow :latest Image Tag in ai-platform
+    policies.kyverno.io/category: Supply Chain Security
+    policies.kyverno.io/severity: medium
+spec:
+  validationFailureAction: Enforce
+  background: true
+  rules:
+    - name: forbid-latest-tag
+      match:
+        any:
+          - resources:
+              kinds:
+                - Pod
+              namespaces:
+                - ai-platform
+      validate:
+        message: "Using the ':latest' image tag is forbidden in ai-platform. Pin an explicit version or digest."
+        pattern:
+          spec:
+            containers:
+              - image: "!*:latest"
+            =(initContainers):
+              - image: "!*:latest"

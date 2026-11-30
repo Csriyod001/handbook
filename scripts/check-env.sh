@@ -94,6 +94,7 @@ echo "==========================================================================
 MISSING=0
 for path in \
   "README.md" \
+  "PATHWAY_24_WEEKS.md" \
   "SPEC_AND_STYLE_GUIDE.md" \
   "PORTABILITY_AND_QUICKSTART.md" \
   "Makefile" \

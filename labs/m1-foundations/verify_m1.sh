@@ -26,6 +26,7 @@ for f in \
   "infra/variables.tf" \
   "infra/main.tf" \
   "infra/outputs.tf" \
+  "infra/install-cilium.sh" \
   "infra/k8s-bootstrap/versions.tf" \
   "infra/k8s-bootstrap/variables.tf" \
   "infra/k8s-bootstrap/main.tf" \
@@ -58,6 +59,10 @@ grep -q 'default     = "/tmp/ai-infra-hf-cache"' infra/variables.tf && echo "  [
 grep -q 'default     = "/cache/huggingface"' infra/variables.tf && echo "  [OK] Container cache '/cache/huggingface' verified"
 grep -q 'default     = "hf-model-cache-pvc"' infra/variables.tf && echo "  [OK] PVC name 'hf-model-cache-pvc' verified"
 grep -q "kubeadm_config_patches" infra/main.tf && echo "  [OK] Kind worker node labels wired via kubeadm_config_patches"
+grep -q 'variable "enable_cilium_cni"' infra/variables.tf && echo "  [OK] Variable 'enable_cilium_cni' declared in infra/variables.tf"
+grep -q "disable_default_cni = true" infra/main.tf && echo "  [OK] Kind default CNI disable toggle wired in infra/main.tf"
+bash -n infra/install-cilium.sh && echo "  [OK] infra/install-cilium.sh syntax valid"
+bash infra/install-cilium.sh --dry-run >/dev/null && echo "  [OK] infra/install-cilium.sh --dry-run passed"
 
 if command -v tofu >/dev/null 2>&1; then
   echo "  [RUN] Running tofu fmt -check & tofu validate (Stage 1 & Stage 2)..."

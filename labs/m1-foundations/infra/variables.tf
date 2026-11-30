@@ -81,3 +81,9 @@ variable "auto_terminate_minutes" {
     error_message = "auto_terminate_minutes must be between 15 and 180 minutes to protect the <$10 course budget."
   }
 }
+
+variable "enable_cilium_cni" {
+  description = "Disable Kind default CNI (kindnetd) so Cilium + Hubble can enforce Kubernetes NetworkPolicies"
+  type        = bool
+  default     = true
+}

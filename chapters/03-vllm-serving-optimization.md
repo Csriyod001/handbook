@@ -678,3 +678,7 @@ bash labs/m3-vllm/verify_m3.sh
    - URL: https://docs.vllm.ai/en/latest/features/automatic_prefix_caching.html  
    - ส่วนที่ควรอ่าน: *How APC Works & Metrics (`prefix_cache_hits_total`)* (ใช้เวลาอ่าน ~1 ชั่วโมง | ฟรี)
 4. **[หนังสืออ้างอิงแนะนำ 2025–2026]** **AI Systems Performance Engineering** *(Chris Fregly, O'Reilly 2025)*, **AI Engineering** *(Chip Huyen, O'Reilly 2025 — Eval Gates & Latency/Cost)*, และ **How to Scale Your Model** *(Google DeepMind, 2025 — Roofline & Parallelism Math)*
+
+### Paired Free External Labs & Unseen Drills
+สำหรับผู้เรียนตามเส้นทาง [24-Week Hybrid Pathway](../PATHWAY_24_WEEKS.md) (Block 3: W7–W9) แนะนำให้เจาะลึกทฤษฎีและแบบฝึกหัดด้าน Quantization และ LLM Inference Optimization เพิ่มเติมจาก:
+- **MIT 6.5940 EfficientML.ai:** https://hanlab.mit.edu/course และ https://efficientml.ai — ศึกษาเชิงลึกเรื่อง **Quantization & LLM Deployment** (AWQ, Weight/Activation Quantization, KV-Cache Compression และ Memory-Bandwidth Optimization) เพื่อเสริมความเข้าใจก่อนทำ Benchmark ใน `labs/m3-vllm/`

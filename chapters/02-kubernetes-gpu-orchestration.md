@@ -509,3 +509,10 @@ bash labs/m2-k8s-gpu/verify_m2.sh
 3. **[แหล่งเสริม 2]** **Helm Docs, Kubernetes `kind` Docs, Kubernetes DRA Docs & Run:ai `fake-gpu-operator`**  
    - URL: https://helm.sh/docs/ , https://kind.sigs.k8s.io/docs/ , https://kubernetes.io/docs/concepts/scheduling-eviction/dynamic-resource-allocation/ และ https://github.com/run-ai/fake-gpu-operator (ใช้เวลาอ่าน ~2 ชั่วโมง | ฟรี)
 4. **[หนังสืออ้างอิงแนะนำ]** **Production Kubernetes** *(Josh Rosso et al., O'Reilly)* และ **The Ultra-Scale Playbook** *(Hugging Face, 2025 — บท GPU Memory & Compute Math)*
+
+### Paired Free External Labs & Unseen Drills
+สำหรับผู้เรียนตามเส้นทาง [24-Week Hybrid Pathway](../PATHWAY_24_WEEKS.md) (Block 2: W4–W6) แนะนำให้ฝึกโจทย์ Kubernetes และ Troubleshooting เพิ่มเติมจากแหล่งฟรีต่อไปนี้:
+- **Linux Foundation LFS158:** https://training.linuxfoundation.org/training/introduction-to-kubernetes/ — ปูพื้นฐาน Kubernetes Control Plane, Pods, Services และ ConfigMaps
+- **Killercoda:** https://killercoda.com/ — ฝึกโจทย์ **CKA & CKNE scenarios** (Probes, Scheduling, Helm, Troubleshooting) บนคลัสเตอร์จำลองจริงในเบราว์เซอร์
+- **Kubernetes the Hard Way:** https://github.com/kelseyhightower/kubernetes-the-hard-way — ทำความเข้าใจกลไกภายในของ K8s Control Plane, TLS Certificates, etcd และ Worker Node Networking
+- **SadServers:** https://sadservers.com/ — ฝึกโจทย์ระดับ **Medium (5 scenarios)** เพื่อรับมือเหตุขัดข้องด้าน Service/Networking บน Linux & Container Hosts

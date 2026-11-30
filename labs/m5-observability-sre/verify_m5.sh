@@ -25,6 +25,7 @@ DASHBOARD_JSON="${SCRIPT_DIR}/grafana-dashboard-vllm-v1.json"
 ALERT_RULES="${SCRIPT_DIR}/prometheus-alert-rules.yaml"
 KEDA_MANIFEST="${SCRIPT_DIR}/keda-vllm-scaledobject.yaml"
 SERVICEMONITOR_MANIFEST="${SCRIPT_DIR}/servicemonitor-vllm.yaml"
+OTEL_OVERLAY_DIR="${SCRIPT_DIR}/otel-32gb-overlay"
 CHAOS_SCRIPT="${SCRIPT_DIR}/chaos/trigger_incident.py"
 
 echo "=================================================================="
@@ -178,10 +179,51 @@ assert "server_id=" not in kv_trig["metadata"]["query"]
 with open("${SERVICEMONITOR_MANIFEST}", "r", encoding="utf-8") as f:
     sm_docs = [d for d in yaml.safe_load_all(f) if d is not None]
 assert len(sm_docs) == 2 and all(d.get("kind") == "ServiceMonitor" for d in sm_docs)
+
+# Validate Optional 32GB OTel GenAI Tracing Overlay
+otel_collector_docs = [d for d in yaml.safe_load_all(open("${OTEL_OVERLAY_DIR}/otel-collector.yaml", "r", encoding="utf-8")) if d is not None]
+assert len(otel_collector_docs) == 3, f"Expected 3 docs in otel-collector.yaml, got {len(otel_collector_docs)}"
+otel_cm = next(d for d in otel_collector_docs if d.get("kind") == "ConfigMap")
+otel_dep = next(d for d in otel_collector_docs if d.get("kind") == "Deployment")
+otel_svc = next(d for d in otel_collector_docs if d.get("kind") == "Service")
+assert otel_cm["metadata"]["namespace"] == "monitoring"
+otel_cfg = yaml.safe_load(otel_cm["data"]["otel-collector-config.yaml"])
+assert otel_cfg["receivers"]["otlp"]["protocols"]["grpc"]["endpoint"] == "0.0.0.0:4317"
+assert otel_cfg["receivers"]["otlp"]["protocols"]["http"]["endpoint"] == "0.0.0.0:4318"
+assert otel_cfg["exporters"]["otlp/tempo"]["endpoint"] == "tempo-svc.monitoring.svc.cluster.local:4317"
+assert otel_cfg["exporters"]["prometheus"]["endpoint"] == "0.0.0.0:8889"
+otel_c = otel_dep["spec"]["template"]["spec"]["containers"][0]
+assert not otel_c["image"].endswith(":latest")
+assert otel_dep["spec"]["template"]["spec"]["securityContext"]["runAsUser"] == 10001
+assert otel_c["securityContext"]["readOnlyRootFilesystem"] is True
+assert otel_c["securityContext"]["allowPrivilegeEscalation"] is False
+assert otel_c["resources"].get("limits")
+assert {p["port"] for p in otel_svc["spec"]["ports"]} == {4317, 4318, 8889}
+
+tempo_docs = [d for d in yaml.safe_load_all(open("${OTEL_OVERLAY_DIR}/tempo-lightweight.yaml", "r", encoding="utf-8")) if d is not None]
+assert len(tempo_docs) == 3, f"Expected 3 docs in tempo-lightweight.yaml, got {len(tempo_docs)}"
+tempo_dep = next(d for d in tempo_docs if d.get("kind") == "Deployment")
+tempo_svc = next(d for d in tempo_docs if d.get("kind") == "Service")
+assert tempo_dep["metadata"]["namespace"] == "monitoring"
+tempo_c = tempo_dep["spec"]["template"]["spec"]["containers"][0]
+assert not tempo_c["image"].endswith(":latest")
+assert tempo_dep["spec"]["template"]["spec"]["securityContext"]["runAsUser"] == 10001
+assert tempo_c["securityContext"]["readOnlyRootFilesystem"] is True
+assert tempo_c["securityContext"]["allowPrivilegeEscalation"] is False
+assert tempo_c["resources"].get("limits")
+assert {p["port"] for p in tempo_svc["spec"]["ports"]} == {3200, 4317}
+
+litellm_patch = yaml.safe_load(open("${OTEL_OVERLAY_DIR}/litellm-otel-patch.yaml", "r", encoding="utf-8"))
+assert litellm_patch["kind"] == "Deployment" and litellm_patch["metadata"]["name"] == "litellm-gateway"
+assert litellm_patch["metadata"]["namespace"] == "ai-platform"
+patch_envs = {e["name"]: e["value"] for e in litellm_patch["spec"]["template"]["spec"]["containers"][0]["env"]}
+assert patch_envs["OTEL_EXPORTER_OTLP_ENDPOINT"] == "http://otel-collector-svc.monitoring.svc.cluster.local:4317"
+assert patch_envs["OTEL_SERVICE_NAME"] == "litellm-gateway"
 PYEOF
 
 for doc_file in \
   "${SERVICEMONITOR_MANIFEST}" \
+  "${OTEL_OVERLAY_DIR}/README.md" \
   "${SCRIPT_DIR}/docs/adr-004-observability-and-keda-autoscaling.md" \
   "${SCRIPT_DIR}/docs/runbook-kvcache-saturation-and-high-ttft.md" \
   "${SCRIPT_DIR}/docs/postmortem-001-peak-hour-latency-outage.md"; do

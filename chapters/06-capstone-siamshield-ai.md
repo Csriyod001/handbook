@@ -439,3 +439,17 @@ VERIFY_MODE=static bash labs/m6-capstone-siamshield/verify_capstone.sh --target 
 3. **[แหล่งเสริม]** **Google SRE Book — Postmortem Culture & Practical Incident Response**  
    - URL: https://sre.google/sre-book/postmortem-culture/  
    - ส่วนที่ควรอ่าน: *Blameless Postmortem Standards* (ใช้เวลาอ่าน ~1 ชั่วโมง | ฟรี)
+
+### Paired Free External Labs & Unseen Drills
+สำหรับผู้เรียนตามเส้นทาง [24-Week Hybrid Pathway](../PATHWAY_24_WEEKS.md) ก่อนเข้าสู่ Capstone (Block 8: W22–W24) และหลังปิด Project SiamShield AI สามารถฝึกซ้อม Unseen Drills และต่อยอดสู่ GitOps / LLMOps Bridge (W16–W18) และ M7 Track Preview (W19–W21) ได้จากแหล่งฟรีต่อไปนี้:
+- **Pre-Interview Unseen Drills:** [Killercoda](https://killercoda.com/) และ [SadServers](https://sadservers.com/) สำหรับซ้อมแก้ Incident แบบจับเวลาจริงก่อนสัมภาษณ์
+- **GitOps & LLMOps Bridge (W16–W18):**
+  - CNOE `idpbuilder`: https://github.com/cnoe-io/idpbuilder และ https://cnoe.io/docs/idpbuilder
+  - Made With ML: https://madewithml.com/
+  - DataTalks.Club: https://github.com/DataTalksClub/mlops-zoomcamp และ https://github.com/DataTalksClub/llm-zoomcamp
+  - Linux Foundation (ค้นหา **LFS169** GitOps และ **LFS142** Backstage): https://training.linuxfoundation.org/
+- **M7 Track Preview — Training & Batch GPU Scheduling (W19–W21):**
+  - Stanford CS336: https://github.com/stanford-cs336
+  - Kubernetes Kueue: https://kueue.sigs.k8s.io/docs/
+  - Kubernetes DRA: https://kubernetes.io/docs/concepts/scheduling-eviction/dynamic-resource-allocation/
+  - `slurm-docker-cluster`: https://github.com/giovtorres/slurm-docker-cluster

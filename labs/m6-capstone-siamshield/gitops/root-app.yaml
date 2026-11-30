@@ -1,0 +1,27 @@
+# ==============================================================================
+# Argo CD App-of-Apps Root Application for Project SiamShield AI
+# Syncs child Applications in `labs/m6-capstone-siamshield/gitops/apps`
+# Ordered via Sync Waves: Wave 1 (Core) -> Wave 2 (NetPol & Kyverno) -> Wave 3 (CRDs)
+# ==============================================================================
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: siamshield-root
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/YOUR_ORG/ai-infra-handbook.git
+    targetRevision: HEAD
+    path: labs/m6-capstone-siamshield/gitops/apps
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

@@ -11,6 +11,7 @@
 ```text
 ai-infra-handbook/
 ├── README.md                              # หน้าแรกของ GitHub Learning Roadmap & สารบัญหลัก
+├── PATHWAY_24_WEEKS.md                    # เส้นทางการเรียนรู้ 24 สัปดาห์ (8 บล็อก) พร้อม Paired Free External Labs & Dual-Mode Checklists
 ├── SPEC_AND_STYLE_GUIDE.md                # มาตรฐานกลาง (Single Source of Truth) ฉบับนี้
 ├── Makefile                               # คำสั่งตรวจสภาพแวดล้อม (check-env), รันแล็บ, และรวมเล่มหนังสือ
 ├── chapters/                              # เนื้อหาหนังสือเรียนเชิงปฏิบัติการ (Practical Engineering Handbook)
@@ -87,6 +88,7 @@ ai-infra-handbook/
 - รายการไฟล์ Deliverable ที่ต้องมีในโฟลเดอร์ `labs/mX-...`
 - วิธีรันสคริปต์ตรวจสอบผลลัพธ์อัตโนมัติ (`bash labs/mX-.../verify_*.sh`)
 - Checklist เกณฑ์ผ่านประจำบท (`Pass Criteria`) และแหล่งเรียนรู้ทางการ (`Curated Verified Resources`) ประจำบท
+- หัวข้อย่อย `### Paired Free External Labs & Unseen Drills` ต่อท้าย `Curated Verified Resources` สำหรับเชื่อมโยง Simulator และแบบฝึกหัดฟรีตาม Verified URL Allowlist ใน `PATHWAY_24_WEEKS.md`
 
 ---
 

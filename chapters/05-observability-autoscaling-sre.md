@@ -534,3 +534,8 @@ VERIFY_MODE=cluster bash labs/m5-observability-sre/verify_m5.sh
    - URL: https://opentelemetry.io/docs/specs/semconv/gen-ai/  
    - ส่วนที่ควรอ่าน: *GenAI Spans & Metrics Attributes* (ใช้เวลาอ่าน ~1 ชั่วโมง | ฟรี)
 4. **[หนังสืออ้างอิงแนะนำ]** **The Site Reliability Workbook** *(Google, Free Online — Chapter 5 Alerting on SLOs & Postmortem Culture)* และ **AI Systems Performance Engineering** *(Chris Fregly, O'Reilly 2025 — DCGM & Kernel Profiling)*
+
+### Paired Free External Labs & Unseen Drills
+สำหรับผู้เรียนตามเส้นทาง [24-Week Hybrid Pathway](../PATHWAY_24_WEEKS.md) (Block 5: W13–W15) แนะนำให้ฝึกโจทย์ Telemetry, Distributed Tracing และ Alerting เพิ่มเติมจาก:
+- **Linux Foundation Free Training:** https://training.linuxfoundation.org/ — ค้นหาหลักสูตร **LFS148** (*OpenTelemetry*) และ **LFS144** (*Istio*) เพื่อเสริมความเข้าใจเรื่อง Distributed Tracing และ Service Telemetry
+- **Killercoda:** https://killercoda.com/ — ฝึกโจทย์ **Prometheus & Alerting** (PromQL queries, Alertmanager routing และ Scrape target debugging) สำหรับรับมือเหตุการณ์หน้างานจริง
