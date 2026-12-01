@@ -20,10 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Install Astral uv
-        uses: astral-sh/setup-uv@v6
+        uses: astral-sh/setup-uv@v10.4.0
         with:
           enable-cache: true
           cache-dependency-glob: "labs/m1-foundations/pyproject.toml"
@@ -38,7 +38,7 @@ jobs:
     needs: unit-tests-and-lint
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Build Production Multi-Stage Image
         run: |
@@ -61,7 +61,7 @@ jobs:
           docker rm -f verify-ro
 
       - name: Run Trivy Vulnerability Scanner (Block on CRITICAL CVEs)
-        uses: aquasecurity/trivy-action@0.30.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: "ai-inference-service:${{ github.sha }}"
           format: "table"
@@ -71,7 +71,7 @@ jobs:
           severity: "CRITICAL"
 
       - name: Run Trivy Misconfiguration Scan on Dockerfile & OpenTofu
-        uses: aquasecurity/trivy-action@0.30.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: "config"
           scan-ref: "labs/m1-foundations"
@@ -84,10 +84,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup OpenTofu
-        uses: opentofu/setup-opentofu@v1
+        uses: opentofu/setup-opentofu@v2
         with:
           tofu_version: "1.9.0"
 
