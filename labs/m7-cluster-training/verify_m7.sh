@@ -26,6 +26,7 @@ CHAPTER_FILE="${REPO_ROOT}/chapters/07-cluster-training-kueue-dra-slurm.md"
 QUEUES_YAML="${SCRIPT_DIR}/kueue/queues.yaml"
 JOBS_YAML="${SCRIPT_DIR}/kueue/sample-jobs.yaml"
 DRA_YAML="${SCRIPT_DIR}/dra/gpu-dra-example.yaml"
+SLURM_CONF="${SCRIPT_DIR}/slurm-sim/slurm.conf"
 SLURM_COMPOSE="${SCRIPT_DIR}/slurm-sim/docker-compose.slurm.yml"
 SLURM_SBATCH="${SCRIPT_DIR}/slurm-sim/submit_mock_train.sbatch"
 ADR_FILE="${SCRIPT_DIR}/docs/adr-005-training-scheduling-kueue-dra-slurm.md"
@@ -103,10 +104,35 @@ for cq in cqs:
     spec = cq["spec"]
     assert spec.get("cohort") == "gpu-shared-cohort", f"ClusterQueue {cq['metadata']['name']} must join gpu-shared-cohort"
     assert "preemption" in spec, f"ClusterQueue {cq['metadata']['name']} must define preemption"
+    seen_resources = set()
+    for rg in spec.get("resourceGroups", []):
+        covered = rg.get("coveredResources", [])
+        assert len(covered) == len(set(covered)), f"ClusterQueue {cq['metadata']['name']} has duplicate coveredResources in one group"
+        overlap = seen_resources.intersection(covered)
+        assert not overlap, f"ClusterQueue {cq['metadata']['name']} duplicates resources {overlap} across resourceGroups"
+        seen_resources.update(covered)
+        for fl in rg.get("flavors", []):
+            fl_res = {r["name"] for r in fl.get("resources", [])}
+            assert set(covered) == fl_res, (
+                f"ClusterQueue {cq['metadata']['name']} flavor {fl['name']} resources {fl_res} != coveredResources {set(covered)}"
+            )
 
 lq_names = {lq["metadata"]["name"]: lq["metadata"].get("namespace") for lq in lqs}
 assert lq_names.get("training-team-lq") == "ai-platform", "training-team-lq must be in ai-platform"
 assert lq_names.get("research-team-lq") == "ai-platform", "research-team-lq must be in ai-platform"
+
+cq_by_name = {cq["metadata"]["name"]: cq for cq in cqs}
+train_gpu = next(
+    r for fl in cq_by_name["training-team-cq"]["spec"]["resourceGroups"][0]["flavors"]
+    if fl["name"] == "gpu-l4-flavor"
+    for r in fl["resources"] if r["name"] == "nvidia.com/gpu"
+)
+assert str(train_gpu.get("lendingLimit")) == "4", (
+    f"training-team-cq gpu lendingLimit must be '4' to allow 100% idle-cluster borrowing, got {train_gpu.get('lendingLimit')}"
+)
+assert cq_by_name["research-team-cq"]["spec"]["preemption"]["borrowWithinCohort"]["policy"] == "Never", (
+    "research-team-cq (low priority) should use borrowWithinCohort.policy=Never"
+)
 
 with open("${JOBS_YAML}", "r", encoding="utf-8") as f:
     raw_jobs = f.read()
@@ -131,15 +157,25 @@ for job in job_docs:
     assert not c["image"].endswith(":latest")
     assert c["securityContext"]["readOnlyRootFilesystem"] is True
     assert c["securityContext"]["allowPrivilegeEscalation"] is False
+    cmd_str = " ".join(c.get("command", []))
+    assert c.get("command", [""])[0] == "python3" or "exec python3" in cmd_str, (
+        f"Job {meta['name']} must run Python as PID 1 (exec python3 or direct python3) to receive SIGTERM"
+    )
+    assert "os.replace(" in cmd_str, f"Job {meta['name']} must write checkpoints atomically with os.replace()"
+    assert "sys.exit(143)" in cmd_str, f"Job {meta['name']} must exit 143 on SIGTERM so Kueue requeues preempted Jobs"
+    assert "sys.exit(0)" not in cmd_str, f"Job {meta['name']} must not exit 0 on SIGTERM"
     envs = {e["name"]: e["value"] for e in c["env"]}
     assert envs.get("HF_HOME") == "/cache/huggingface"
     assert envs.get("VLLM_CACHE_ROOT") == "/tmp/vllm-cache"
+    assert envs.get("CHECKPOINT_DIR", "").startswith("/cache/huggingface/checkpoints/"), (
+        f"Job {meta['name']} CHECKPOINT_DIR must reside on persistent PVC (/cache/huggingface/checkpoints/...), got {envs.get('CHECKPOINT_DIR')}"
+    )
     pvcs = [v.get("persistentVolumeClaim", {}).get("claimName") for v in pod_spec.get("volumes", [])]
     assert "hf-model-cache-pvc" in pvcs, f"Job {meta['name']} must mount hf-model-cache-pvc"
 
 assert priorities == {"training-high-priority", "research-low-priority"}, f"Unexpected priorities: {priorities}"
 PYEOF
-echo "[PASS] kueue/queues.yaml and kueue/sample-jobs.yaml validated (PyYAML + Cohort/Preemption + Security/Cache Guardrails)."
+echo "[PASS] kueue/queues.yaml and kueue/sample-jobs.yaml validated (PyYAML + Cohort/Preemption + PID-1 PVC Checkpoints + Security/Cache Guardrails)."
 
 # 3. Validate Kubernetes DRA manifest (gpu-dra-example.yaml)
 python3 - <<PYEOF
@@ -149,6 +185,15 @@ with open("${DRA_YAML}", "r", encoding="utf-8") as f:
     raw_dra = f.read()
 assert ":latest" not in raw_dra, "Forbidden ':latest' tag in gpu-dra-example.yaml"
 assert "/root/.cache/huggingface" not in raw_dra, "Forbidden '/root/.cache/huggingface' in gpu-dra-example.yaml"
+assert "device.capacity[" in raw_dra, "DRA CEL selector must use device.capacity[...] for quantity comparisons"
+assert 'device.attributes["gpu.nvidia.com"].memory' not in raw_dra, "DRA CEL memory capacity must not use device.attributes"
+assert '.compareTo(quantity("20Gi")) >= 0' in raw_dra, (
+    'DRA CEL selector must use .compareTo(quantity("20Gi")) >= 0 for Kubernetes quantity comparison'
+)
+assert ".memory >= quantity(" not in raw_dra, (
+    "DRA CEL selector must not use invalid '.memory >= quantity(' operator"
+)
+assert "resource.k8s.io/v1beta1" in raw_dra, "gpu-dra-example.yaml should document v1beta1 compatibility for K8s 1.31-1.33"
 
 dra_docs = [d for d in yaml.safe_load_all(raw_dra) if d is not None]
 kinds = [d.get("kind") for d in dra_docs]
@@ -156,7 +201,10 @@ assert "DeviceClass" in kinds, "gpu-dra-example.yaml missing DeviceClass"
 assert "ResourceClaimTemplate" in kinds, "gpu-dra-example.yaml missing ResourceClaimTemplate"
 assert "Pod" in kinds, "gpu-dra-example.yaml missing Pod"
 
+dc = next(d for d in dra_docs if d.get("kind") == "DeviceClass")
+assert dc.get("apiVersion") == "resource.k8s.io/v1", f"DeviceClass should use resource.k8s.io/v1 GA, got {dc.get('apiVersion')}"
 rct = next(d for d in dra_docs if d.get("kind") == "ResourceClaimTemplate")
+assert rct.get("apiVersion") == "resource.k8s.io/v1", f"ResourceClaimTemplate should use resource.k8s.io/v1 GA, got {rct.get('apiVersion')}"
 assert rct["metadata"]["namespace"] == "ai-platform"
 pod = next(d for d in dra_docs if d.get("kind") == "Pod")
 assert pod["metadata"]["namespace"] == "ai-platform"
@@ -170,9 +218,20 @@ envs = {e["name"]: e["value"] for e in c["env"]}
 assert envs.get("HF_HOME") == "/cache/huggingface"
 assert envs.get("VLLM_CACHE_ROOT") == "/tmp/vllm-cache"
 PYEOF
-echo "[PASS] dra/gpu-dra-example.yaml validated (DeviceClass + ResourceClaimTemplate + Pod Guardrails)."
+echo "[PASS] dra/gpu-dra-example.yaml validated (resource.k8s.io/v1 GA + CEL compareTo + Pod Guardrails)."
 
-# 4. Validate Slurm-in-Docker Compose & sbatch script
+# 4. Validate Slurm-in-Docker Config, Compose & sbatch script
+if [[ ! -s "${SLURM_CONF}" ]]; then
+  echo "[FAIL] Missing or empty Slurm config: ${SLURM_CONF}" >&2
+  exit 1
+fi
+for token in "AccountingStorageType=accounting_storage/none" "NodeName=c1" "NodeName=c2"; do
+  if ! grep -qF "${token}" "${SLURM_CONF}"; then
+    echo "[FAIL] ${SLURM_CONF} missing expected token: ${token}" >&2
+    exit 1
+  fi
+done
+
 python3 - <<PYEOF
 import yaml
 
@@ -183,20 +242,27 @@ assert "/root/.cache/huggingface" not in raw_compose, "Forbidden '/root/.cache/h
 
 compose = yaml.safe_load(raw_compose)
 services = compose.get("services", {})
+assert "hf_cache" in compose.get("volumes", {}), "docker-compose.slurm.yml must declare hf_cache volume"
 for svc_name in ("slurmctld", "c1", "c2"):
     assert svc_name in services, f"Missing service {svc_name} in docker-compose.slurm.yml"
     svc = services[svc_name]
     assert svc.get("mem_limit"), f"Service {svc_name} must define mem_limit for 16GB RAM safety"
     assert ":" in svc.get("image", "") and not svc["image"].endswith(":latest"), f"Service {svc_name} must pin image tag"
+    vols = svc.get("volumes", [])
+    assert any("/etc/slurm/slurm.conf" in v for v in vols), f"Service {svc_name} must mount custom slurm.conf"
+    assert any("/cache/huggingface" in v for v in vols), f"Service {svc_name} must mount /cache/huggingface"
+
+ctld_cmd = services["slurmctld"].get("command", [])
+assert "-D" in ctld_cmd, f"slurmctld must run with -D flag, got {ctld_cmd}"
 PYEOF
 
-for token in "#SBATCH" "HF_HOME=\"/cache/huggingface\"" "VLLM_CACHE_ROOT=\"/tmp/vllm-cache\"" "trap " "SIGTERM"; do
+for token in "#SBATCH" "#SBATCH --requeue" "HF_HOME=\"/cache/huggingface\"" "VLLM_CACHE_ROOT=\"/tmp/vllm-cache\"" "trap " "SIGTERM" "srun " "mv -f" "exit 143"; do
   if ! grep -qF "${token}" "${SLURM_SBATCH}"; then
     echo "[FAIL] ${SLURM_SBATCH} missing expected token: ${token}" >&2
     exit 1
   fi
 done
-echo "[PASS] slurm-sim/docker-compose.slurm.yml and submit_mock_train.sbatch validated."
+echo "[PASS] slurm-sim/slurm.conf, docker-compose.slurm.yml, and submit_mock_train.sbatch validated."
 
 # 5. Validate ADR-005
 if [[ ! -s "${ADR_FILE}" ]]; then

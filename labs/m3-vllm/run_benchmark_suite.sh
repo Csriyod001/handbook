@@ -121,7 +121,7 @@ PYEOF
   exit 0
 fi
 
-echo "[SIMULATE MODE] Modeled L4 GPU projections anchored to 300 GB/s HBM/GDDR6 bandwidth."
+echo "[SIMULATE MODE] Modeled L4 GPU projections anchored to 300 GB/s GDDR6 bandwidth & 22.50 GiB ECC-usable VRAM."
 echo "[SIMULATE MODE] Real Cloud GPU numbers vary slightly by kernel & PCIe; run --live on L4 VM to measure."
 GPU_HOURLY_COST="${GPU_HOURLY_COST}" \
 MANAGED_API_COST_PER_1M="${MANAGED_API_COST_PER_1M}" \
@@ -130,36 +130,42 @@ python3 - <<'PYEOF'
 import os
 
 gpu_hourly_cost = float(os.environ["GPU_HOURLY_COST"])
+ha_hourly_cost = gpu_hourly_cost * 2.0
 api_cost_1m = float(os.environ["MANAGED_API_COST_PER_1M"])
 util = float(os.environ["UTILIZATION_RATIO"])
 
-# Anchored to NVIDIA L4 300 GB/s memory bandwidth:
-# - Config A (BF16 15.24 GB weights) @ C=1: min decode floor ~50.8ms/tok -> ~18.2 tok/s @ 54.5ms ITL
-# - Config C (AWQ ~5.4 GB runtime safetensors weights) @ C=1: ~56.0 tok/s @ 17.8ms ITL;
-#   20+ prompts with 1 cold miss + 19 hits at 2048/2176 yields ~89.4% max prefix hit rate.
+# Anchored to NVIDIA L4 300 GB/s GDDR6 memory bandwidth & pure-binary 22.50 GiB ECC-usable VRAM:
+# - Config A/B (BF16 14.19 GiB / 15.24 GB weights, KV pool 3.135 GiB = 58,700 tok):
+#   min decode floor = 15.24 GB / 300 GB/s = 50.8 ms/tok -> C=1 ITL 55.5 ms (17.8 tok/s);
+#   C=32 No-APC needs 32 * 2432 = 77,824 tok > 58,700 -> 100.0% KV saturation & preemption thrashing.
+# - Config C (AWQ real untied 5.22 GiB / 5.60 GB weights, KV pool 13.82 GiB = 258,773 tok = 4.41x):
+#   min decode floor = 5.60 GB / 300 GB/s = 18.67 ms/tok -> C=1 ITL 22.0 ms (44.5 tok/s);
+#   C=32 throughput = 1,450.0 eff/blended tok/s (~1,320 decode output + ~130 uncached suffix prefill,
+#   within 1,551 tok/s cascade-KV roof at p95 ITL = 23.8 ms).
+# - Config D (FP8 weights ~8.11 GiB + FP8 KV 28 KiB/tok, floor ~27.0 ms): C=32 ITL 29.2 ms, 1,040.0 tok/s.
 rows = [
-    ("A: BF16-NoAPC",   1,  310.0, 54.5,   18.2,  12.4,  0.0, ""),
-    ("A: BF16-NoAPC",   8,  980.0, 58.0,  136.0,  68.0,  0.0, ""),
-    ("A: BF16-NoAPC",  16, 2450.0, 66.0,  420.0,  98.5,  0.0, ""),
-    ("A: BF16-NoAPC",  32, 6120.0, 94.0,  390.0, 100.0,  0.0, " (SLA BREACH: Preemption!)"),
+    ("A: BF16-NoAPC",   1,  310.0, 55.5,   17.8,   4.1,  0.0, " (FAIL ITL >30ms)"),
+    ("A: BF16-NoAPC",   8,  980.0, 60.0,  130.0,  33.1,  0.0, ""),
+    ("A: BF16-NoAPC",  16, 2450.0, 68.5,  225.0,  66.3,  0.0, ""),
+    ("A: BF16-NoAPC",  32, 6120.0, 96.0,  315.0, 100.0,  0.0, " (SLA BREACH: Preemption!)"),
     ("SEP", 0, 0, 0, 0, 0, 0, ""),
-    ("B: BF16+APC",    16,  460.0, 29.0,  890.0,  42.0, 88.5, ""),
-    ("B: BF16+APC",    32, 1420.0, 39.0,  980.0,  89.0, 89.1, ""),
+    ("B: BF16+APC",    16,  520.0, 61.0,  252.0,  14.0, 88.5, ""),
+    ("B: BF16+APC",    32, 1420.0, 65.5,  475.0,  24.4, 89.1, ""),
     ("SEP", 0, 0, 0, 0, 0, 0, ""),
-    ("C: AWQ+APC+Tune", 1,  195.0, 17.8,   56.0,   2.8, 89.4, ""),
-    ("C: AWQ+APC+Tune", 8,  280.0, 19.2,  495.0,  14.5, 88.2, ""),
-    ("C: AWQ+APC+Tune",16,  390.0, 21.1,  960.0,  26.2, 88.9, ""),
-    ("C: AWQ+APC+Tune",32,  640.0, 23.5, 1450.0,  48.5, 89.4, " (PASS SLA <800ms TTFT)"),
+    ("C: AWQ+APC+Tune", 1,  195.0, 22.0,   44.5,   0.9, 89.4, ""),
+    ("C: AWQ+APC+Tune", 8,  280.0, 22.8,  342.0,   2.0, 88.2, ""),
+    ("C: AWQ+APC+Tune",16,  390.0, 24.0,  650.0,   3.2, 88.9, ""),
+    ("C: AWQ+APC+Tune",32,  640.0, 23.8, 1450.0,   5.5, 89.4, " (PASS SLA; ~1320 dec + ~130 pref eff)"),
     ("SEP", 0, 0, 0, 0, 0, 0, ""),
-    ("D: FP8+FP8KV",   32,  590.0, 24.8, 1380.0,  31.0, 89.4, " (Ada FP8 + 2x KV Capacity)"),
+    ("D: FP8+FP8KV",   32,  680.0, 29.2, 1040.0,   3.3, 89.4, " (Ada FP8 + 2x KV Capacity)"),
 ]
 
 print(f"Config          | Conc | TTFT p95 (ms) | ITL p95 (ms) | Throughput (tok/s) | KV Usage | Prefix Hit % | Cost/1M (${gpu_hourly_cost:.2f}/h @ {util * 100:.0f}% util)")
-print("-" * 132)
+print("-" * 144)
 
 for cfg, conc, ttft, itl, tput, kv, hit, note in rows:
     if cfg == "SEP":
-        print("-" * 132)
+        print("-" * 144)
         continue
     # Cost per 1M tokens at utilization `util`:
     # tokens_per_hour = tput * 3600 * util
@@ -167,10 +173,24 @@ for cfg, conc, ttft, itl, tput, kv, hit, note in rows:
     cost_1m = (gpu_hourly_cost * 1_000_000) / (tput * 3600.0 * util)
     print(f"{cfg:<15} | {conc:>4} | {ttft:>13.1f} | {itl:>12.1f} | {tput:>18.1f} | {kv:>7.1f}% | {hit:>11.1f}% | ${cost_1m:.2f}{note}")
 
-print("=" * 80)
-be_a = (gpu_hourly_cost * 1_000_000) / (420.0 * 3600.0 * api_cost_1m) * 100.0
-be_c = (gpu_hourly_cost * 1_000_000) / (1450.0 * 3600.0 * api_cost_1m) * 100.0
+print("=" * 96)
+be_a = (gpu_hourly_cost * 1_000_000) / (225.0 * 3600.0 * api_cost_1m) * 100.0
+be_b = (gpu_hourly_cost * 1_000_000) / (475.0 * 3600.0 * api_cost_1m) * 100.0
+be_d = (gpu_hourly_cost * 1_000_000) / (1040.0 * 3600.0 * api_cost_1m) * 100.0
+be_c_1x = (gpu_hourly_cost * 1_000_000) / (1450.0 * 3600.0 * api_cost_1m) * 100.0
+be_c_2x = (ha_hourly_cost * 1_000_000) / (1450.0 * 3600.0 * api_cost_1m) * 100.0
+cost_c_50 = (gpu_hourly_cost * 1_000_000) / (1450.0 * 3600.0 * 0.50)
+savings_c_50 = (1.0 - cost_c_50 / api_cost_1m) * 100.0
+cost_ha_50 = (ha_hourly_cost * 1_000_000) / (1450.0 * 3600.0 * 0.50)
+cost_ha_80 = (ha_hourly_cost * 1_000_000) / (1450.0 * 3600.0 * 0.80)
+savings_ha_80 = (1.0 - cost_ha_80 / api_cost_1m) * 100.0
+
 print(f"Break-even Utilization vs Managed API (${api_cost_1m:.2f} / 1M tokens):")
-print(f"  - Config A (420 tok/s): {be_a:.1f}% utilization required")
-print(f"  - Config C (1450 tok/s): {be_c:.1f}% utilization required")
+print(f"  - Config A (225 tok/s @ C=16, 1x L4):          {be_a:.1f}% utilization required (non-viable)")
+print(f"  - Config B (475 tok/s @ C=32, 1x L4):          {be_b:.1f}% utilization required")
+print(f"  - Config D (1040 tok/s @ C=32, 1x L4):         {be_d:.1f}% utilization required")
+print(f"  - Config C (1450 eff tok/s, 1x L4 ${gpu_hourly_cost:.2f}/hr):   {be_c_1x:.1f}% utilization required (@ 50% util = ${cost_c_50:.3f} ~ ${cost_c_50:.2f}/1M, -{savings_c_50:.1f}%)")
+print(f"  - Config C (1450 eff tok/s, 2x L4 HA ${ha_hourly_cost:.2f}/hr): {be_c_2x:.1f}% utilization required (@ 50% util = ${cost_ha_50:.2f}/1M; @ 80% util = ${cost_ha_80:.2f}/1M, -{savings_ha_80:.1f}%)")
+print("  Note: Add +15-25% Platform TCO (K8s control plane, egress, observability); 2026 serverless 7B APIs")
+print("        range $0.05-$0.20/1M, making self-hosted L4 primarily a PDPA/sovereignty + sustained-volume win.")
 PYEOF

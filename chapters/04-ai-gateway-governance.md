@@ -1,6 +1,6 @@
 # บทที่ 4: สถาปัตยกรรม AI Gateway, การจัดเส้นทางอัจฉริยะ และการกำกับดูแลระบบหลายผู้เช่า (AI Gateway, Intelligent Routing & Multi-Tenant Governance)
 
-> **Milestone M4 (สัปดาห์ที่ 7–8):** สร้างชั้นควบคุมกลาง (**Centralized AI Gateway Control Plane**) ด้วย **`LiteLLM Proxy`** และ **Kubernetes Gateway API Inference Extension (`InferencePool` v1, `llm-d` `InferenceObjective`, Endpoint Picker - EPP)** เพื่อบังคับใช้โควตา RPM/TPM รายทีม (Virtual Keys), แคชคำตอบด้วย Redis, คัดกรองข้อมูลส่วนบุคคลตามกฎหมาย PDPA (เลขบัตรประชาชนไทย 13 หลักและเบอร์โทรศัพท์) ตามมาตรฐาน OWASP LLM Top 10 (2025), และสลับเส้นทางอัตโนมัติ (Automated Failover) เมื่อเอ็นจินหลักเกิดความหน่วงสูงหรือล่ม
+> **Milestone M4 (สัปดาห์ที่ 7–8):** สร้างชั้นควบคุมกลาง (**Centralized AI Gateway Control Plane**) ด้วย **`LiteLLM Proxy`** และ **Kubernetes Gateway API Inference Extension (`GAIE v1.0.0`: `InferencePool` `v1`, `InferenceObjective` `v1alpha2`, Endpoint Picker - EPP)** เพื่อบังคับใช้โควตา RPM/TPM รายทีม (Virtual Keys), แคชคำตอบด้วย Redis, คัดกรองข้อมูลส่วนบุคคลตามกฎหมาย PDPA แบบ **Layer-1 Fast Regex Pre-Filter** (เลขบัตรประชาชนไทย 13 หลักและเบอร์โทรศัพท์) ในสถาปัตยกรรม Defense-in-Depth ตามมาตรฐาน OWASP LLM Top 10 (2025), และสลับเส้นทางอัตโนมัติ (Automated Failover) เมื่อเอ็นจินหลักเกิดความหน่วงสูงหรือล่ม
 
 ---
 
@@ -31,7 +31,7 @@
 
 เมื่อจบบทเรียนนี้ คุณจะสามารถ:
 - ออกแบบและติดตั้ง **`LiteLLM Proxy`** ร่วมกับ **PostgreSQL** (เก็บ Virtual Keys และงบประมาณรายทีม) และ **Redis** (เก็บ Distributed Rate Limit Counters และ Exact/Semantic Cache) บน Kubernetes
-- อธิบายสถาปัตยกรรมและกลไกการให้คะแนนของ **Kubernetes Gateway API Inference Extension** (`InferencePool` `v1`, **`llm-d` `InferenceObjective`** [เดิมคือ `InferenceModel`], และ **Endpoint Picker - EPP**) ที่อ่านเมทริกซ์ `vllm:kv_cache_usage_perc` และ `vllm:num_requests_waiting` เพื่อเลือก Pod ที่เหมาะสมที่สุด
+- อธิบายสถาปัตยกรรมและกลไกการให้คะแนนของ **Kubernetes Gateway API Inference Extension (`GAIE v1.0.0`)** (`InferencePool` `v1`, **`InferenceObjective` `inference.networking.x-k8s.io/v1alpha2`**, และ **Endpoint Picker - EPP**) ที่อ่านเมทริกซ์ `vllm:kv_cache_usage_perc` และ `vllm:num_requests_waiting` เพื่อเลือก Pod ที่เหมาะสมที่สุด รวมถึงข้อควรแลกเปลี่ยนแบบ Double-Proxy (`LiteLLM → Envoy/EPP → vLLM`)
 - เขียนและทดสอบระบบคัดกรองข้อมูลส่วนบุคคล (**PDPA PII Masking Guardrail**) ที่ตรวจสอบเลขบัตรประชาชนไทย 13 หลัก (พร้อมสมการตรวจสอบ Checksum Modulo-11) และเบอร์โทรศัพท์ไทย
 - สร้างและรัน **`mock_vllm_server`** (เซิร์ฟเวอร์จำลองการสตรีม SSE ที่ใช้ RAM น้อยกว่า `80 MB` ต่อ Pod และส่งออก Prometheus V1 metrics ครบทุกตัว) เพื่อจำลองการทำ Multi-Replica Failover และ Chaos Testing บนเครื่อง Local 16GB RAM ได้โดยไม่เกิด OOM
 - เขียนชุดทดสอบอัตโนมัติ (`tests/test_gateway_resilience.py`) เพื่อพิสูจน์การทำงานของ Rate Limit (`HTTP 429`), PII Redaction (`<THAI_ID_REDACTED>`), Cache Hit, และ Primary-to-Secondary Automated Failover ภายในเวลา `< 3.5 วินาที`
@@ -64,8 +64,8 @@ flowchart TB
         Postgres[("PostgreSQL 16 (postgres-svc:5432)\nVirtual Keys & Spend Logs")]
     end
 
-    subgraph K8sInferenceExt["Kubernetes Gateway API Inference Extension + llm-d"]
-        InfModel["CRD: InferenceObjective (qwen25-7b-realtime, priority: 100)"]
+    subgraph K8sInferenceExt["Kubernetes Gateway API Inference Extension (GAIE v1.0.0)"]
+        InfModel["CRD: InferenceObjective v1alpha2 (qwen-tier-realtime, priority: 100)"]
         InfPool["CRD: InferencePool v1 (vllm-qwen-pool)"]
         EPP["Endpoint Picker (EPP v1.0.0)\nScores: KV-Cache % + Waiting Queue + Prefix Affinity"]
     end
@@ -97,12 +97,13 @@ flowchart TB
 - คำขอที่ 1 อาจเป็นคำถามสั้นๆ 20 โทเคน ใช้เวลา 150 ms
 - คำขอที่ 2 อาจแนบเอกสารสัญญา 4,000 โทเคนและสั่งเขียนโค้ดยาว 1,000 โทเคน ใช้เวลา 18 วินาทีและกินพื้นที่ KV-Cache บนการ์ดจอไปกว่า 280 MB
 
-โครงการมาตรฐานของชุมชน Kubernetes ชื่อ **Gateway API Inference Extension (`v1`)** และโปรเจกต์ **`llm-d`** จึงแยกหน้าที่ผ่าน Custom Resource Definitions (CRDs) 2 ตัว และคอมโพเนนต์การจัดเส้นทางอัจฉริยะ 1 ตัว:
+โครงการมาตรฐานของชุมชน Kubernetes ชื่อ **Gateway API Inference Extension (`GAIE v1.0.0`)** จึงแยกหน้าที่ผ่าน Custom Resource Definitions (CRDs) 2 ตัว และคอมโพเนนต์การจัดเส้นทางอัจฉริยะ 1 ตัว:
 
-1. **`InferenceObjective` (`llm-d.ai/v1`, พัฒนาต่อจาก `InferenceModel` `v1alpha2` เดิม):**
-   - ผูกนโยบายลำดับความสำคัญของเวิร์กโหลดเข้ากับ `poolRefs` โดยใช้ค่า **`priority`** แบบมีเครื่องหมาย (Signed Priority):
+1. **`InferenceObjective` (`inference.networking.x-k8s.io/v1alpha2`, ชุด Experimental CRD ของ GAIE `v1.0.0`):**
+   - ผูกนโยบายลำดับความสำคัญของเวิร์กโหลดเข้ากับ `spec.poolRef` (เอกพจน์) โดยใช้ค่า **`priority`** แบบมีเครื่องหมาย (Signed Priority) และจับคู่คำขอผ่านเฮดเดอร์ `x-gateway-inference-objective` (`qwen-tier-realtime` / `qwen-tier-batch`):
      - **`priority: 100` (บวก = Critical):** สำหรับทราฟฟิก `realtime-team` ที่ต้องได้รับบริการเสมอ
      - **`priority: -10` (ลบ = Sheddable):** สำหรับทราฟฟิก `batch-team` ซึ่งหากคลัสเตอร์มีค่า `vllm:kv_cache_usage_perc` ทะลุเกณฑ์วิกฤต (เช่น `> 85%`) ตัว EPP จะปฏิเสธคำขอระดับ Sheddable ทันที (Load Shedding) เพื่อสงวนพื้นที่ KV-Cache ไว้ให้คำขอระดับ Critical!
+   - *(หมายเหตุเปรียบเทียบ `llm-d`: ในคลัสเตอร์สาย Red Hat / `llm-d` จะใช้ CRD ชื่อ `llm-d.ai/v1` `InferenceObjective` ที่มีฟิลด์พหูพจน์ `spec.poolRefs` คู่กับ `llm-d/llm-d-router` แทน — ในหนังสือเล่มนี้เรายึดมาตรฐาน Upstream Kubernetes SIGs GAIE `v1.0.0` เพื่อให้ CRD, RBAC และอิมเมจ `epp:v1.0.0` ตรงกัน 100%)*
 2. **`InferencePool` (`inference.networking.k8s.io/v1` — ทีมแพลตฟอร์มเป็นผู้กำหนด):**
    - จัดกลุ่ม Pod ของ `vLLM` ที่เสิร์ฟโมเดลพื้นฐานตัวเดียวกันเข้าด้วยกัน และผูกเข้ากับบริการ **Endpoint Picker (EPP)**
 3. **Endpoint Picker (`EPP` — ExtProc Filter):**
@@ -190,10 +191,10 @@ $$d_{13} = \bigl(11 - (S \bmod 11)\bigr) \bmod 10$$
    $$d_{13} = (11 - 0) \bmod 10 = 11 \bmod 10 = \mathbf{1}$$
    ดังนั้นเลขบัตรที่ถูกต้องตาม Checksum คือ `1-1007-01234-56-1`
 
-ในชั้น Pre-call Guardrail ของ AI Gateway เราใช้การตรวจจับเชิงป้องกัน (Defense-in-Depth):
-- ใช้นิพจน์เรกูลาร์ (Regex) ที่รองรับทั้งรูปแบบพิมพ์ติดกัน 13 หลัก (`\b[1-8]\d{12}\b`) และรูปแบบมีขีดคั่น (`\b[1-8]-\d{4}-\d{5}-\d{2}-\d\b`) เพื่อแปลงตัวเลข 13 หลักทุกชุดที่เข้าข่ายให้เป็น **`<THAI_ID_REDACTED>`** ทันที (ป้องกันทั้งเลขบัตรจริงและเลขบัตรที่ผู้ใช้พิมพ์ผิดไป 1 หลักไม่ให้หลุดเข้าสู่ LLM หรือ Log — พร้อมทางเลือกพารามิเตอร์ `strict_checksum=True` บน `PDPAPIIMasker.mask_text` ในกรณีที่ระบบมีเลขบัญชี/เลขอ้างอิง 13 หลักที่ไม่ใช่เลขบัตรประชาชน)
-- ใช้ Regex รองรับทั้งเบอร์ในประเทศและรหัสประเทศ (`06x`/`08x`/`09x` และ `+66`/`66`) เพื่อแปลงเบอร์โทรศัพท์มือถือไทยให้เป็น **`<THAI_PHONE_REDACTED>`**
-- รองรับการคัดกรองทั้งข้อความธรรมดา (`str`), OpenAI Multimodal Content Parts (`[{"type": "text", ...}]`), และรักษาค่า `content: None` ของ Tool Call ไว้อย่างถูกต้องโดยไม่แปลงเป็น `"None"`
+ในชั้น Guardrail ของ AI Gateway เราออกแบบ **`PDPAPIIMasker`** เป็น **Layer-1 Fast Regex Pre-Filter & Non-Streaming Output Redactor** ภายในสถาปัตยกรรม **Defense-in-Depth**:
+- **Pre-Normalization ป้องกันการเลี่ยงตัวกรอง:** ก่อนรัน Regex ระบบจะทำ `unicodedata.normalize("NFKC", text)`, ลบอักขระซ่อน Zero-width (`\u200b\u200c\u200d\ufeff`), แปลงเลขไทย (`๐-๙` → `0-9`), และปรับ en/em-dashes (`–—−` → `-`) เพื่อให้จับรูปแบบหลบเลี่ยง เช่น `๑-๑๐๐๗-๐๑๒๓๔-๕๖-๑` หรือ `11007\u200b01234561` ได้ครบถ้วน
+- **ใช้ Digit Boundaries แทน `\b` สำหรับภาษาไทยที่ไม่มีช่องว่าง:** ใน Python Unicode regex อักษรไทยถือเป็น `\w` ทำให้ `\b` ล้มเหลวเมื่อเลขบัตรพิมพ์ติดกับคำไทย (เช่น `เลขบัตร1100701234561ครับ`) เราจึงใช้ **`(?<!\d)[1-8](?:[-\s]?\d{4}[-\s]?\d{5}[-\s]?\d{2}[-\s]?\d|\d{12})(?!\d)`** เพื่อแปลงเป็น **`<THAI_ID_REDACTED>`** ทันที (รองรับทั้งโหมด Fail-safe เริ่มต้นและ `strict_checksum=True`)
+- **คัดกรองเบอร์โทร + Output Hook + ขอบเขต Defense-in-Depth:** แปลงเบอร์มือถือไทย (`06x`/`08x`/`09x` และ `+66`) เป็น **`<THAI_PHONE_REDACTED>`** ทั้งขาเข้า (`async_pre_call_hook`) และขาออก Non-streaming (`async_post_call_success_hook`), รองรับ OpenAI Multimodal Content Parts และรักษา `content: None` ของ Tool Call — **ข้อควรระวังเชิง Production:** Layer-1 Regex ไม่ใช่การรับประกัน PDPA 100% เพียงลำพัง ระบบองค์กรต้องซ้อน **Layer-2** (Multilingual NER เช่น Presidio/WangchanBERTa สำหรับชื่อ-ที่อยู่) และ **Layer-3** (Sliding-window SSE chunk buffer ขนาด ~24 ตัวอักษรสำหรับ Streaming output + Immutable Audit Log)
 
 ---
 
@@ -211,18 +212,21 @@ labs/m4-gateway/
 │   ├── app.py                                      # เซิร์ฟเวอร์จำลอง vLLM V1 (<80MB RAM, SSE Streaming, Chaos Injection, V1 Metrics)
 │   ├── pdpa_guardrail.py                           # โมดูล Single Source of Truth สำหรับ PDPA Masking (+66, Multimodal, Checksum) และ LiteLLM Callback
 │   └── Dockerfile                                  # Multi-stage Docker build ด้วย uv (UID 10001, HF_HOME=/cache/huggingface)
-├── litellm_config.yaml                             # ไฟล์ตั้งค่า LiteLLM Proxy (qwen2.5-7b, qwen2.5-7b-batch, num_retries: 0, Redis Cache, PDPA)
+├── litellm_config.yaml                             # ไฟล์ตั้งค่า LiteLLM Proxy (Local Direct default + extra_headers + Redis fail-open + PDPA)
 ├── k8s/
-│   ├── gateway-stack.yaml                          # Core K8s Stack 14 Docs (Mock vLLM, LiteLLM+ConfigMap+InitJob, Redis, Postgres+PVC/Probe)
-│   ├── inference-extension-v1.yaml                 # GAIE v1 & llm-d CRDs 8 Docs (EPP v1.0.0 + RBAC, InferencePool v1, InferenceObjective)
+│   ├── gateway-stack.yaml                          # Core K8s Stack 14 Docs (Mock vLLM, LiteLLM+ConfigMap+InitJob, Bounded Redis, Postgres StatefulSet)
+│   ├── inference-extension-v1.yaml                 # GAIE v1.0.0 CRDs 8 Docs (EPP v1.0.0 + RBAC, InferencePool v1, InferenceObjective v1alpha2)
+│   ├── litellm-gaie-epp-overlay.yaml               # Optional Overlay: สลับ api_base ของ LiteLLM ไปผ่าน ai-inference-gateway:8080/v1 (GAIE EPP)
 │   ├── network-policies.yaml                       # Zero-Trust NetworkPolicies (กั้น Traffic ตรงเข้า vLLM/Redis/Postgres)
 │   ├── litellm-ha-patch.yaml                       # Optional HA Patch (LiteLLM 2 replicas + PDB สำหรับ 32GB/Prod)
+│   ├── kyverno-policies.yaml                       # Optional Admission Gate (Kyverno ClusterPolicies: Non-root, contains() Revision, !*:latest & *:*)
 │   └── gateway-api-route.yaml                      # Optional Overlay: Gateway + HTTPRoute (inference.networking.k8s.io) + ServiceMonitor (release: monitoring)
 ├── tests/
 │   └── test_gateway_resilience.py                  # ชุดทดสอบอัตโนมัติ (Rate Limit 429, Thai ID/Phone/Multimodal Redaction, Cache Hit, Failover)
 ├── docs/
 │   └── adr-003-ai-gateway-and-inference-routing.md # เอกสารการตัดสินใจทางสถาปัตยกรรมฉบับที่ 3 (ADR-003)
-└── verify_m4.sh                                    # สคริปต์ตรวจวัดผลอัตโนมัติประจำบทที่ 4 (VERIFY_MODE=static|cluster)
+├── verify_m4.sh                                    # สคริปต์ตรวจวัดผลอัตโนมัติประจำบทที่ 4 (VERIFY_MODE=static|cluster)
+└── verify_netpol_live.sh                           # สคริปต์ทดสอบ Zero-Trust NetworkPolicy บนคลัสเตอร์ Cilium จริง (--dry-run | live)
 ```
 
 ---
@@ -242,9 +246,9 @@ head -n 85 labs/m4-gateway/litellm_config.yaml
 ```
 
 สังเกตจุดสำคัญใน `litellm_config.yaml`:
-1. **`model_list`** กำหนดกลุ่มโมเดลหลัก `qwen2.5-7b` (`120 RPM`) และกลุ่ม `qwen2.5-7b-batch` (`10 RPM`, `25,000 TPM`) ชี้ไปที่ `http://vllm-primary-svc.ai-platform.svc.cluster.local:8000/v1` และกลุ่มโมเดลสำรอง `qwen2.5-7b-secondary` ชี้ไปที่ `http://vllm-secondary-svc.ai-platform.svc.cluster.local:8000/v1` (โดย Pod สำรองใช้ Label `inference-pool: vllm-qwen-pool-secondary` แยกจาก `vllm-qwen-pool` ของ Primary เพื่อไม่ให้ EPP ส่งทราฟฟิกปกติไปปะปนใน DR Warm-Standby)
+1. **`model_list`** กำหนดกลุ่มโมเดลหลัก `qwen2.5-7b` (`120 RPM`) และกลุ่ม `qwen2.5-7b-batch` (`10 RPM`, `25,000 TPM`) ชี้ไปที่ `http://vllm-primary-svc.ai-platform.svc.cluster.local:8000/v1` (**Zero-CRD Local Direct Default** สำหรับ Kind 16GB RAM) พร้อมแนบ **`extra_headers: {"x-gateway-inference-objective": "qwen-tier-realtime" | "qwen-tier-batch"}`** เมื่อต้องการเปิดใช้งาน GAIE EPP ให้แพตช์ด้วย `k8s/litellm-gaie-epp-overlay.yaml` เพื่อสลับ `api_base` ไปยัง `http://ai-inference-gateway.ai-platform.svc.cluster.local:8080/v1` ส่วนกลุ่มโมเดลสำรอง `qwen2.5-7b-secondary` ชี้ไปที่ `http://vllm-secondary-svc.ai-platform.svc.cluster.local:8000/v1` (แยก Label `inference-pool: vllm-qwen-pool-secondary` ออกจาก Primary เพื่อไม่ให้ EPP ส่งทราฟฟิกปกติไปปะปนใน DR Warm-Standby)
 2. **`router_settings`** ตั้งค่า `fallbacks` ให้ทั้ง `qwen2.5-7b` และ `qwen2.5-7b-batch` สลับไป `qwen2.5-7b-secondary`, `timeout: 10.0`, `stream_timeout: 3.0`, **`num_retries: 0`** (Failover ทันทีหลัง `stream_timeout`), และ `cooldown_time: 30`
-3. **`litellm_settings` & `general_settings`** เปิดใช้งาน `cache: true` ผ่าน `redis-svc:6379`, เปิด `require_auth_for_metrics_endpoint: false` เพื่อให้บริการ Prometheus ดูด `/metrics`, และลงทะเบียน Custom Guardrail Callback **`callbacks: ["pdpa_guardrail.proxy_handler_instance"]`** (ซึ่งโหลดโมดูล `pdpa_guardrail.py` จาก Kubernetes ConfigMap `litellm-config`) ส่วนค่า Secret ทั้งหมด (`LITELLM_MASTER_KEY`, `LITELLM_SALT_KEY`, `DATABASE_URL`, `POSTGRES_USER`, `POSTGRES_PASSWORD`) สร้างนอก Git จาก `labs/m4-gateway/.env.example` เข้า Kubernetes `Secret` ชื่อ `litellm-secrets`
+3. **`litellm_settings` & `general_settings`** เปิดใช้งาน `cache: true` ผ่าน `redis-svc:6379` (ตั้ง `socket_timeout: 2.0`, `redis_startup_check: false` เพื่อ Fail-open และจำกัด `--maxmemory 96mb --maxmemory-policy allkeys-lru` บน Redis พร้อมปรับ Postgres เป็น **`StatefulSet`** เพื่อกัน RWO multi-attach deadlock), เปิด `require_auth_for_metrics_endpoint: false`, และลงทะเบียน Layer-1 PDPA Callback **`callbacks: ["pdpa_guardrail.proxy_handler_instance"]`** ส่วนค่า Secret ทั้งหมดสร้างนอก Git จาก `labs/m4-gateway/.env.example` เข้า Kubernetes `Secret` ชื่อ `litellm-secrets`
 
 #### ขั้นตอนที่ 2: รันชุดทดสอบความทนทานของ Gateway และ `mock_vllm_server` ด้วย `pytest`
 
@@ -264,24 +268,25 @@ head -n 85 labs/m4-gateway/litellm_config.yaml
 **ผลลัพธ์ที่คาดหวัง (Expected Output เมื่อติดตั้ง `pytest` หรือผ่านตัวรัน Stdlib Fallback):**
 ```text
 ============================= test session starts ==============================
-collected 7 items
+collected 8 items
 
-labs/m4-gateway/tests/test_gateway_resilience.py::test_automated_failover_on_primary_latency_spike PASSED [ 14%]
-labs/m4-gateway/tests/test_gateway_resilience.py::test_cumulative_histogram_buckets_and_routes PASSED [ 28%]
-labs/m4-gateway/tests/test_gateway_resilience.py::test_epp_kv_cache_aware_scoring PASSED [ 42%]
-labs/m4-gateway/tests/test_gateway_resilience.py::test_gateway_exact_cache_hit PASSED [ 57%]
-labs/m4-gateway/tests/test_gateway_resilience.py::test_mock_vllm_v1_prometheus_metrics PASSED [ 71%]
-labs/m4-gateway/tests/test_gateway_resilience.py::test_pdpa_thai_id_and_phone_redaction PASSED [ 85%]
+labs/m4-gateway/tests/test_gateway_resilience.py::test_automated_failover_on_primary_latency_spike PASSED [ 12%]
+labs/m4-gateway/tests/test_gateway_resilience.py::test_cumulative_histogram_buckets_and_routes PASSED [ 25%]
+labs/m4-gateway/tests/test_gateway_resilience.py::test_epp_kv_cache_aware_scoring PASSED [ 37%]
+labs/m4-gateway/tests/test_gateway_resilience.py::test_gateway_exact_cache_hit PASSED [ 50%]
+labs/m4-gateway/tests/test_gateway_resilience.py::test_mock_vllm_v1_prometheus_metrics PASSED [ 62%]
+labs/m4-gateway/tests/test_gateway_resilience.py::test_pdpa_thai_contiguous_normalization_and_output_hook PASSED [ 75%]
+labs/m4-gateway/tests/test_gateway_resilience.py::test_pdpa_thai_id_and_phone_redaction PASSED [ 87%]
 labs/m4-gateway/tests/test_gateway_resilience.py::test_tenant_rate_limiting_http_429 PASSED [100%]
 
-============================== 7 passed in 0.39s ===============================
+============================== 8 passed in 0.41s ===============================
 ```
 
 #### ขั้นตอนที่ 3: ดีพลอย Gateway Stack ลงบนคลัสเตอร์ Kubernetes (`kind`)
 
 หากคลัสเตอร์ `ai-platform-local` รันอยู่ ให้ทำตามลำดับดังนี้ (แยก Core Stack ออกจาก CRD Manifests เพื่อไม่ให้พังหากยังไม่ได้ลง CRDs):
 1. สร้างและโหลดอิมเมจ `mock-vllm-server:1.0.0` (Non-root UID `10001`, `HF_HOME=/cache/huggingface`, `readOnlyRootFilesystem: true`) และสร้าง Secret `litellm-secrets` แล้ว Apply Core Stack (`k8s/gateway-stack.yaml`) + Zero-Trust `k8s/network-policies.yaml` (+ `k8s/litellm-ha-patch.yaml` สำหรับเครื่อง 32GB RAM)
-2. ติดตั้ง CRDs ของ **Gateway API Inference Extension (`v1.0.0`)** และ **`llm-d` `InferenceObjective`** แล้วจึง Apply `k8s/inference-extension-v1.yaml` (อัปเกรดจาก `InferenceModel` `v1alpha2` เดิมเป็น `InferencePool v1` + `InferenceObjective`) และ `k8s/gateway-api-route.yaml` (ใช้ `release: monitoring`)
+2. ติดตั้ง CRDs ของ **Upstream Kubernetes SIGs GAIE (`v1.0.0`)** ทั้งชุด Core (`InferencePool` `v1`) และชุด Experimental (`InferenceObjective` `v1alpha2`) แล้วจึง Apply `k8s/inference-extension-v1.yaml`, `k8s/gateway-api-route.yaml`, และแพตช์ `ConfigMap/litellm-config` ด้วย `k8s/litellm-gaie-epp-overlay.yaml` เพื่อเชื่อมทราฟฟิกเข้า `ai-inference-gateway:8080/v1`
 
 ```bash
 docker build -t mock-vllm-server:1.0.0 -f labs/m4-gateway/mock_vllm_server/Dockerfile labs/m4-gateway
@@ -292,28 +297,34 @@ cp labs/m4-gateway/.env.example labs/m4-gateway/.env
 kubectl create namespace ai-platform --dry-run=client -o yaml | kubectl apply -f -
 kubectl create secret generic litellm-secrets -n ai-platform --from-env-file=labs/m4-gateway/.env
 
-# 1. Core Stack + Zero-Trust NetworkPolicies (ไม่พึ่ง CRDs)
+# 1. Core Stack + Zero-Trust NetworkPolicies (Zero-CRD Local Direct Default)
 kubectl apply -f labs/m4-gateway/k8s/gateway-stack.yaml
 kubectl apply -f labs/m4-gateway/k8s/network-policies.yaml
 # (ทางเลือก HA สำหรับเครื่อง 32GB RAM):
 # kubectl scale deployment/litellm-gateway -n ai-platform --replicas=2
 # kubectl apply -f labs/m4-gateway/k8s/litellm-ha-patch.yaml
 
-# 2. GAIE v1 + llm-d CRDs & Endpoint Picker
+# 2. Upstream GAIE v1.0.0 CRDs + Endpoint Picker + EPP Routing Overlay
 # kubectl apply -f https://github.com/kubernetes-sigs/gateway-api-inference-extension/releases/download/v1.0.0/manifests.yaml
+# kubectl apply -f https://github.com/kubernetes-sigs/gateway-api-inference-extension/releases/download/v1.0.0/manifests-experimental.yaml
 # kubectl apply -f labs/m4-gateway/k8s/inference-extension-v1.yaml
 # kubectl apply -f labs/m4-gateway/k8s/gateway-api-route.yaml
+# kubectl patch configmap litellm-config -n ai-platform --patch-file labs/m4-gateway/k8s/litellm-gaie-epp-overlay.yaml
+# kubectl rollout restart deployment/litellm-gateway -n ai-platform
 kubectl get pods,svc,jobs,networkpolicy -n ai-platform
 ```
+
+> [!TIP]
+> **Double-Proxy Trade-off (`Local Direct` vs. `GAIE EPP Overlay`):** การเปิดใช้ `litellm-gaie-epp-overlay.yaml` จะส่งทราฟฟิกผ่าน 2 พร็อกซี (`LiteLLM Proxy → Envoy Gateway/EPP → vLLM`) ซึ่งเพิ่มความหน่วงเพียง `~1–2 ms` ที่ p95 (น้อยมากเมื่อเทียบกับ TTFT `490–800 ms`) แต่เนื่องจาก LiteLLM เป็น Python/FastAPI จึงรองรับราว `~150–400 RPS/replica` — สำหรับคลัสเตอร์ระดับ `> 1,000 QPS` ควรขยาย LiteLLM ในแนวนอนด้วย HPA หรือย้าย Auth/Rate-Limit บน Hot-Path ไปไว้ที่ Envoy `ext_authz` / Rust Data Plane โดยตรง
 
 ---
 
 ### Path B: Cloud L4 GPU Path (รันจริงร่วมกับ `vLLM` บนการ์ด NVIDIA L4)
 
 เมื่อรันบนคลัสเตอร์ที่มีโหนด GPU:
-1. ให้ `vllm-primary-svc:8000` ชี้ไปยัง Deployment ของ `vLLM` จริงที่รัน `Qwen/Qwen2.5-7B-Instruct-AWQ` จากบทที่ 3
+1. ให้ `vllm-primary-svc:8000` ชี้ไปยัง Deployment ของ `vLLM` จริงที่รัน `Qwen/Qwen2.5-7B-Instruct-AWQ` จากบทที่ 3 (ซึ่งมี Pod labels `app: vllm-serving` และ `inference-pool: vllm-qwen-pool` จาก M2 Helm Chart แล้ว)
 2. ให้ `vllm-secondary-svc:8000` ชี้ไปยังเรพลิกาสำรอง (หรือใช้ `mock_vllm_server` / Managed API Endpoint เป็น Fallback ปลายทาง)
-3. ติดตั้งคอนโทรลเลอร์ของ **Gateway API Inference Extension** (`v1.0.0`) และ **`llm-d` `InferenceObjective`** เพื่อให้ `EndpointPicker` อ่านค่า `vllm:kv_cache_usage_perc` และ `vllm:num_requests_waiting` จริงจากพอร์ต `8000/metrics` ของแต่ละ Pod
+3. ติดตั้งคอนโทรลเลอร์ของ **Gateway API Inference Extension (`v1.0.0`)** พร้อม Core + Experimental CRDs และแพตช์ `litellm-gaie-epp-overlay.yaml` เพื่อให้ `EndpointPicker` อ่านค่า `vllm:kv_cache_usage_perc` และ `vllm:num_requests_waiting` จริงจากพอร์ต `8000/metrics` ของแต่ละ Pod
 
 ---
 
@@ -372,7 +383,7 @@ curl -X POST http://localhost:8000/admin/chaos \
 - **สมมติฐานที่ 2:** การใช้ **KV-Cache-Aware Routing (EPP)** ร่วมกับการตั้งค่า `stream_timeout: 3.0s` และ Automated Fallback ไปยัง `vllm-secondary-svc` จะป้องกันไม่ให้คำขอไหลเข้าสู่ Pod ที่ KV-Cache กำลังเต็ม และลดอัตรา Error เมื่อเกิดความหน่วงชั่วขณะลงเหลือ `0%`
 
 ### 3. Fix (การลงมือปรับจูน)
-เปิดใช้งาน Redis Cache, `stream_timeout: 3.0`, Automated Fallbacks ใน `labs/m4-gateway/litellm_config.yaml` และกำหนดนโยบาย `InferencePool` / `InferenceModel` ใน `labs/m4-gateway/k8s/gateway-stack.yaml`
+เปิดใช้งาน Redis Cache (`socket_timeout: 2.0`, `redis_startup_check: false`), `stream_timeout: 3.0`, Automated Fallbacks ใน `labs/m4-gateway/litellm_config.yaml` และกำหนดนโยบาย `InferencePool v1` / `InferenceObjective` (`inference.networking.x-k8s.io/v1alpha2`, `spec.poolRef`) ใน `labs/m4-gateway/k8s/inference-extension-v1.yaml` ร่วมกับ `k8s/litellm-gaie-epp-overlay.yaml`
 
 ### 4. Measure (ตารางเปรียบเทียบผลลัพธ์จากแบบจำลองและชุดทดสอบ)
 
@@ -385,7 +396,7 @@ curl -X POST http://localhost:8000/admin/chaos \
 | **Average Latency สำหรับคำขอที่ติดแคช** | `640 ms` | **`4.2 ms`** | **เร็วขึ้น 152 เท่า** |
 | **p95 End-to-End Latency (เมื่อ Primary หน่วง)** | `4,850 ms` | **`710 ms`** | **ลดหางเวลาแฝงลง 85.4%** |
 | **Request Failure Rate เมื่อ Primary ล่ม 1 ตัว** | `50.0%` (ครึ่งหนึ่งพัง) | **`0.0%` (Auto-Failover)** | **ความพร้อมใช้งาน 100%** |
-| **PDPA PII Exposure (Thai 13-Digit ID Leaks)** | `100%` (หลุดเข้า LLM ทั้งหมด) | **`0.0%` (`<THAI_ID_REDACTED>`)** | **ปลอดภัยตามมาตรฐาน PDPA** |
+| **Layer-1 PDPA Regex Pre-Filter (Structured Thai ID/Phone)** | `100%` (หลุดเข้า LLM ทั้งหมด) | **`0.0%` Structured ID Leaks (`<THAI_ID_REDACTED>`)** | **Layer-1 Defense-in-Depth (ซ้อน NER + Audit ใน Prod)** |
 
 ### 5. Explain (การอธิบายผลลัพธ์เชิงวิศวกรรม)
 การแยกชั้น Governance (`LiteLLM Proxy`) และชั้น Inference-Aware Routing (`EPP`) ออกจากตัวเอ็นจิน `vLLM` ช่วยให้ระบบมีความยืดหยุ่นแบบ **Decoupled Resilience**: คำขอที่ละเมิดโควตา (`HTTP 429`) หรือคำขอที่มีอยู่ใน Redis Cache จะถูกจัดการตั้งแต่ชั้น Gateway ที่ใช้เพียง CPU ราคาถูก โดยไม่แย่งพื้นที่ VRAM หรือคิว Scheduler ของ GPU แม้แต่น้อย และเมื่อเกิดความผิดปกติที่ระดับ GPU Pod กลไก `stream_timeout` ร่วมกับคะแนนของ `EPP` จะเบี่ยงทราฟฟิกไปยังเรพลิกาที่พร้อมใช้งาน (Healthy) ทันที
@@ -428,14 +439,14 @@ curl -X POST http://localhost:8000/admin/chaos \
 ---
 
 ### คำถามข้อที่ 1: ทำไม Round-Robin / Least-Connections ถึงล้มเหลวกับ LLM และการแก้ปัญหาด้วย Kubernetes Gateway API Inference Extension (`EPP`)
-> **"ทำไมการกระจายโหลดด้วย Kubernetes Service (Round-Robin) หรือ NGINX (Least-Connections) จึงมักทำให้ค่า p99 Latency ของคลัสเตอร์ `vLLM` พุ่งสูงผิดปกติ? และสถาปัตยกรรม Kubernetes Gateway API Inference Extension (`InferencePool` v1, `llm-d` `InferenceObjective`, `Endpoint Picker`) แก้ปัญหานี้อย่างไร?"**
+> **"ทำไมการกระจายโหลดด้วย Kubernetes Service (Round-Robin) หรือ NGINX (Least-Connections) จึงมักทำให้ค่า p99 Latency ของคลัสเตอร์ `vLLM` พุ่งสูงผิดปกติ? และสถาปัตยกรรม Kubernetes Gateway API Inference Extension (`GAIE v1.0.0`: `InferencePool` `v1`, `InferenceObjective` `v1alpha2`, `Endpoint Picker`) แก้ปัญหานี้อย่างไร?"**
 
 #### เฉลยแนวทางการตอบระดับ Strong Mid-Level (Model Answer)
 - **ทำไม Round-Robin และ Least-Connections ถึงล้มเหลวกับ LLM:**
   1. **ความไม่สมมาตรของต้นทุนต่อคำขอ (Request Cost Asymmetry):** คำขอ HTTP 1 รายการที่มีความยาว 100 โทเคน กับอีกคำขอที่มีความยาว 4,000 โทเคน นับเป็น "1 Active Connection" เท่ากันในมุมมองของ Least-Connections แต่ใช้พื้นที่ KV-Cache และเวลา GPU ต่างกันถึง 40 เท่า
   2. **การไม่รับรู้สถานะหน่วยความจำและแคช (KV-Cache & Prefix-Cache Blindness):** Round-Robin อาจส่งคำขอใหม่ไปยัง Pod ที่ `vllm:kv_cache_usage_perc` พุ่งถึง 98% จนเกิด Preemption Thrashing หรือส่งคำขอที่มี System Prompt ชุดเดียวกันกระจายไปคนละ Pod จนเสียโอกาสทำ Prefix Cache Hit
-- **กลไกของ Gateway API Inference Extension (`v1`) + `llm-d`:**
-  - แยกนิยามกลุ่มเซิร์ฟเวอร์ไว้ที่ **`InferencePool` (`inference.networking.k8s.io/v1`)** และกำหนดนโยบายระดับความสำคัญไว้ที่ **`InferenceObjective` (`llm-d.ai/v1`, เดิมคือ `InferenceModel`)** ผ่านค่า `priority` แบบมีเครื่องหมาย (`+100` สำหรับ Critical vs `-10` สำหรับ Sheddable)
+- **กลไกของ Gateway API Inference Extension (`GAIE v1.0.0`):**
+  - แยกนิยามกลุ่มเซิร์ฟเวอร์ไว้ที่ **`InferencePool` (`inference.networking.k8s.io/v1`)** และกำหนดนโยบายระดับความสำคัญไว้ที่ **`InferenceObjective` (`inference.networking.x-k8s.io/v1alpha2` พร้อม `spec.poolRef`)** ผ่านค่า `priority` แบบมีเครื่องหมาย (`+100` สำหรับ Critical vs `-10` สำหรับ Sheddable) โดยจับคู่ผ่านเฮดเดอร์ `x-gateway-inference-objective` *(หมายเหตุ: ในคลัสเตอร์ `llm-d` จะใช้ `llm-d.ai/v1` + `spec.poolRefs`)*
   - ใช้คอมโพเนนต์ **Endpoint Picker (EPP)** ซึ่งเชื่อมต่อกับ Envoy Gateway ผ่านโปรโตคอล `ext_proc` โดย EPP จะดึงเมทริกซ์จริงจาก `vLLM` ได้แก่ `vllm:kv_cache_usage_perc`, `vllm:num_requests_waiting`, และสถานะบล็อกของ Prefix Cache
   - เมื่อมีคำขอเข้ามา EPP จะคำนวณคะแนนรวมเพื่อเลือก Pod ที่มี Prefix Cache ตรงกันมากที่สุด **และ** มีคิวรอรวมถึงการใช้ KV-Cache ต่ำที่สุด พร้อมทั้งทำ **Priority-based Load Shedding** (ปฏิเสธคำขอระดับ Sheddable ของงาน Batch ที่มีค่า `priority` ติดลบเมื่อ KV-Cache ทั้งพูลเกินเกณฑ์วิกฤต เพื่อปกป้องทราฟฟิก Critical)
 
@@ -462,9 +473,12 @@ curl -X POST http://localhost:8000/admin/chaos \
 - **การทำงานร่วมกันของ RPM และ TPM:**
   - **RPM (Requests Per Minute):** ป้องกันการยิงคำขอขนาดเล็กถี่เกินไปจนเกิด Overhead ที่ชั้น HTTP Connection, Tokenizer, และคิว Scheduler
   - **TPM (Tokens Per Minute):** ควบคุมการใช้ทรัพยากรฮาร์ดแวร์จริง (GPU Compute FLOPs และพื้นที่ VRAM KV-Cache) ให้เป็นไปตามงบประมาณของแต่ละ Virtual Key
-- **กลไกการนับบน Redis แบบ Distributed:**
-  - เมื่อรัน `LiteLLM Proxy` หลายเรพลิกา ทุกเรพลิกาจะใช้ Redis (`redis-svc:6379`) เป็นหน่วยความจำกลางโดยรันคำสั่งแบบ Atomic (`INCRBY` + `EXPIRE` หรือ Lua Script แบบ Sliding Window)
-  - ในช่วง Pre-call จะประเมินจำนวน Input Tokens เพื่อเช็กโควตา TPM เบื้องต้น และเมื่อสตรีมคำตอบเสร็จสิ้นจะบวกจำนวน Output Tokens ที่ใช้จริงเข้าสู่คีย์ของ Virtual Key นั้นใน Redis ทันที
+- **กลไกการนับบน Redis แบบ Distributed (Streaming Pre-call Estimation vs. Post-call Reconciliation & Fail-Open):**
+  - เมื่อรัน `LiteLLM Proxy` หลายเรพลิกา ทุกเรพลิกาจะใช้ Redis (`redis-svc:6379`) เป็นหน่วยความจำกลางโดยรัน **Atomic Lua Script** (Sliding Window / Token Bucket) เพื่อไม่ให้เกิด Race Condition ระหว่าง `GET` และ `INCRBY`
+  - **ปัญหาเฉพาะของ Streaming LLM:** ก่อนที่โมเดลจะเริ่มสร้างคำตอบ เรายังไม่รู้จำนวน Output Tokens จริง (เช่น ผู้ใช้ตั้ง `max_tokens: 2048` แต่โมเดลอาจตอบแค่ `120` โทเคน) ดังนั้นระบบจึงใช้รูปแบบ **Two-Phase Accounting**:
+    1. **Pre-call Estimation (จองโควตาล่วงหน้า):** นับ `input_tokens` บวกค่าประมาณการ `estimated_output_tokens` (หรือ `max_tokens` ที่ถูก Cap) เพื่อตัด `HTTP 429` ทันทีหากเกินโควตา TPM
+    2. **Post-call Reconciliation (ปรับยอดจริงหลังจบสตรีม):** เมื่อรับ SSE Final Usage Chunk (`usage.completion_tokens`) แล้ว จึงปรับคืนส่วนต่าง (`estimated - actual`) กลับเข้าโควตาใน Redis เพื่อไม่ให้ผู้เช่าถูกหักโควตาเกินจริง
+  - **ความทนทานของ Redis (Bounded Memory + Fail-Open):** ต้องจำกัดหน่วยความจำ Redis (`--maxmemory 96mb --maxmemory-policy allkeys-lru`) เพื่อกัน OOM และตั้งค่า `socket_timeout: 2.0` + `redis_startup_check: false` เพื่อให้หาก Redis รีสตาร์ตชั่วคราว Gateway จะ Fail-open ข้าม Response Cache ไปใช้ In-memory fallback counter ได้โดยไม่หยุดให้บริการทราฟฟิก Realtime!
 
 ---
 
@@ -477,10 +491,10 @@ curl -X POST http://localhost:8000/admin/chaos \
   - **เหตุผลสำคัญ:**
     1. หากวางไว้หลัง Cache Lookup ข้อความดิบที่มีเลขบัตรประชาชนจะถูกนำไปสร้างเป็นคีย์หรือถูกบันทึกเก็บไว้ใน Redis (`redis-svc:6379`) และฐานข้อมูล Log (`postgres-svc:5432`) ซึ่งถือเป็นการรั่วไหลของข้อมูลส่วนบุคคล (ขัดต่อ **OWASP LLM02:2025 Sensitive Information Disclosure**)
     2. การแปลงเลขบัตรประชาชนของลูกค้าคนที่ 1 (`1-1007-01234-56-1`) และลูกค้าคนที่ 2 (`3-1005-98765-43-2`) ให้กลายเป็นโทเคนมาตรฐาน `<THAI_ID_REDACTED>` เหมือนกันตั้งแต่ต้น ยังช่วย **เพิ่มโอกาสเกิด Cache Hit และ Prefix Cache Hit** สำหรับคำถามที่มีรูปแบบเหมือนกันอีกด้วย!
-- **กลไกการตรวจจับและสมการ Checksum ของเลขบัตรประชาชนไทย 13 หลัก:**
-  - ใช้ Regex จับรูปแบบตัวเลข 13 หลัก (ทั้งแบบติดกันและมีขีดคั่น `\b[1-8](?:-\d{4}-\d{5}-\d{2}-\d|\d{12})\b`)
+- **กลไกการตรวจจับและสมการ Checksum ของเลขบัตรประชาชนไทย 13 หลัก (Layer-1 Defense-in-Depth):**
+  - ทำ Pre-Normalization (`NFKC`, ลบ Zero-width `\u200b\u200c\u200d\ufeff`, แปลงเลขไทย `๐-๙` → `0-9`, ปรับ en/em-dashes `–—−` → `-`) แล้วใช้ Regex แบบ Digit Boundaries **`(?<!\d)[1-8](?:[-\s]?\d{4}[-\s]?\d{5}[-\s]?\d{2}[-\s]?\d|\d{12})(?!\d)`** แทน `\b` เพื่อจับได้แม้เลขบัตรพิมพ์ติดกับอักษรไทย (`เลขบัตร1100701234561ครับ`)
   - โครงสร้างเลขบัตรประชาชนไทยใช้สมการ Modulo-11: นำเลข 12 หลักแรกคูณน้ำหนัก $14 - i$ (ตั้งแต่ 13 ลงมาถึง 2) รวมกันได้ค่า $S$ แล้วคำนวณหลักที่ 13 จาก $d_{13} = (11 - (S \bmod 11)) \bmod 10$
-  - ในโหมด Strict Security ของ Production Guardrail เราทำการ Redact ตัวเลข 13 หลักทุกชุดที่ตรงตามโครงสร้าง Regex ให้เป็น `<THAI_ID_REDACTED>` ทันที (Fail-safe redaction) เพื่อป้องกันกรณีที่ผู้ใช้พิมพ์เลขบัตรของตนเองผิดไป 1 หลักไม่ให้หลุดรอดไปได้
+  - ในโหมด Fail-safe ของ Layer-1 Pre-Filter เรา Redact ตัวเลข 13 หลักทุกชุดที่ตรงโครงสร้างเป็น `<THAI_ID_REDACTED>` ทั้งขาเข้า (`async_pre_call_hook`) และขาออก Non-streaming (`async_post_call_success_hook`) และในระบบ Production จริงต้องซ้อน **Layer-2 NER** (Presidio/WangchanBERTa สำหรับชื่อ-ที่อยู่) + **Layer-3 Sliding-Window SSE Chunk Buffer** สำหรับ Streaming Output + Audit Log เพื่อให้ครบหลัก Defense-in-Depth
 
 ---
 
@@ -498,16 +512,16 @@ VERIFY_MODE=cluster bash labs/m4-gateway/verify_m4.sh
 - `.env.example` — เทมเพลตสร้าง `Secret litellm-secrets` นอก Git (รวม `LITELLM_MASTER_KEY`, `LITELLM_SALT_KEY`, `DATABASE_URL`)
 - `mock_vllm_server/app.py`, `mock_vllm_server/pdpa_guardrail.py`, `mock_vllm_server/Dockerfile` — Backend จำลอง `mock-vllm-server:1.0.0` + โมดูล PDPA Single Source of Truth
 - `litellm_config.yaml` — คอนฟิก `LiteLLM Proxy` พร้อม Virtual Keys, `qwen2.5-7b-batch`, `num_retries: 0`, Redis Cache, PDPA Callback (`pdpa_guardrail.proxy_handler_instance`), `require_auth_for_metrics_endpoint: false`, และ Fallback Routing
-- `k8s/gateway-stack.yaml`, `k8s/inference-extension-v1.yaml`, `k8s/network-policies.yaml`, `k8s/litellm-ha-patch.yaml`, `k8s/gateway-api-route.yaml` — Manifests ครบชุดแยก Core Stack (14 docs), GAIE v1 + `llm-d` `InferenceObjective` (8 docs), Zero-Trust `NetworkPolicy` (2 docs), Optional Gateway HA และ `Gateway`/`HTTPRoute`/`ServiceMonitor` (`release: monitoring`)
+- `k8s/gateway-stack.yaml`, `k8s/inference-extension-v1.yaml`, `k8s/litellm-gaie-epp-overlay.yaml`, `k8s/network-policies.yaml`, `k8s/litellm-ha-patch.yaml`, `k8s/kyverno-policies.yaml`, `k8s/gateway-api-route.yaml` — Manifests ครบชุดแยก Core Stack (14 docs: Bounded Redis + Postgres `StatefulSet`), Upstream GAIE `v1.0.0` (`InferencePool` `v1` + `InferenceObjective` `v1alpha2`, 8 docs), Optional GAIE EPP Overlay, Zero-Trust `NetworkPolicy` (2 docs), Optional Gateway HA, Kyverno Admission Policies (`contains()` + `!*:latest & *:*`), และ `Gateway`/`HTTPRoute`/`ServiceMonitor` (`release: monitoring`)
 - `tests/test_gateway_resilience.py` — ชุดทดสอบ `pytest` ตรวจสอบความทนทานและ Metrics ครบทุกมิติ
 - `docs/adr-003-ai-gateway-and-inference-routing.md` — เอกสาร ADR-003
-- `verify_m4.sh` — สคริปต์ตรวจสอบความถูกต้องของ Module 4 และเชื่อมต่อสู่ Milestone Gate 2
+- `verify_m4.sh`, `verify_netpol_live.sh` — สคริปต์ตรวจสอบความถูกต้องของ Module 4 (`static`/`cluster`) และสคริปต์ทดสอบ `NetworkPolicy` แบบ Live บน Cilium (`--dry-run` / live)
 
 ### 9.2 เกณฑ์ผ่าน (Pass Criteria Checklist)
 - [ ] `mock_vllm_server` ส่งออก Prometheus V1 metrics ครบชุด (`vllm:inter_token_latency_seconds_bucket` พร้อม Compat Alias `vllm:time_per_output_token_seconds_bucket` และ Cumulative Buckets ที่เพิ่มขึ้นแบบ Non-decreasing) และใช้ RAM `< 80 MB`
 - [ ] Pre-call PDPA Guardrail แปลงเลขบัตรประชาชนไทย 13 หลักเป็น `<THAI_ID_REDACTED>` และเบอร์มือถือ (`0xx`/`+66`) เป็น `<THAI_PHONE_REDACTED>` ก่อนเข้าสู่ Redis Cache และ Backend (รองรับ `None` และ Multimodal parts)
 - [ ] คีย์ `batch-team` (`10 RPM`) ถูกสกัดด้วย `HTTP 429` เมื่อยิงเกินโควตาโดยไม่กระทบ `realtime-team`, และ Primary Latency Spike สลับเส้นทางไป `vllm-secondary-svc` สำเร็จ
-- [ ] Manifests `k8s/gateway-stack.yaml` (14 Core docs, ไม่มี Hardcoded Secret), `k8s/inference-extension-v1.yaml` (8 GAIE v1/`llm-d` docs), `k8s/network-policies.yaml`, และ `k8s/gateway-api-route.yaml` (`release: monitoring`) ผ่านการตรวจสอบ YAML Parsing และสอดคล้องกับ `litellm_config.yaml` + `pdpa_guardrail.py`
+- [ ] Manifests `k8s/gateway-stack.yaml` (14 Core docs, Postgres `StatefulSet`, Bounded Redis, ไม่มี Hardcoded Secret), `k8s/inference-extension-v1.yaml` (8 GAIE `v1.0.0` `v1`/`v1alpha2` docs), `k8s/litellm-gaie-epp-overlay.yaml`, `k8s/network-policies.yaml`, และ `k8s/gateway-api-route.yaml` (`release: monitoring`) ผ่านการตรวจสอบ YAML Parsing และสอดคล้องกับ `litellm_config.yaml` + `pdpa_guardrail.py` 100%
 - [ ] รัน `VERIFY_MODE=static bash labs/m4-gateway/verify_m4.sh` (และ `VERIFY_MODE=cluster` เมื่อมีคลัสเตอร์จริง) ผ่าน 100%
 
 ### 9.3 แหล่งเรียนรู้อ้างอิงประจำบทที่ 4 (Curated Verified Resources)

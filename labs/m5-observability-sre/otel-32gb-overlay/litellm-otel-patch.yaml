@@ -15,7 +15,7 @@ spec:
   template:
     spec:
       containers:
-        - name: litellm-gateway
+        - name: litellm
           env:
             - name: OTEL_EXPORTER_OTLP_ENDPOINT
               value: "http://otel-collector-svc.monitoring.svc.cluster.local:4317"

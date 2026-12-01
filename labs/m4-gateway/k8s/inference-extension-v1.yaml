@@ -1,8 +1,19 @@
 # ==============================================================================
-# Module 4 (M4): Kubernetes Gateway API Inference Extension v1 & llm-d CRDs
-# Prerequisite: Install GAIE v1 CRDs & llm-d InferenceObjective CRDs first:
-#   kubectl apply -f https://github.com/kubernetes-sigs/gateway-api-inference-extension/releases/download/v1.0.0/manifests.yaml
-# Also apply `k8s/gateway-api-route.yaml` to attach Gateway + HTTPRoute.
+# Module 4 (M4): Kubernetes Gateway API Inference Extension (GAIE v1.0.0)
+# ==============================================================================
+# Upstream Kubernetes SIGs GAIE v1.0.0 Alignment:
+#   - Core CRD (`InferencePool` — `inference.networking.k8s.io/v1`):
+#       kubectl apply -f https://github.com/kubernetes-sigs/gateway-api-inference-extension/releases/download/v1.0.0/manifests.yaml
+#   - Experimental CRD (`InferenceObjective` — `inference.networking.x-k8s.io/v1alpha2`):
+#       kubectl apply -f https://github.com/kubernetes-sigs/gateway-api-inference-extension/releases/download/v1.0.0/manifests-experimental.yaml
+#
+# Note on `llm-d` Distribution:
+#   Red Hat / llm-d clusters ship an alternative `llm-d.ai/v1` `InferenceObjective` CRD
+#   using plural `spec.poolRefs` alongside `llm-d/llm-d-router`. This handbook pins the
+#   official upstream Kubernetes SIGs GAIE v1.0.0 (`epp:v1.0.0` + `v1alpha2` + singular
+#   `spec.poolRef`) so CRD schema, RBAC, and EPP container binary match 100%.
+#
+# Also apply `k8s/gateway-api-route.yaml` + patch LiteLLM with `k8s/litellm-gaie-epp-overlay.yaml`.
 # ==============================================================================
 apiVersion: v1
 kind: ServiceAccount
@@ -25,7 +36,7 @@ rules:
   - apiGroups: ["inference.networking.k8s.io"]
     resources: ["inferencepools"]
     verbs: ["get", "list", "watch"]
-  - apiGroups: ["llm-d.ai"]
+  - apiGroups: ["inference.networking.x-k8s.io"]
     resources: ["inferenceobjectives"]
     verbs: ["get", "list", "watch"]
 ---
@@ -119,28 +130,28 @@ spec:
     port:
       number: 9002
 ---
-apiVersion: llm-d.ai/v1
+apiVersion: inference.networking.x-k8s.io/v1alpha2
 kind: InferenceObjective
 metadata:
-  name: qwen25-7b-realtime
+  name: qwen-tier-realtime
   namespace: ai-platform
   annotations:
     ai.platform/tier: "critical-realtime"
     ai.platform/model-name: "qwen2.5-7b"
 spec:
   priority: 100
-  poolRefs:
-    - name: vllm-qwen-pool
+  poolRef:
+    name: vllm-qwen-pool
 ---
-apiVersion: llm-d.ai/v1
+apiVersion: inference.networking.x-k8s.io/v1alpha2
 kind: InferenceObjective
 metadata:
-  name: qwen25-7b-batch
+  name: qwen-tier-batch
   namespace: ai-platform
   annotations:
     ai.platform/tier: "sheddable-batch"
     ai.platform/model-name: "qwen2.5-7b-batch"
 spec:
   priority: -10
-  poolRefs:
-    - name: vllm-qwen-pool
+  poolRef:
+    name: vllm-qwen-pool

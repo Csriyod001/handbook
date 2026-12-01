@@ -24,6 +24,8 @@ CHAPTER_FILE="${REPO_ROOT}/chapters/05-observability-autoscaling-sre.md"
 DASHBOARD_JSON="${SCRIPT_DIR}/grafana-dashboard-vllm-v1.json"
 ALERT_RULES="${SCRIPT_DIR}/prometheus-alert-rules.yaml"
 KEDA_MANIFEST="${SCRIPT_DIR}/keda-vllm-scaledobject.yaml"
+MOCK_VLLM_MANIFEST="${SCRIPT_DIR}/mock-vllm-deployment.yaml"
+RUNBOOK_FILE="${SCRIPT_DIR}/docs/runbook-kvcache-saturation-and-high-ttft.md"
 SERVICEMONITOR_MANIFEST="${SCRIPT_DIR}/servicemonitor-vllm.yaml"
 OTEL_OVERLAY_DIR="${SCRIPT_DIR}/otel-32gb-overlay"
 CHAOS_SCRIPT="${SCRIPT_DIR}/chaos/trigger_incident.py"
@@ -109,7 +111,10 @@ import yaml
 with open("${ALERT_RULES}", "r", encoding="utf-8") as f:
     docs = [d for d in yaml.safe_load_all(f) if d is not None]
 assert len(docs) >= 1
-rules = docs[0]["spec"]["groups"][0]["rules"]
+groups = docs[0]["spec"]["groups"]
+assert len(groups) >= 2, f"Expected 2 PrometheusRule groups (vllm + nvidia_dcgm_hardware), got {len(groups)}"
+assert groups[0]["name"] == "vllm_v1_serving_slo.rules"
+rules = groups[0]["rules"]
 burn_rule = next(r for r in rules if r.get("alert") == "VLLMHighTTFTBurnRateCritical")
 assert 'le="0.75"' in burn_rule["expr"], 'VLLMHighTTFTBurnRateCritical must use real vLLM bucket le="0.75"'
 assert "[5m]" in burn_rule["expr"] and "[1h]" in burn_rule["expr"] and ("14.4 * 0.001" in burn_rule["expr"] or "0.0144" in burn_rule["expr"]), "Multi-window 14.4x burn rate missing"
@@ -117,6 +122,13 @@ cache_rule = next(r for r in rules if r.get("alert") == "VLLMPrefixCacheHitDropW
 assert "1e-9" in cache_rule["expr"], "Expected clamp_min(..., 1e-9) in VLLMPrefixCacheHitDropWarning"
 itl_rule = next(r for r in rules if r.get("alert") == "VLLMHighITLWarning")
 assert "vllm:inter_token_latency_seconds_bucket" in itl_rule["expr"]
+
+dcgm_group = next((g for g in groups if g["name"] == "nvidia_dcgm_hardware.rules"), None)
+assert dcgm_group is not None, "Missing nvidia_dcgm_hardware.rules alert group"
+dcgm_alerts = {r["alert"]: r["expr"] for r in dcgm_group["rules"]}
+assert "DCGM_FI_DEV_XID_ERRORS" in dcgm_alerts.get("NvidiaGPUXidErrorCritical", "")
+assert "DCGM_FI_DEV_ECC_DBE_VOL_TOTAL" in dcgm_alerts.get("NvidiaGPUECCDoubleBitErrorCritical", "")
+assert "DCGM_FI_DEV_CLOCK_THROTTLE_REASONS" in dcgm_alerts.get("NvidiaGPUClockThrottleWarning", "")
 PYEOF
 if command -v promtool >/dev/null 2>&1; then
   tmp_rules="$(mktemp)"
@@ -132,19 +144,32 @@ else
 fi
 echo "[PASS] prometheus-alert-rules.yaml validated (YAML parse + le=\"0.75\" + multi-window 5m/1h burn-rate + 1e-9 clamp)."
 
-# 4. Validate KEDA ScaledObject, Pod Security, ServiceMonitor & M5 docs/ Artifacts
+# 4. Validate decoupled KEDA ScaledObject, Mock vLLM Deployment, Pod Security, Runbook & M5 docs/ Artifacts
 for keda_token in \
   "kind: ScaledObject" \
   "vllm:num_requests_waiting" \
   "vllm:kv_cache_usage_perc" \
-  "terminationGracePeriodSeconds: 60" \
-  "/cache/huggingface" \
-  "hf-model-cache-pvc"; do
+  "stabilizationWindowSeconds: 300"; do
   grep -q "${keda_token}" "${KEDA_MANIFEST}"
 done
 
-if grep -q "/root/.cache/huggingface" "${KEDA_MANIFEST}"; then
-  echo "[FAIL] Legacy /root/.cache/huggingface found in ${KEDA_MANIFEST}" >&2
+for mock_token in \
+  "kind: Deployment" \
+  "app: vllm-serving" \
+  "inference-pool: vllm-qwen-pool" \
+  "terminationGracePeriodSeconds: 60" \
+  "/cache/huggingface" \
+  "hf-model-cache-pvc"; do
+  grep -q "${mock_token}" "${MOCK_VLLM_MANIFEST}"
+done
+
+if grep -q "/root/.cache/huggingface" "${KEDA_MANIFEST}" "${MOCK_VLLM_MANIFEST}"; then
+  echo "[FAIL] Legacy /root/.cache/huggingface found in M5 manifests" >&2
+  exit 1
+fi
+
+if grep -E "kubectl exec.*curl" "${RUNBOOK_FILE}" >/dev/null 2>&1; then
+  echo "[FAIL] Hardened container runbook must not use 'kubectl exec ... curl' (${RUNBOOK_FILE})" >&2
   exit 1
 fi
 
@@ -152,8 +177,28 @@ python3 - <<PYEOF
 import yaml
 
 with open("${KEDA_MANIFEST}", "r", encoding="utf-8") as f:
-    docs = [d for d in yaml.safe_load_all(f) if d is not None]
-dep = next(d for d in docs if d.get("kind") == "Deployment")
+    keda_docs = [d for d in yaml.safe_load_all(f) if d is not None]
+assert len(keda_docs) == 1 and keda_docs[0].get("kind") == "ScaledObject", (
+    "keda-vllm-scaledobject.yaml must contain only ScaledObject (mock Deployment decoupled into mock-vllm-deployment.yaml)"
+)
+scaled = keda_docs[0]
+stab = (
+    scaled["spec"]
+    .get("advanced", {})
+    .get("horizontalPodAutoscalerConfig", {})
+    .get("behavior", {})
+    .get("scaleDown", {})
+    .get("stabilizationWindowSeconds")
+)
+assert stab == 300, f"Expected scaleDown.stabilizationWindowSeconds == 300, got {stab}"
+
+with open("${MOCK_VLLM_MANIFEST}", "r", encoding="utf-8") as f:
+    mock_docs = [d for d in yaml.safe_load_all(f) if d is not None]
+assert len(mock_docs) == 1 and mock_docs[0].get("kind") == "Deployment"
+dep = mock_docs[0]
+pod_labels = dep["spec"]["template"]["metadata"]["labels"]
+assert pod_labels.get("app") == "vllm-serving", "mock-vllm-deployment.yaml must set app: vllm-serving"
+assert pod_labels.get("inference-pool") == "vllm-qwen-pool", "mock-vllm-deployment.yaml must set inference-pool: vllm-qwen-pool"
 pod_spec = dep["spec"]["template"]["spec"]
 pod_sc = pod_spec["securityContext"]
 c = pod_spec["containers"][0]
@@ -163,7 +208,6 @@ assert pod_sc["runAsUser"] == 10001
 assert c["securityContext"]["readOnlyRootFilesystem"] is True
 assert c["securityContext"]["allowPrivilegeEscalation"] is False
 
-scaled = next(d for d in docs if d.get("kind") == "ScaledObject")
 triggers = scaled["spec"]["triggers"]
 q_trig = next(t for t in triggers if "num_requests_waiting" in t["metadata"]["query"])
 kv_trig = next(t for t in triggers if "kv_cache_usage_perc" in t["metadata"]["query"])
@@ -216,9 +260,21 @@ assert {p["port"] for p in tempo_svc["spec"]["ports"]} == {3200, 4317}
 litellm_patch = yaml.safe_load(open("${OTEL_OVERLAY_DIR}/litellm-otel-patch.yaml", "r", encoding="utf-8"))
 assert litellm_patch["kind"] == "Deployment" and litellm_patch["metadata"]["name"] == "litellm-gateway"
 assert litellm_patch["metadata"]["namespace"] == "ai-platform"
-patch_envs = {e["name"]: e["value"] for e in litellm_patch["spec"]["template"]["spec"]["containers"][0]["env"]}
+patch_container = litellm_patch["spec"]["template"]["spec"]["containers"][0]
+patch_envs = {e["name"]: e["value"] for e in patch_container["env"]}
 assert patch_envs["OTEL_EXPORTER_OTLP_ENDPOINT"] == "http://otel-collector-svc.monitoring.svc.cluster.local:4317"
 assert patch_envs["OTEL_SERVICE_NAME"] == "litellm-gateway"
+
+for target_stack in (
+    "${REPO_ROOT}/labs/m4-gateway/k8s/gateway-stack.yaml",
+    "${REPO_ROOT}/labs/m6-capstone-siamshield/k8s/siamshield-platform.yaml",
+):
+    stack_docs = [d for d in yaml.safe_load_all(open(target_stack, "r", encoding="utf-8")) if d is not None]
+    gw_dep = next(d for d in stack_docs if d.get("kind") == "Deployment" and d.get("metadata", {}).get("name") == "litellm-gateway")
+    actual_c_names = [c["name"] for c in gw_dep["spec"]["template"]["spec"]["containers"]]
+    assert patch_container["name"] in actual_c_names, (
+        f"litellm-otel-patch.yaml container '{patch_container['name']}' must match {target_stack} containers {actual_c_names}"
+    )
 PYEOF
 
 for doc_file in \

@@ -1,6 +1,6 @@
 # AI Infrastructure & Platform Engineering Handbook (Complete Unabridged Edition)
 
-> **ฉบับรวมเล่มสมบูรณ์ (Zero-Truncation Master Manuscript):** รวบรวมเนื้อหาทั้งหมดจาก `README.md`, `บทที่ 0–6`, พร้อม **สารบัญหลักอัตโนมัติ (ToC)** และ **ภาคผนวกครบทั้ง Modules 0–6 และ 5 DoDs Verification Matrix**
+> **ฉบับรวมเล่มสมบูรณ์ (Zero-Truncation Master Manuscript):** รวบรวมเนื้อหาทั้งหมดจาก `README.md`, `บทที่ 0–7`, พร้อม **สารบัญหลักอัตโนมัติ (ToC)** และ **ภาคผนวกครบทั้ง Modules 0–7, 5 DoDs Verification Matrix, 24-Week Hybrid Pathway และ System Design Playbooks**
 
 ## สารบัญหลักของหนังสือ (Master Table of Contents)
 
@@ -70,6 +70,7 @@
     - [9.2 เกณฑ์ผ่าน (Pass Criteria Checklist)](#92-เกณฑ์ผ่าน-pass-criteria-checklist)
     - [9.3 วิธีรันสคริปต์ตรวจผลลัพธ์อัตโนมัติ](#93-วิธีรันสคริปต์ตรวจผลลัพธ์อัตโนมัติ)
     - [9.4 แหล่งเรียนรู้อ้างอิงประจำบทที่ 1 (Curated Verified Resources)](#94-แหล่งเรียนรู้อ้างอิงประจำบทที่-1-curated-verified-resources)
+    - [Paired Free External Labs & Unseen Drills](#paired-free-external-labs--unseen-drills)
 - [บทที่ 2: การจัดการคลัสเตอร์ Kubernetes สำหรับงาน AI และการจัดสรรทรัพยากร GPU (Module 2)](#บทที่-2-การจัดการคลัสเตอร์-kubernetes-สำหรับงาน-ai-และการจัดสรรทรัพยากร-gpu-module-2)
   - [1. ภาพรวมบทเรียนและเป้าหมายเชิงสมรรถนะ (Chapter Overview & Learning Objectives)](#1-ภาพรวมบทเรียนและเป้าหมายเชิงสมรรถนะ-chapter-overview--learning-objectives-1)
     - [เป้าหมายเชิงสมรรถนะที่วัดผลได้ (Verifiable Learning Objectives)](#เป้าหมายเชิงสมรรถนะที่วัดผลได้-verifiable-learning-objectives-1)
@@ -98,7 +99,7 @@
   - [8. Mid-Level Interview Trade-off Questions & Model Answers](#8-mid-level-interview-trade-off-questions--model-answers-1)
     - [คำถามข้อที่ 1: การคำนวณ VRAM สดและการแก้ปัญหาเมื่อโมเดลไม่พอดีกับการ์ดจอ](#คำถามข้อที่-1-การคำนวณ-vram-สดและการแก้ปัญหาเมื่อโมเดลไม่พอดีกับการ์ดจอ)
     - [คำถามข้อที่ 2: Compute-Bound (Prefill) vs Memory-Bandwidth-Bound (Decode) กับการเลือกซื้อ GPU](#คำถามข้อที่-2-compute-bound-prefill-vs-memory-bandwidth-bound-decode-กับการเลือกซื้อ-gpu)
-    - [คำถามข้อที่ 3: ปัญหา CUDA Context & CUDA Graph Tax เมื่อทำ GPU Time-Slicing](#คำถามข้อที่-3-ปัญหา-cuda-context--cuda-graph-tax-เมื่อทำ-gpu-time-slicing)
+    - [คำถามข้อที่ 3: ปัญหา CUDA Context & CUDA Graph Tax เมื่อทำ GPU Time-Slicing และการเทียบกับ MIG / MPS](#คำถามข้อที่-3-ปัญหา-cuda-context--cuda-graph-tax-เมื่อทำ-gpu-time-slicing-และการเทียบกับ-mig--mps)
     - [คำถามข้อที่ 4: กลยุทธ์ RollingUpdate เมื่อคลัสเตอร์มีจำนวน GPU พอดีเป๊ะ (Zero Spare GPUs)](#คำถามข้อที่-4-กลยุทธ์-rollingupdate-เมื่อคลัสเตอร์มีจำนวน-gpu-พอดีเป๊ะ-zero-spare-gpus)
     - [คำถามข้อที่ 5: การออกแบบ Kubernetes Probes ทั้ง 3 ตัวสำหรับโมเดลขนาดใหญ่](#คำถามข้อที่-5-การออกแบบ-kubernetes-probes-ทั้ง-3-ตัวสำหรับโมเดลขนาดใหญ่)
   - [9. การตรวจสอบผลลัพธ์อัตโนมัติ รายการส่งมอบ และเกณฑ์ผ่าน (Milestone Gate 1 & Pass Criteria Checklist)](#9-การตรวจสอบผลลัพธ์อัตโนมัติ-รายการส่งมอบ-และเกณฑ์ผ่าน-milestone-gate-1--pass-criteria-checklist)
@@ -106,6 +107,7 @@
     - [9.2 เกณฑ์ผ่าน (Pass Criteria Checklist)](#92-เกณฑ์ผ่าน-pass-criteria-checklist-1)
     - [9.3 วิธีรันสคริปต์ตรวจผลลัพธ์อัตโนมัติ](#93-วิธีรันสคริปต์ตรวจผลลัพธ์อัตโนมัติ-1)
     - [9.4 แหล่งเรียนรู้อ้างอิงประจำบทที่ 2 (Curated Verified Resources)](#94-แหล่งเรียนรู้อ้างอิงประจำบทที่-2-curated-verified-resources)
+    - [Paired Free External Labs & Unseen Drills](#paired-free-external-labs--unseen-drills-1)
 - [บทที่ 3: การเพิ่มประสิทธิภาพเอ็นจินเสิร์ฟโมเดลด้วย `vLLM` (Model Serving & `vLLM` Optimization)](#บทที่-3-การเพิ่มประสิทธิภาพเอ็นจินเสิร์ฟโมเดลด้วย-vllm-model-serving--vllm-optimization)
   - [สารบัญ (Table of Contents)](#สารบัญ-table-of-contents)
   - [1. Executive Summary & Learning Objectives](#1-executive-summary--learning-objectives)
@@ -116,8 +118,8 @@
   - [3. Core Theory & Deep-Dive Engineering Math](#3-core-theory--deep-dive-engineering-math)
     - [3.1 PagedAttention และการกำจัด Memory Fragmentation](#31-pagedattention-และการกำจัด-memory-fragmentation)
     - [3.2 พฤติกรรมเริ่มต้นของ `vLLM` V1 Engine (V1 Default Behaviors & Preemption)](#32-พฤติกรรมเริ่มต้นของ-vllm-v1-engine-v1-default-behaviors--preemption)
-    - [3.3 คณิตศาสตร์การขยายขนาด KV-Cache Pool: ทำไม Quantization + `--gpu-memory-utilization` จึงเป็นตัวจริง (ไม่ใช่ `--max-model-len`)](#33-คณิตศาสตร์การขยายขนาด-kv-cache-pool-ทำไม-quantization----gpu-memory-utilization-จึงเป็นตัวจริง-ไม่ใช่---max-model-len)
-    - [3.4 คณิตศาสตร์เศรษฐศาสตร์ต่อหน่วย (Unit Economics: Cost per 1M Tokens & Break-even Utilization)](#34-คณิตศาสตร์เศรษฐศาสตร์ต่อหน่วย-unit-economics-cost-per-1m-tokens--break-even-utilization)
+    - [3.3 คณิตศาสตร์การขยายขนาด KV-Cache Pool (Pure Binary `GiB`): ทำไม Quantization + `--gpu-memory-utilization` จึงเป็นตัวจริง (ไม่ใช่ `--max-model-len`)](#33-คณิตศาสตร์การขยายขนาด-kv-cache-pool-pure-binary-gib-ทำไม-quantization----gpu-memory-utilization-จึงเป็นตัวจริง-ไม่ใช่---max-model-len)
+    - [3.4 คณิตศาสตร์เศรษฐศาสตร์ต่อหน่วย (Unit Economics: 1× L4 vs 2× L4 HA, Platform TCO & 2026 Market Nuance)](#34-คณิตศาสตร์เศรษฐศาสตร์ต่อหน่วย-unit-economics-1-l4-vs-2-l4-ha-platform-tco--2026-market-nuance)
     - [3.5 สถาปัตยกรรม Inference ยุค 2026: Native FP8, Disaggregated PD, Multi-GPU TP/MoE & Agentic Serving](#35-สถาปัตยกรรม-inference-ยุค-2026-native-fp8-disaggregated-pd-multi-gpu-tpmoe--agentic-serving)
   - [4. Hands-on Lab (Dual-Path Execution)](#4-hands-on-lab-dual-path-execution)
     - [4.1 โครงสร้างไฟล์ใน `labs/m3-vllm/`](#41-โครงสร้างไฟล์ใน-labsm3-vllm)
@@ -130,7 +132,7 @@
     - [1. Baseline (การวัดค่าตั้งต้น — Config A)](#1-baseline-การวัดค่าตั้งต้น--config-a)
     - [2. Hypothesis (การตั้งสมมติฐาน)](#2-hypothesis-การตั้งสมมติฐาน)
     - [3. Fix (การลงมือปรับจูน)](#3-fix-การลงมือปรับจูน)
-    - [4. Measure (ตารางเปรียบเทียบผลการวัดค่า Config A vs Config B vs Config C ที่ Concurrency = 32)](#4-measure-ตารางเปรียบเทียบผลการวัดค่า-config-a-vs-config-b-vs-config-c-ที่-concurrency--32)
+    - [4. Measure (ตารางเปรียบเทียบผลการวัดค่า Config A vs B vs C vs D ที่ Concurrency = 32)](#4-measure-ตารางเปรียบเทียบผลการวัดค่า-config-a-vs-b-vs-c-vs-d-ที่-concurrency--32)
     - [5. Explain (การอธิบายผลลัพธ์เชิงกลไกฮาร์ดแวร์)](#5-explain-การอธิบายผลลัพธ์เชิงกลไกฮาร์ดแวร์)
   - [7. Architecture Decision Record (ADR) & Cost/Handoff Documentation](#7-architecture-decision-record-adr--costhandoff-documentation)
     - [สรุปเกณฑ์การส่งมอบงานจากทีม Model Serving สู่ทีม AI Gateway (M3 → M4 Handoff Contract)](#สรุปเกณฑ์การส่งมอบงานจากทีม-model-serving-สู่ทีม-ai-gateway-m3--m4-handoff-contract)
@@ -145,6 +147,7 @@
     - [9.1 รายการไฟล์ส่งมอบใน `labs/m3-vllm/` (Deliverables)](#91-รายการไฟล์ส่งมอบใน-labsm3-vllm-deliverables)
     - [9.2 เกณฑ์ผ่าน (Pass Criteria Checklist)](#92-เกณฑ์ผ่าน-pass-criteria-checklist-2)
     - [9.3 แหล่งเรียนรู้อ้างอิงประจำบทที่ 3 (Curated Verified Resources)](#93-แหล่งเรียนรู้อ้างอิงประจำบทที่-3-curated-verified-resources)
+    - [Paired Free External Labs & Unseen Drills](#paired-free-external-labs--unseen-drills-2)
 - [บทที่ 4: สถาปัตยกรรม AI Gateway, การจัดเส้นทางอัจฉริยะ และการกำกับดูแลระบบหลายผู้เช่า (AI Gateway, Intelligent Routing & Multi-Tenant Governance)](#บทที่-4-สถาปัตยกรรม-ai-gateway-การจัดเส้นทางอัจฉริยะ-และการกำกับดูแลระบบหลายผู้เช่า-ai-gateway-intelligent-routing--multi-tenant-governance)
   - [สารบัญ (Table of Contents)](#สารบัญ-table-of-contents-1)
   - [1. Executive Summary & Learning Objectives](#1-executive-summary--learning-objectives-1)
@@ -181,6 +184,7 @@
     - [9.1 รายการไฟล์ส่งมอบใน `labs/m4-gateway/` (Deliverables)](#91-รายการไฟล์ส่งมอบใน-labsm4-gateway-deliverables)
     - [9.2 เกณฑ์ผ่าน (Pass Criteria Checklist)](#92-เกณฑ์ผ่าน-pass-criteria-checklist-3)
     - [9.3 แหล่งเรียนรู้อ้างอิงประจำบทที่ 4 (Curated Verified Resources)](#93-แหล่งเรียนรู้อ้างอิงประจำบทที่-4-curated-verified-resources)
+    - [Paired Free External Labs & Unseen Drills](#paired-free-external-labs--unseen-drills-3)
 - [บทที่ 5: ระบบสังเกตการณ์ระดับลึก, การขยายขนาดอัตโนมัติด้วย KEDA และวิศวกรรมความน่าเชื่อถือสำหรับ AI (AI Observability, GPU Telemetry, KEDA Autoscaling & SRE)](#บทที่-5-ระบบสังเกตการณ์ระดับลึก-การขยายขนาดอัตโนมัติด้วย-keda-และวิศวกรรมความน่าเชื่อถือสำหรับ-ai-ai-observability-gpu-telemetry-keda-autoscaling--sre)
   - [สารบัญ (Table of Contents)](#สารบัญ-table-of-contents-2)
   - [1. Executive Summary & Learning Objectives](#1-executive-summary--learning-objectives-2)
@@ -218,6 +222,7 @@
     - [9.1 รายการไฟล์ส่งมอบใน `labs/m5-observability-sre/` (Deliverables)](#91-รายการไฟล์ส่งมอบใน-labsm5-observability-sre-deliverables)
     - [9.2 เกณฑ์ผ่าน (Pass Criteria Checklist)](#92-เกณฑ์ผ่าน-pass-criteria-checklist-4)
     - [9.3 แหล่งเรียนรู้อ้างอิงประจำบทที่ 5 (Curated Verified Resources)](#93-แหล่งเรียนรู้อ้างอิงประจำบทที่-5-curated-verified-resources)
+    - [Paired Free External Labs & Unseen Drills](#paired-free-external-labs--unseen-drills-4)
 - [บทที่ 6: โปรเจกต์จบระดับวิศวกรอาชีพ — แพลตฟอร์ม `Project SiamShield AI` (End-to-End Multi-Tier Enterprise AI Platform Capstone)](#บทที่-6-โปรเจกต์จบระดับวิศวกรอาชีพ--แพลตฟอร์ม-project-siamshield-ai-end-to-end-multi-tier-enterprise-ai-platform-capstone)
   - [สารบัญ (Table of Contents)](#สารบัญ-table-of-contents-3)
   - [1. Executive Summary & Learning Objectives](#1-executive-summary--learning-objectives-3)
@@ -252,8 +257,47 @@
     - [10.1 รายการไฟล์ส่งมอบใน `labs/m6-capstone-siamshield/` (Deliverables)](#101-รายการไฟล์ส่งมอบใน-labsm6-capstone-siamshield-deliverables)
     - [10.2 เกณฑ์ผ่าน (Pass Criteria Checklist)](#102-เกณฑ์ผ่าน-pass-criteria-checklist)
     - [10.3 แหล่งเรียนรู้อ้างอิงประจำบทที่ 6 (Curated Verified Resources)](#103-แหล่งเรียนรู้อ้างอิงประจำบทที่-6-curated-verified-resources)
+    - [Paired Free External Labs & Unseen Drills](#paired-free-external-labs--unseen-drills-5)
+- [บทที่ 7: AI Cluster Scheduling & Training Infrastructure — Kubernetes Kueue, Dynamic Resource Allocation (DRA) และ Slurm](#บทที่-7-ai-cluster-scheduling--training-infrastructure--kubernetes-kueue-dynamic-resource-allocation-dra-และ-slurm)
+  - [สารบัญ (Table of Contents)](#สารบัญ-table-of-contents-4)
+  - [1. Executive Summary & Learning Objectives](#1-executive-summary--learning-objectives-4)
+    - [วัตถุประสงค์การเรียนรู้เชิงสมรรถนะ (Competency Objectives)](#วัตถุประสงค์การเรียนรู้เชิงสมรรถนะ-competency-objectives-3)
+  - [2. Architecture Overview](#2-architecture-overview-4)
+    - [2.1 สถาปัตยกรรม Kueue Multi-Tenant Admission และ Kubernetes DRA](#21-สถาปัตยกรรม-kueue-multi-tenant-admission-และ-kubernetes-dra)
+    - [2.2 เปรียบเทียบ Control Plane: Slurm HPC vs Kubernetes + Kueue](#22-เปรียบเทียบ-control-plane-slurm-hpc-vs-kubernetes--kueue)
+  - [3. Core Theory & Deep-Dive Engineering Math](#3-core-theory--deep-dive-engineering-math-4)
+    - [3.1 Effective Training Goodput และ Young-Daly Optimal Checkpoint Interval](#31-effective-training-goodput-และ-young-daly-optimal-checkpoint-interval)
+    - [3.2 Cohort Borrowing, Preemption Headroom และ Gang Scheduling](#32-cohort-borrowing-preemption-headroom-และ-gang-scheduling)
+    - [3.3 Ring-AllReduce Communication Volume สำหรับ Distributed Training](#33-ring-allreduce-communication-volume-สำหรับ-distributed-training)
+    - [3.4 ตารางเปรียบเทียบทางเลือก (Trade-off Matrices)](#34-ตารางเปรียบเทียบทางเลือก-trade-off-matrices)
+  - [4. Hands-on Lab (Dual-Path Execution)](#4-hands-on-lab-dual-path-execution-4)
+    - [Business Scenario & Engineering Constraints](#business-scenario--engineering-constraints)
+    - [4.1 โครงสร้างไฟล์ใน `labs/m7-cluster-training/`](#41-โครงสร้างไฟล์ใน-labsm7-cluster-training)
+    - [Path A: `No-GPU Local Path ($0 — 16GB RAM Safe)`](#path-a-no-gpu-local-path-0--16gb-ram-safe)
+    - [Path B: `Cloud L4 GPU Path (~$0.60–$0.80/hr)`](#path-b-cloud-l4-gpu-path-060080hr)
+  - [5. Chaos & Troubleshooting Drills](#5-chaos--troubleshooting-drills-4)
+    - [Drill 1: Bad GPU Node Drain (จำลองการ์ดจอพัง `Xid 79` / ECC Error)](#drill-1-bad-gpu-node-drain-จำลองการ์ดจอพัง-xid-79--ecc-error)
+    - [Drill 2: Cohort Borrowing Reclaim & Priority Preemption](#drill-2-cohort-borrowing-reclaim--priority-preemption)
+  - [6. Optimization Exercise](#6-optimization-exercise-4)
+    - [1. Baseline](#1-baseline)
+    - [2. Hypothesis](#2-hypothesis)
+    - [3. Fix](#3-fix)
+    - [4. Measure (Before vs After)](#4-measure-before-vs-after)
+    - [5. Explain](#5-explain)
+  - [7. Architecture Decision Record (ADR-005)](#7-architecture-decision-record-adr-005)
+  - [8. Mid-Level Interview Trade-off Questions & Model Answers](#8-mid-level-interview-trade-off-questions--model-answers-6)
+    - [คำถามข้อที่ 1: ทำไม Default Kubernetes Scheduler ถึงเกิด Deadlock กับ Multi-Node Training และ Kueue แก้ปัญหานี้อย่างไร?](#คำถามข้อที่-1-ทำไม-default-kubernetes-scheduler-ถึงเกิด-deadlock-กับ-multi-node-training-และ-kueue-แก้ปัญหานี้อย่างไร)
+    - [คำถามข้อที่ 2: การตั้ง `borrowingLimit` และ `reclaimWithinCohort: Any` มีความสำคัญอย่างไรในคลัสเตอร์หลายทีม?](#คำถามข้อที่-2-การตั้ง-borrowinglimit-และ-reclaimwithincohort-any-มีความสำคัญอย่างไรในคลัสเตอร์หลายทีม)
+    - [คำถามข้อที่ 3: Kubernetes DRA (`resource.k8s.io/v1` GA / `v1beta1`) เหนือกว่า NVIDIA Device Plugin Time-Slicing อย่างไร?](#คำถามข้อที่-3-kubernetes-dra-resourcek8siov1-ga--v1beta1-เหนือกว่า-nvidia-device-plugin-time-slicing-อย่างไร)
+    - [คำถามข้อที่ 4: ทำไมการฝึก Slurm (`sinfo`, `sbatch`, `scontrol`) จึงยังจำเป็นสำหรับ AI Infrastructure Engineer ในยุค Kubernetes?](#คำถามข้อที่-4-ทำไมการฝึก-slurm-sinfo-sbatch-scontrol-จึงยังจำเป็นสำหรับ-ai-infrastructure-engineer-ในยุค-kubernetes)
+    - [คำถามข้อที่ 5: หากคำนวณพบว่า Effective Goodput ตกเหลือ 66% ทั้งที่ GPU ไม่ได้ช้าลง คุณจะตรวจสอบและจูนค่าใดเป็นอันดับแรก?](#คำถามข้อที่-5-หากคำนวณพบว่า-effective-goodput-ตกเหลือ-66-ทั้งที่-gpu-ไม่ได้ช้าลง-คุณจะตรวจสอบและจูนค่าใดเป็นอันดับแรก)
+  - [9. ตรวจสอบความสำเร็จของบทที่ 7 (Verification Command)](#9-ตรวจสอบความสำเร็จของบทที่-7-verification-command)
+    - [9.1 รายการไฟล์ส่งมอบใน `labs/m7-cluster-training/` (Deliverables)](#91-รายการไฟล์ส่งมอบใน-labsm7-cluster-training-deliverables)
+    - [9.2 เกณฑ์ผ่าน (Pass Criteria Checklist)](#92-เกณฑ์ผ่าน-pass-criteria-checklist-5)
+    - [9.3 แหล่งเรียนรู้อ้างอิงประจำบทที่ 7 (Curated Verified Resources)](#93-แหล่งเรียนรู้อ้างอิงประจำบทที่-7-curated-verified-resources)
+    - [Paired Free External Labs & Unseen Drills](#paired-free-external-labs--unseen-drills-6)
 - [ภาคผนวก (Appendices)](#ภาคผนวก-appendices)
-  - [ภาคผนวก ก: รวมแหล่งเรียนรู้อ้างอิงฉบับสมบูรณ์ครบทุก Module (Consolidated Curated Verified Resources: M0–M6)](#ภาคผนวก-ก-รวมแหล่งเรียนรู้อ้างอิงฉบับสมบูรณ์ครบทุก-module-consolidated-curated-verified-resources-m0m6)
+  - [ภาคผนวก ก: รวมแหล่งเรียนรู้อ้างอิงฉบับสมบูรณ์ครบทุก Module (Consolidated Curated Verified Resources: M0–M7)](#ภาคผนวก-ก-รวมแหล่งเรียนรู้อ้างอิงฉบับสมบูรณ์ครบทุก-module-consolidated-curated-verified-resources-m0m7)
     - [Module 0: สภาพแวดล้อมวิศวกรรม, 16GB RAM Strategy & มาตรฐานกลาง (`chapters/00`)](#module-0-สภาพแวดล้อมวิศวกรรม-16gb-ram-strategy--มาตรฐานกลาง-chapters00)
     - [Module 1: Production Containers, Bounded Concurrency, CI/CD & IaC (`chapters/01`)](#module-1-production-containers-bounded-concurrency-cicd--iac-chapters01)
     - [Module 2: Kubernetes GPU Orchestration, VRAM Sizing & Time-Slicing (`chapters/02`)](#module-2-kubernetes-gpu-orchestration-vram-sizing--time-slicing-chapters02)
@@ -261,9 +305,49 @@
     - [Module 4: `LiteLLM` AI Gateway, K8s `InferencePool`/`EPP` & PDPA Guardrails (`chapters/04`)](#module-4-litellm-ai-gateway-k8s-inferencepoolepp--pdpa-guardrails-chapters04)
     - [Module 5: NVIDIA DCGM Telemetry, Prometheus, KEDA & SRE Drills (`chapters/05`)](#module-5-nvidia-dcgm-telemetry-prometheus-keda--sre-drills-chapters05)
     - [Module 6: Capstone — `Project SiamShield AI` (`chapters/06`)](#module-6-capstone--project-siamshield-ai-chapters06)
+    - [Module 7: AI Cluster Scheduling — Kueue, DRA & Slurm (`chapters/07`)](#module-7-ai-cluster-scheduling--kueue-dra--slurm-chapters07)
   - [ภาคผนวก ข: ตารางตรวจสอบเกณฑ์ผ่าน 5 Definitions of Done (5 DoDs Traceability & Verification Matrix)](#ภาคผนวก-ข-ตารางตรวจสอบเกณฑ์ผ่าน-5-definitions-of-done-5-dods-traceability--verification-matrix)
     - [ชุดคำสั่งตรวจสอบอัตโนมัติครบทั้งเล่ม (Complete Verification Suite Commands)](#ชุดคำสั่งตรวจสอบอัตโนมัติครบทั้งเล่ม-complete-verification-suite-commands)
     - [เงื่อนไขตกอัตโนมัติที่ต้องเฝ้าระวังเป็นพิเศษ (Mandatory Auto-Fail Checklist)](#เงื่อนไขตกอัตโนมัติที่ต้องเฝ้าระวังเป็นพิเศษ-mandatory-auto-fail-checklist)
+  - [ภาคผนวก ค: แผนการเรียนรู้แบบผสมผสาน 24 สัปดาห์ (24-Week Hybrid Pathway)](#ภาคผนวก-ค-แผนการเรียนรู้แบบผสมผสาน-24-สัปดาห์-24-week-hybrid-pathway)
+- [24-Week Hybrid Pathway: AI Infrastructure & Platform Engineering](#24-week-hybrid-pathway-ai-infrastructure--platform-engineering)
+  - [1. มาตรฐานกลางและสภาพแวดล้อมที่ใช้ร่วมกัน (Canonical Environment & SSOT)](#1-มาตรฐานกลางและสภาพแวดล้อมที่ใช้ร่วมกัน-canonical-environment--ssot)
+  - [2. รูทีนการเรียนรายสัปดาห์ (12–15 ชม./สัปดาห์)](#2-รูทีนการเรียนรายสัปดาห์-1215-ชมสัปดาห์)
+  - [3. ตารางแผนการเรียนรู้ 24 สัปดาห์ (8 บล็อก)](#3-ตารางแผนการเรียนรู้-24-สัปดาห์-8-บล็อก)
+  - [4. เช็กลิสต์ติดตามผลรายบล็อก (Static Pass vs Cluster + Workspace Pass)](#4-เช็กลิสต์ติดตามผลรายบล็อก-static-pass-vs-cluster--workspace-pass)
+    - [Block 1 (W1–W3): M1 Foundations & Linux Networking](#block-1-w1w3-m1-foundations--linux-networking)
+    - [Block 2 (W4–W6): M2 Kubernetes & GPU Orchestration (Milestone Gate 1)](#block-2-w4w6-m2-kubernetes--gpu-orchestration-milestone-gate-1)
+    - [Block 3 (W7–W9): M3 vLLM V1 Serving & Optimization](#block-3-w7w9-m3-vllm-v1-serving--optimization)
+    - [Block 4 (W10–W12): M4 Enterprise AI Gateway & Governance (Milestone Gate 2)](#block-4-w10w12-m4-enterprise-ai-gateway--governance-milestone-gate-2)
+    - [Block 5 (W13–W15): M5 AI Observability, KEDA & SRE](#block-5-w13w15-m5-ai-observability-keda--sre)
+    - [Block 6 (W16–W18): GitOps & LLMOps Bridge](#block-6-w16w18-gitops--llmops-bridge)
+    - [Block 7 (W19–W21): M7 AI Cluster Scheduling & Training (`chapters/07`)](#block-7-w19w21-m7-ai-cluster-scheduling--training-chapters07)
+    - [Block 8 (W22–W24): M6 Capstone — Project SiamShield AI (Milestone Gate 3)](#block-8-w22w24-m6-capstone--project-siamshield-ai-milestone-gate-3)
+  - [5. แหล่งเรียนรู้และ Simulator ฟรีที่ผ่านการคัดกรอง (Verified URL Allowlist)](#5-แหล่งเรียนรู้และ-simulator-ฟรีที่ผ่านการคัดกรอง-verified-url-allowlist)
+  - [ภาคผนวก ง: คู่มือออกแบบระบบระดับ High-Scale (System Design Playbooks)](#ภาคผนวก-ง-คู่มือออกแบบระบบระดับ-high-scale-system-design-playbooks)
+- [High-Scale AI Infrastructure System Design Playbooks (45–60 Minute Whiteboard Guide)](#high-scale-ai-infrastructure-system-design-playbooks-4560-minute-whiteboard-guide)
+  - [Part 0: 45-Minute Blank-Whiteboard Estimation Framework](#part-0-45-minute-blank-whiteboard-estimation-framework)
+    - [Hardware & Capacity Cheat-Sheet (Memorize for Whiteboard Math)](#hardware--capacity-cheat-sheet-memorize-for-whiteboard-math)
+  - [Case 1: Multi-Region High-QPS LLM Gateway & Hybrid FinOps (5,000+ QPS)](#case-1-multi-region-high-qps-llm-gateway--hybrid-finops-5000-qps)
+    - [1.1 Requirements & SLOs](#11-requirements--slos)
+    - [1.2 Back-of-the-Envelope Math (Worked Numerical Example)](#12-back-of-the-envelope-math-worked-numerical-example)
+    - [1.3 Architecture Diagram](#13-architecture-diagram)
+    - [1.4 Bottlenecks, Trade-offs & Interview Follow-up Questions](#14-bottlenecks-trade-offs--interview-follow-up-questions)
+  - [Case 2: Large Model Serving (70B–405B+) & Disaggregated Prefill/Decode](#case-2-large-model-serving-70b405b--disaggregated-prefilldecode)
+    - [2.1 Requirements & SLOs](#21-requirements--slos)
+    - [2.2 Back-of-the-Envelope Math (Worked Numerical Example)](#22-back-of-the-envelope-math-worked-numerical-example)
+    - [2.3 Architecture Diagram](#23-architecture-diagram)
+    - [2.4 Bottlenecks, Trade-offs & Interview Follow-up Questions](#24-bottlenecks-trade-offs--interview-follow-up-questions)
+  - [Case 3: PDPA-Compliant Enterprise RAG & Secure Agent Platform](#case-3-pdpa-compliant-enterprise-rag--secure-agent-platform)
+    - [3.1 Requirements & SLOs](#31-requirements--slos)
+    - [3.2 Back-of-the-Envelope Math (Worked Numerical Example)](#32-back-of-the-envelope-math-worked-numerical-example)
+    - [3.3 Architecture Diagram](#33-architecture-diagram)
+    - [3.4 Bottlenecks, Trade-offs & Interview Follow-up Questions](#34-bottlenecks-trade-offs--interview-follow-up-questions)
+  - [Case 4: Multi-Tenant GPU Cluster for Mixed Training & Inference](#case-4-multi-tenant-gpu-cluster-for-mixed-training--inference)
+    - [4.1 Requirements & SLOs](#41-requirements--slos)
+    - [4.2 Back-of-the-Envelope Math (Worked Numerical Example)](#42-back-of-the-envelope-math-worked-numerical-example)
+    - [4.3 Architecture Diagram](#43-architecture-diagram)
+    - [4.4 Bottlenecks, Trade-offs & Interview Follow-up Questions](#44-bottlenecks-trade-offs--interview-follow-up-questions)
 
 ---
 
@@ -272,12 +356,14 @@
 # AI Infrastructure & Platform Engineering Handbook
 ### Zero to Mid-Level-Capable in 12 Weeks (Competency-Based Roadmap & Hands-On Labs)
 
+> 🌐 **Language:** **ภาษาไทย (หลัก)** | [English Showcase](../README.en.md) | [High-Scale System Design Playbooks](../docs/system-design-playbooks.md)
+
 [![Track](https://img.shields.io/badge/Primary_Track-GPU_Serving_%26_vLLM_on_K8s-0066CC?style=for-the-badge)](#)
 [![Secondary Track](https://img.shields.io/badge/Secondary_Track-Enterprise_AI_Gateway_%26_SRE-009966?style=for-the-badge)](#)
 [![Local Hardware](https://img.shields.io/badge/Local_Lab-16GB_Safe_%2F_32GB%2BRTX4050-FF9900?style=for-the-badge)](#)
 [![Cloud Budget](https://img.shields.io/badge/Cloud_GPU-Prepaid_%3C%2410_%7C_AWS_%2410--%2430-76B900?style=for-the-badge)](#)
 
-> **คู่มือวิศวกรรมเชิงปฏิบัติการ (Practical Engineering Handbook — 2026 Edition)** และชุดแล็บครบวงจร สำหรับปั้นวิศวกรจากระดับเริ่มต้น (เขียนโค้ดและใช้ Linux/Git พื้นฐานได้ แต่ยังไม่เคยดูแลระบบ Production) ไปสู่ระดับ **Mid-Level-Capable AI Platform / AI Infrastructure Engineer** ภายใน **12 สัปดาห์ (15 ชม./สัปดาห์ = 180 ชม.)**
+> **คู่มือวิศวกรรมเชิงปฏิบัติการ (Practical Engineering Handbook — 2026 Edition)** และชุดแล็บครบวงจร สำหรับปั้นวิศวกรจากระดับเริ่มต้น (เขียนโค้ดและใช้ Linux/Git พื้นฐานได้ แต่ยังไม่เคยดูแลระบบ Production) ไปสู่ระดับ **Mid-Level-Capable AI Platform / AI Infrastructure Engineer** ภายใน **12 สัปดาห์ (Intensive 15 ชม./สัปดาห์ = 180 ชม.)** หรือเลือกเรียนแบบ [**24-Week Hybrid Pathway (`PATHWAY_24_WEEKS.md`)**](../PATHWAY_24_WEEKS.md) *(8 บล็อก | 12–15 ชม./สัปดาห์ พร้อม Paired Free External Labs, GitOps/LLMOps Bridge และ M7 Cluster Training: Kueue, DRA & Slurm)*
 
 ---
 
@@ -331,7 +417,7 @@ flowchart TD
 flowchart LR
     subgraph Clients ["Enterprise Clients"]
         RT["Realtime Chatbot\n(tier-realtime: p95 TTFT < 800ms)"]
-        BT["Document Summarizer\n(tier-batch: p95 TTFT < 5000ms)"]
+        BT["Document Summarizer\n(tier-batch: p95 TTFT < 10,000 ms)"]
     end
 
     subgraph GatewayLayer ["AI Gateway & Governance (Namespace: ai-platform)"]
@@ -372,6 +458,7 @@ flowchart LR
 | ลำดับ | บทเรียนในหนังสือ (`chapters/`) | โฟลเดอร์โค้ดปฏิบัติการ (`labs/`) | เวลาเรียน | สถานะ |
 | :--- | :--- | :--- | :---: | :---: |
 | **SSOT** | [**`SPEC_AND_STYLE_GUIDE.md`**](../SPEC_AND_STYLE_GUIDE.md)<br>*(มาตรฐานโครงสร้างบท ตัวแปรกลาง และกฎความถูกต้องทางวิศวกรรม 12 ข้อ)* | — | อ้างอิงตลอดเล่ม | พร้อมใช้งาน |
+| **Pathway** | [**`PATHWAY_24_WEEKS.md`**](../PATHWAY_24_WEEKS.md)<br>*(แผนการเรียน 24 สัปดาห์ 8 บล็อก, รูทีน 12–15 ชม./สัปดาห์, เช็กลิสต์ Static/Cluster & Verified Free External Labs)* | — | สัปดาห์ที่ 1–24 | พร้อมใช้งาน |
 | **บทที่ 0** | [**`chapters/00-onboarding-and-setup.md`**](../chapters/00-onboarding-and-setup.md)<br>*การเตรียมเครื่อง Local 16GB–32GB (รองรับ RTX 4050 6GB & Containerized Lab), การติดตั้งเครื่องมือ (`Docker`, `kind`, `kubectl`, `helm`, `tofu`, `uv`) และวิธีป้องกันเครื่องค้าง* | [`Makefile`](../Makefile) (`make check-env`) | 2 ชม. (ก่อนเริ่ม W1) | พร้อมใช้งาน |
 | **บทที่ 1** | [**`chapters/01-foundations-containers-iac.md`**](../chapters/01-foundations-containers-iac.md)<br>*Production AI Containers (`uv`, Multi-stage, Non-root), FastAPI Bounded Queue, GitHub Actions CI (`Trivy`) & OpenTofu IaC* | [`labs/m1-foundations/`](../labs/m1-foundations/) | สัปดาห์ที่ 1–2 (30 ชม.) | พร้อมใช้งาน |
 | **บทที่ 2** | [**`chapters/02-kubernetes-gpu-orchestration.md`**](../chapters/02-kubernetes-gpu-orchestration.md)<br>*Kubernetes Probes สำหรับ LLM, Helm Chart, Shared `HF_HOME` Cache, GPU VRAM Math (GQA), Time-Slicing vs MIG & Fake GPU* | [`labs/m2-k8s-gpu/`](../labs/m2-k8s-gpu/) | สัปดาห์ที่ 3–4 (30 ชม.) | พร้อมใช้งาน |
@@ -379,6 +466,7 @@ flowchart LR
 | **บทที่ 4** | [**`chapters/04-ai-gateway-governance.md`**](../chapters/04-ai-gateway-governance.md)<br>*Enterprise AI Gateway (`LiteLLM Proxy`), Multi-tenancy, Redis Cache, Automated Fallbacks, PDPA Guardrails & K8s Gateway EPP* | [`labs/m4-gateway/`](../labs/m4-gateway/) | สัปดาห์ที่ 7–8 (30 ชม.) | พร้อมใช้งาน |
 | **บทที่ 5** | [**`chapters/05-observability-autoscaling-sre.md`**](../chapters/05-observability-autoscaling-sre.md)<br>*AI Observability (`Prometheus`, `Grafana`, `DCGM`, `vLLM` V1 Metrics), `KEDA` Autoscaling, Chaos Drill, Runbook & Postmortem* | [`labs/m5-observability-sre/`](../labs/m5-observability-sre/) | สัปดาห์ที่ 9–10 (30 ชม.) | พร้อมใช้งาน |
 | **บทที่ 6** | [**`chapters/06-capstone-siamshield-ai.md`**](../chapters/06-capstone-siamshield-ai.md)<br>*Capstone Project (`Project SiamShield AI`): System Design Doc, End-to-End Multi-Tier Platform, Optimization & Interview Defense* | [`labs/m6-capstone-siamshield/`](../labs/m6-capstone-siamshield/) | สัปดาห์ที่ 11–12 (30 ชม.) | พร้อมใช้งาน |
+| **บทที่ 7** | [**`chapters/07-cluster-training-kueue-dra-slurm.md`**](../chapters/07-cluster-training-kueue-dra-slurm.md)<br>*AI Cluster Scheduling & Training Infrastructure: Kubernetes `Kueue` (Cohort/Preemption), Dynamic Resource Allocation (`DRA`), `Slurm-in-Docker` & ADR-005* | [`labs/m7-cluster-training/`](../labs/m7-cluster-training/) | Block 7 (W19–W21) | พร้อมใช้งาน |
 | **เสริม Cloud** | [**`labs/optional-cloud-aws/README.md`**](../labs/optional-cloud-aws/README.md)<br>*Optional AWS Cloud Track: S3 Model Cache, ECR, IAM, Budgets & `g6.xlarge` Spot (NVIDIA L4 + Auto-Terminate)* | [`labs/optional-cloud-aws/`](../labs/optional-cloud-aws/) | เสริมช่วง W2/W3/W6 | พร้อมใช้งาน |
 | **รวมเล่ม** | **โฟลเดอร์หนังสือฉบับสมบูรณ์ (`dist/`)** | [`dist/`](../dist/) | — | สำหรับรวมเล่ม |
 
@@ -413,7 +501,7 @@ flowchart LR
 | **DoD #2: Reproducible IaC & Automated CI/CD** | สร้างและทำลายโครงสร้างพื้นฐานรวมถึง Deploy ระบบซ้ำได้ 100% ด้วยโค้ด (`OpenTofu` + `Helm` + `GitHub Actions` + `Trivy`) โดยไม่ต้องคลิกตั้งค่าด้วยมือใน Console | บทที่ 1, 2, 6<br>(`m1`, `m2`, `m6`) | • Multi-stage `Dockerfile` (`uv`, Non-root)<br>• OpenTofu Modules (`infra/`)<br>• Production Helm Chart (`charts/`)<br>• `.github/workflows/ci.yml` |
 | **DoD #3: AI Observability & Measurable Optimization** | ติดตั้งระบบวัดผลระดับ Token/GPU (`Prometheus` + `Grafana` + `vLLM` V1 / `DCGM`), รัน Load Test และปรับจูนจนได้ตัวเลข **Before vs After** ที่ดีขึ้นอย่างมีนัยสำคัญ | บทที่ 2, 3, 4, 5, 6<br>(`m2`, `m3`, `m4`, `m5`, `m6`) | • `vram_calculator.py`<br>• `optimization-report-template.md` (TTFT ลด $\ge 50\%$, TPS เพิ่ม $\ge 40\%$)<br>• `grafana-dashboard-vllm-v1.json` + `KEDA ScaledObject` |
 | **DoD #4: Incident Management, Runbook & Postmortem** | จำลองเหตุวิกฤตจริง (Chaos Injection: KV-Cache เต็ม, Noisy Neighbor, Primary Pod ค้าง, Bad Rollout) วินิจฉัยผ่านกราฟ กู้คืนระบบ และเขียน Runbook + Blameless Postmortem | บทที่ 4, 5, 6<br>(`m4`, `m5`, `m6`) | • `tests/test_gateway_resilience.py`<br>• `chaos/trigger_incident.py`<br>• `docs/runbook-kvcache-saturation-and-high-ttft.md`<br>• `docs/postmortem-001-peak-hour-latency-outage.md` |
-| **DoD #5: Mid-Level Interview Trade-Off Defense** | อธิบายเหตุผลเชิงวิศวกรรมว่า **"ทำไมถึงเลือกวิธีนี้"** และ **"ได้อะไรแลกกับเสียอะไร"** พร้อมคำนวณตัวเลขสดและตอบโจทย์เมื่อเงื่อนไขเปลี่ยน (เช่น โหลดพุ่ง 10 เท่า หรือเปลี่ยนเป็นโมเดล 70B) | ทุกบท (บทที่ 1–6 หัวข้อที่ 8) | • คำถามสัมภาษณ์เชิงลึก 29 ข้อพร้อมเฉลย Model Answer ในบทที่ 1–6<br>• `docs/interview-defense-guide.md` ใน Capstone |
+| **DoD #5: Mid-Level Interview Trade-Off Defense** | อธิบายเหตุผลเชิงวิศวกรรมว่า **"ทำไมถึงเลือกวิธีนี้"** และ **"ได้อะไรแลกกับเสียอะไร"** พร้อมคำนวณตัวเลขสดและตอบโจทย์เมื่อเงื่อนไขเปลี่ยน (เช่น โหลดพุ่ง 10 เท่า หรือเปลี่ยนเป็นโมเดล 70B) | ทุกบท (บทที่ 1–7 หัวข้อที่ 8) | • คำถามสัมภาษณ์เชิงลึก 34 ข้อพร้อมเฉลย Model Answer ในบทที่ 1–7<br>• `docs/interview-defense-guide.md` ใน Capstone |
 
 ---
 
@@ -938,7 +1026,7 @@ tests/test_main.py::test_readiness_probe_and_hf_home PASSED              [100%]
 
 #### ขั้นตอนที่ 3: สร้าง Production Container ด้วย Multi-stage `Dockerfile` + `uv` และทดสอบ Read-Only RootFS
 ในไฟล์ [`labs/m1-foundations/Dockerfile`](../labs/m1-foundations/Dockerfile) เราใช้เทคนิคสำคัญ 4 ข้อ:
-1. ใช้ `ghcr.io/astral-sh/uv:0.5-python3.12-bookworm-slim` ใน Stage แรก (`builder`) พร้อมตั้งค่า `UV_COMPILE_BYTECODE=1` และ `UV_LINK_MODE=copy`
+1. ใช้ `ghcr.io/astral-sh/uv:0.7-python3.12-bookworm-slim` ใน Stage แรก (`builder`) พร้อมตั้งค่า `UV_COMPILE_BYTECODE=1` และ `UV_LINK_MODE=copy`
 2. คัดลอกเฉพาะ `pyproject.toml` มาติดตั้งลง `/opt/venv` ก่อนคัดลอกโฟลเดอร์ `app/` เพื่อให้ Docker แคชเลเยอร์ของไลบรารีไว้ได้ 100% แม้จะแก้ไขโค้ดใน `app/main.py`
 3. ใน Stage ที่สอง (`runtime`) ใช้ Base Image ขนาดเล็ก `python:3.12-slim-bookworm` สร้างผู้ใช้ `appuser` (`UID 10001`), กำหนด `HF_HOME=/cache/huggingface` และ `VLLM_CACHE_ROOT=/tmp/vllm-cache` พร้อม `chown` ให้ `UID 10001` โดยไม่ต้องเปิดสิทธิ์ `/root`
 4. รันบนพอร์ต `8000` และติดแท็กอิมเมจเป็น `ai-inference-service:1.0.0` เพื่อให้เชื่อมต่อกับ Helm Chart ในบทที่ 2 ได้ตรงกัน 100%
@@ -1001,18 +1089,24 @@ docker rm -f ai-inference-test
 ```bash
 # (จากรากโปรเจกต์ ai-infra-handbook/)
 # Stage 1: สร้างคลัสเตอร์ Kind 3 โหนด (`ai-platform-local`) พร้อม extraMounts /cache/huggingface
+# โดย enable_cilium_cni = true (ค่าเริ่มต้น) จะปิด kindnetd (`disable_default_cni = true`) เพื่อรองรับ NetworkPolicy จริง
 cd labs/m1-foundations/infra
 tofu fmt -check
-tofu init -backend=false
+tofu init           # จำเป็นก่อนรัน tofu plan/apply (ใช้ tofu init -backend=false เฉพาะตอน validate ออฟไลน์ใน CI)
 tofu validate
 tofu plan -var="enable_cloud_gpu_node=false"
 
-# Stage 2: หลังสั่ง tofu apply สร้าง Kind เสร็จแล้ว (ระบบจะสร้าง ./ai-platform-local-config ให้อัตโนมัติ)
+# ติดตั้ง Cilium CNI + Hubble Relay/UI หลัง Stage 1 (`tofu apply`) ก่อนเข้า Stage 2 เพื่อให้ Nodes พร้อมใช้งาน (Ready)
+bash install-cilium.sh --dry-run
+# bash install-cilium.sh
+
+# Stage 2: หลังสั่ง tofu apply และติดตั้ง Cilium เสร็จแล้ว (ระบบจะสร้าง ./ai-platform-local-config ให้อัตโนมัติ)
 # ให้สร้าง Namespaces และ hf-model-cache-pvc (หรือส่ง -var="kubeconfig_path=~/.kube/config" หากใช้ kind export kubeconfig)
 cd k8s-bootstrap
 tofu fmt -check
-tofu init -backend=false
+tofu init           # จำเป็นก่อนรัน tofu plan/apply (ใช้ -backend=false เฉพาะ validate ออฟไลน์)
 tofu validate
+# tofu plan -var="kubeconfig_path=../ai-platform-local-config"
 # tofu apply -var="kubeconfig_path=../ai-platform-local-config"
 ```
 
@@ -1047,9 +1141,19 @@ tofu destroy -auto-approve
 3. **การแก้ไขเชิงวิศวกรรม:** ผูก Volume ที่พาธ `/cache/huggingface` และตั้ง `ENV HF_HOME=/cache/huggingface` ให้ตรงกันทั้งใน `Dockerfile` และ Kubernetes Manifest (Helm `values.yaml`)
 
 ### 5.2 Chaos Drill #2: จำลอง Unbounded Traffic Spike และการป้องกันด้วย Load Shedding (`HTTP 429`)
-1. **วิธีจำลองความล้มเหลว:** สตาร์ทคอนเทนเนอร์ที่จำกัด `MAX_CONCURRENT_REQUESTS=4` แล้วจำลองการยิงคำขอเข้ามาพร้อมกัน **12 คำขอ** ด้วยสคริปต์ Python ด้านล่าง (นอกจากนี้ชุดทดสอบ `test_bounded_queue_load_shedding_429` ใน `tests/test_main.py` ยังตรวจกลไกเดียวกันนี้ด้วย):
+1. **วิธีจำลองความล้มเหลว:** สตาร์ทคอนเทนเนอร์โดยตั้งเวลาจำลองการประมวลผล `-e SIMULATED_INFERENCE_SEC=0.15` และจำกัด `-e MAX_CONCURRENT_REQUESTS=4` เพื่อให้คิวอิ่มตัวชัดเจน แล้วจำลองการยิงคำขอเข้ามาพร้อมกัน **12 คำขอ** ด้วยสคริปต์ Python ด้านล่าง (นอกจากนี้ชุดทดสอบ `test_bounded_queue_load_shedding_429` ใน `tests/test_main.py` ยังตรวจกลไกเดียวกันนี้ด้วย):
    ```bash
-   # จำลองโหลดพร้อมกัน 12 คำขอไปยังคอนเทนเนอร์ที่กำลังรันบน localhost:8000
+   # 1. สตาร์ทคอนเทนเนอร์พร้อมจำลอง latency 150ms และเพดาน concurrency = 4
+   docker run -d --name ai-inference-spike \
+     --user 10001:10001 --read-only \
+     --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+     -v /tmp/ai-infra-hf-cache:/cache/huggingface:rw \
+     -e SIMULATED_INFERENCE_SEC=0.15 \
+     -e MAX_CONCURRENT_REQUESTS=4 \
+     -p 8000:8000 ai-inference-service:1.0.0
+   sleep 2
+
+   # 2. จำลองโหลดพร้อมกัน 12 คำขอไปยังคอนเทนเนอร์ที่กำลังรันบน localhost:8000
    python3 -c '
    import concurrent.futures, json, urllib.request, urllib.error
    def hit(i):
@@ -1065,6 +1169,9 @@ tofu destroy -auto-approve
        codes = list(ex.map(hit, range(12)))
    print("HTTP Statuses:", codes, "200s:", codes.count(200), "429s:", codes.count(429))
    '
+
+   # 3. ลบคอนเทนเนอร์หลังทดสอบเสร็จ
+   docker rm -f ai-inference-spike
    ```
 2. **อาการและการกู้คืน:**
    - คำขอ 4 รายการแรกเข้าประมวลผลทันทีและตอบกลับ `HTTP 200 OK`
@@ -1091,6 +1198,9 @@ tofu destroy -auto-approve
 2. เปิดใช้งาน Bounded Semaphore Queue ใน [`labs/m1-foundations/app/main.py`](../labs/m1-foundations/app/main.py)
 
 ### ขั้นที่ 4: Measure (ตารางเปรียบเทียบผลลัพธ์ Before vs After)
+
+> [!NOTE]
+> **Local Docker Reference:** ตัวเลขในตารางด้านล่างเป็นค่าอ้างอิงจากการทดสอบรัน `ai-inference-service` (FastAPI wrapper) บน Local Docker เพื่อเปรียบเทียบผลของ Multi-stage `uv` Build และ Bounded Semaphore Concurrency (ไม่ใช่ผลจาก vLLM GPU บน Cloud)
 
 | ตัวชี้วัดประสิทธิภาพ (Metric) | Baseline (`Dockerfile.baseline` + Unbounded) | Optimized (`Dockerfile` Multi-stage `uv` + Bounded Queue) | ผลการเปลี่ยนแปลง (Improvement) |
 | :--- | :---: | :---: | :---: |
@@ -1214,7 +1324,7 @@ tofu destroy -auto-approve
 - `tests/test_main.py` — ชุดทดสอบ `pytest` 8 กรณีทดสอบ (รวมการตรวจ default `/cache/huggingface`, concurrent `/readyz`, HTTP `TestClient` เมื่อติดตั้ง FastAPI, และ HTTP 429 load shedding)
 - `Dockerfile` — Multi-stage build ด้วย `uv` + Non-root user (`UID 10001`) + `HF_HOME=/cache/huggingface` + `VLLM_CACHE_ROOT=/tmp/vllm-cache` (อิมเมจ `ai-inference-service:1.0.0`)
 - `Dockerfile.baseline` — ไฟล์เปรียบเทียบสำหรับโจทย์ Optimization (ยกเว้นใน `Trivy` `skip-files` ของ CI อย่างชัดเจน)
-- `infra/` และ `infra/k8s-bootstrap/` — โค้ด OpenTofu แบบ 2-Stage สำหรับคลัสเตอร์ `ai-platform-local`, Namespaces (`ai-platform`, `monitoring`, `gpu-operator`) และ `hf-model-cache-pvc`
+- `infra/` (รวม `install-cilium.sh`) และ `infra/k8s-bootstrap/` — โค้ด OpenTofu แบบ 2-Stage สำหรับคลัสเตอร์ `ai-platform-local`, Cilium CNI + Hubble Relay/UI, Namespaces (`ai-platform`, `monitoring`, `gpu-operator`) และ `hf-model-cache-pvc`
 - `.github/workflows/ci.yml` (ที่ root ของ Repository และใน `labs/m1-foundations/`) — สายพาน CI อัตโนมัติ (`pytest`, Docker build, `Trivy`, `OpenTofu`)
 - `docs/adr-001-container-and-model-cache-strategy.md` — เอกสาร ADR-001
 - `verify_m1.sh` — สคริปต์ตรวจสอบความถูกต้องของ Module 1 (`VERIFY_MODE=static|cluster`)
@@ -1247,6 +1357,12 @@ VERIFY_MODE=cluster bash labs/m1-foundations/verify_m1.sh
    - URL: https://trivy.dev/docs/ และ https://docs.github.com/en/actions  
    - ส่วนที่ควรอ่าน: *Trivy Container Image & Misconfiguration Scanning* (ใช้เวลาอ่าน ~2 ชั่วโมง | ฟรี)
 4. **[หนังสืออ้างอิงแนะนำ]** **AI Systems Performance Engineering** *(Chris Fregly, O'Reilly 2025 — บท OS/Docker/GPU Environment Tuning)* และ **Production Kubernetes** *(Josh Rosso et al., O'Reilly — บท Container Security & Resource Management)*
+
+### Paired Free External Labs & Unseen Drills
+สำหรับผู้เรียนตามเส้นทาง [24-Week Hybrid Pathway](../PATHWAY_24_WEEKS.md) (Block 1: W1–W3) แนะนำให้ฝึกโจทย์เสริมจาก Simulator ฟรีเพื่อซ้อมแก้ปัญหา Linux และ Container ที่ไม่เคยเห็นมาก่อน (Unseen Drills):
+- **iximiuz Labs:** https://labs.iximiuz.com/ — ฝึก Containers & Linux Networking (Namespaces, cgroups, Container Image Layers, Bridge/veth debugging)
+- **SadServers:** https://sadservers.com/ — ฝึกโจทย์ Linux Troubleshooting ระดับ **Easy (8–10 scenarios)** เพื่อสร้างความคล่องตัวด้าน Process, Port, Disk และ Permissions
+- **Linux Foundation Free Training:** https://training.linuxfoundation.org/ — ค้นหาหลักสูตร **LFS101** (*Introduction to Linux*) สำหรับทบทวนพื้นฐาน Linux System Administration
 
 ---
 
@@ -1386,7 +1502,7 @@ $$M_{\text{kv\_cache}} = M_{\text{kv\_per\_token}} \times S \times C$$
 ---
 
 #### ตัวอย่างการคำนวณจริงทีละบรรทัด: `meta-llama/Llama-3.1-8B-Instruct` บนการ์ด NVIDIA L4 (24GB VRAM)
-> **โจทย์:** ต้องการรันโมเดล `meta-llama/Llama-3.1-8B-Instruct` เพื่อรองรับผู้ใช้งานพร้อมกัน $C = 32$ คน ที่ความยาวข้อความ $S = 8,192$ tokens บนการ์ดจอ **NVIDIA L4 (24 GB VRAM)** จำนวน 1 ใบ จงคำนวณว่าจะรันด้วยความละเอียดแบบ **FP16** ได้หรือไม่? และถ้าเปลี่ยนเป็น **INT4-AWQ** พร้อมจำกัด $S = 4,096$ จะใช้ VRAM เท่าใด?
+> **โจทย์:** ต้องการรันโมเดล `meta-llama/Llama-3.1-8B-Instruct` เพื่อรองรับผู้ใช้งานพร้อมกัน $C = 32$ คน ที่ความยาวข้อความ $S = 8,192$ tokens บนการ์ดจอ **NVIDIA L4 (24 GB VRAM)** จำนวน 1 ใบ จงคำนวณว่าจะรันด้วยความละเอียดแบบ **FP16** ได้หรือไม่? และถ้าเปลี่ยนเป็น **INT4-AWQ** พร้อมจำกัด $S = 4,096$ และลด $C = 16$ จะใช้ VRAM เท่าใด?
 
 **ข้อมูลสถาปัตยกรรมของ `Llama-3.1-8B-Instruct` (จาก `config.json`):**
 - พารามิเตอร์รวม: $P = 8.03 \times 10^9$ พารามิเตอร์
@@ -1423,9 +1539,9 @@ $$M_{\text{kv\_cache}} = M_{\text{kv\_per\_token}} \times S \times C$$
 
 $$\text{Theoretical Min ITL (Batch=1)} \approx \frac{M_{\text{weights}}}{\text{Memory Bandwidth (GB/s)}}$$
 
-- **ตัวอย่างเปรียบเทียบการ์ด NVIDIA L4 (Memory Bandwidth $300\text{ GB/s}$) กับโมเดล 7B:**
-  - ถ้ารันแบบ **BF16 ($M_{\text{weights}} \approx 15\text{ GB}$):** เวลาต่ำสุดทางทฤษฎีในการอ่านโมเดล 1 รอบคือ $\frac{15\text{ GB}}{300\text{ GB/s}} = \mathbf{50\text{ ms/token}}$ (ได้สูงสุดไม่เกิน 20 tokens/s ต่อผู้ใช้!)
-  - ถ้าเปลี่ยนเป็น **INT4-AWQ ($M_{\text{weights}} \approx 4.5\text{ GB}$):** ข้อมูลที่ต้องดึงผ่านบัสหน่วยความจำลดลงเหลือ 4.5 GB ทำให้เวลาอ่านลดลงเหลือ $\frac{4.5\text{ GB}}{300\text{ GB/s}} = \mathbf{15\text{ ms/token}}$ (เร็วขึ้นกว่า 3 เท่าตัวทันที!)
+- **ตัวอย่างเปรียบเทียบการ์ด NVIDIA L4 (Memory Bandwidth $300\text{ GB/s}$) กับโมเดล `Qwen2.5-7B`:**
+  - ถ้ารันแบบ **BF16 ($M_{\text{weights}} \approx 15.24\text{ GB} = 14.19\text{ GiB}$):** เวลาต่ำสุดทางทฤษฎีในการอ่านโมเดล 1 รอบคือ $\frac{15.24\text{ GB}}{300\text{ GB/s}} = \mathbf{50.8\text{ ms/token}}$ (ได้สูงสุดไม่เกิน ~19.7 tokens/s ต่อผู้ใช้!)
+  - ถ้าเปลี่ยนเป็น **INT4-AWQ ($M_{\text{weights}} \approx 5.60\text{ GB} = 5.22\text{ GiB}$ รวม untied FP16 `embed_tokens` + `lm_head`):** ข้อมูลที่ต้องดึงผ่านบัสหน่วยความจำลดลงเหลือ 5.60 GB ทำให้เวลาอ่านลดลงเหลือ $\frac{5.60\text{ GB}}{300\text{ GB/s}} = \mathbf{18.67\text{ ms/token}}$ (เร็วขึ้น ~2.7 เท่าตัวทันที!)
 
 ---
 
@@ -1486,16 +1602,18 @@ test_vram_calculator.py::test_time_slicing_enforce_eager_savings PASSED  [100%]
 
 ============================== 5 passed in 0.01s ===============================
 
-============================================================================================
-  GPU VRAM Sizing & Capacity Report (Target GPU: NVIDIA L4 — 24.0 GB VRAM)
-============================================================================================
-Scenario                                 | Weights | KV-Cache | Overhead | Total VRAM | Fits L4?
---------------------------------------------------------------------------------------------
-Llama-3.1-8B (FP16, S=8192, C=32)        | 16.06GB |  34.36GB |   2.50GB |    52.92GB | NO (OOM)
-Qwen2.5-7B (BF16, S=8192, C=16)          | 15.23GB |   7.52GB |   2.50GB |    25.25GB | NO (OOM)
-Qwen2.5-7B-AWQ (INT4, S=4096, C=32)      |  4.42GB |   7.52GB |   2.50GB |    14.43GB | YES (Max C=64)
-4x Time-Sliced Qwen2.5-0.5B (Eager Mode) |  3.95GB |   0.81GB |   2.80GB |     7.56GB | YES (Max C=135/rep, 542 total)
-============================================================================================
+==================================================================================================
+  GPU VRAM Sizing & Capacity Report (Pure Binary GiB | L4 22.50 GiB ECC-Usable / 24.00 GiB Raw)
+==================================================================================================
+Scenario                                 |  Weights |  KV-Cache | Overhead | Total VRAM | Fits GPU?
+--------------------------------------------------------------------------------------------------
+Llama-3.1-8B (FP16, S=8192, C=32)        | 14.96GiB |  32.00GiB |  2.50GiB |   49.46GiB | NO (OOM)
+Qwen2.5-7B (BF16, S=8192, C=16)          | 14.19GiB |   7.00GiB |  2.50GiB |   23.69GiB | NO (OOM)
+Qwen2.5-7B-AWQ (INT4, S=4096, C=32)      |  5.22GiB |   7.00GiB |  2.50GiB |   14.72GiB | YES (Max C=59)
+Qwen2.5-7B (FP8 W+KV, S=4096, C=32)      |  8.11GiB |   3.50GiB |  2.50GiB |   14.11GiB | YES (Max C=92)
+Qwen2.5-3B-AWQ (RTX4050 6GiB, FP8 KV)    |  1.94GiB |   0.28GiB |  0.70GiB |    2.92GiB | YES (Max C=70)
+4x Time-Sliced Qwen2.5-0.5B (Eager Mode) |  3.68GiB |   0.75GiB |  2.80GiB |    7.23GiB | YES (Max C=122/rep, 488 total)
+==================================================================================================
 ```
 
 #### ขั้นตอนที่ 2: สร้างคลัสเตอร์ `ai-platform-local` และจำลอง GPU ด้วย `fake-gpu-operator`
@@ -1616,11 +1734,14 @@ vllmArgs:
 
 ### ขั้นที่ 4: Measure (ตารางเปรียบเทียบผลลัพธ์ Before vs After)
 
+> [!NOTE]
+> **Modeled / Simulated Reference (Rule 10 Transparency):** ตัวเลขในตารางนี้เป็นค่าอ้างอิงจากการคำนวณ `vram_calculator.py` (หน่วย Pure Binary `GiB` บน `22.50 GiB` ECC-usable L4) และ Local Kind Rolling Update Drill (`ai-inference-service:1.0.0`); บน Cloud GPU จริงเวลาสตาร์ทพอดจะรวม PyTorch/CUDA Graph initialization (`~35–75 วินาที`)
+
 | ตัวชี้วัดประสิทธิภาพ (Metric) | Baseline (No Sharing, No PVC Cache, No `preStop`) | Optimized (Time-Slicing 4x + `HF_HOME` PVC + `preStop` Hook) | ผลการเปลี่ยนแปลง (Improvement) |
 | :--- | :---: | :---: | :---: |
 | **จำนวนพอดบริการขนาดเล็กที่รันได้ต่อ 1 GPU** | `1 Pod / GPU` (3 พอดติดสถานะ `Pending`) | `4 Pods / GPU` (รันครบ `Running` 100%) | **ความหนาแน่นเพิ่มขึ้น 4 เท่า** |
-| **VRAM Overhead ต่อพอด (เมื่อรัน 4 พอด)** | `~2.4 GB / Pod` (เปิด CUDA Graph จน OOM) | `~0.7 GB / Pod` (ด้วย `--enforce-eager`) | **ประหยัด VRAM Overhead ลง 70.8%** |
-| **เวลาที่พอดใหม่พร้อมรับโหลดตอน Restart/Upgrade** | `68.5 วินาที` (ดาวน์โหลดโมเดลซ้ำ) | `9.2 วินาที` (อ่านจาก `hf-model-cache-pvc`) | **เร็วขึ้น 7.4 เท่า (ลดลง 86.6%)** |
+| **VRAM Overhead ต่อพอด (เมื่อรัน 4 พอด)** | `~2.20 GiB / Pod` (เปิด CUDA Graph จน OOM) | `~0.70 GiB / Pod` (ด้วย `--enforce-eager`) | **ประหยัด VRAM Overhead ลง 68.2%** |
+| **เวลาที่พอดใหม่พร้อมรับโหลดตอน Restart/Upgrade** | `68.5 วินาที` (ดาวน์โหลดโมเดลซ้ำ) | `9.2 วินาที` (อ่านจาก `hf-model-cache-pvc`; Mock/Local Wrapper, Cloud L4 ~35–75s) | **เร็วขึ้น 7.4 เท่า (ลดลง 86.6%)** |
 | **อัตราคำขอที่ล้มเหลว (`HTTP 502`) ระหว่าง Rolling Update** | `6.4%` (128 จาก 2,000 คำขอหลุด) | `0.0%` (0 คำขอหลุดจาก 2,000 คำขอ) | **Zero-Downtime Deployment 100%** |
 
 ### ขั้นที่ 5: Explain (คำอธิบายกลไกภายในว่าทำไมจึงเกิด `502 Bad Gateway` เมื่อไม่มี `preStop`)
@@ -1682,23 +1803,28 @@ vllmArgs:
 > **คำถาม:** *"ทำไมช่วง Prefill ของ LLM ถึงมักเป็น Compute-bound แต่ช่วง Decode ถึงเป็น Memory-bandwidth-bound? ความเข้าใจนี้ช่วยให้คุณเลือกใช้การ์ดจอระหว่าง L4, A10G และ A100 ได้คุ้มค่าขึ้นอย่างไร?"*
 
 #### เฉลยแนวทางการตอบระดับ Strong Mid-Level (Model Answer)
-- **หลักการทางฟิสิกส์ของชิปประมวลผล:**
-  - ในช่วง **Prefill** ระบบนำ Prompt ทั้งก้อนมาคูณเมทริกซ์พร้อมกัน (`GEMM`) ทำให้การดึงน้ำหนักโมเดลจาก VRAM 1 ครั้งสามารถนำไปคำนวณกับหลายพัน Tokens ได้พร้อมกัน (Arithmetic Intensity สูง) คอขวดจึงอยู่ที่ความเร็วของ Tensor Cores (FLOPS)
-  - ในช่วง **Decode** ระบบสร้างคำตอบทีละ 1 Token ต่อลำดับคำขอ จึงต้องดึงน้ำหนักโมเดลทั้งหมดจาก VRAM ผ่านบัสหน่วยความจำมาคำนวณซ้ำทุกครั้งที่ออก 1 Token (Arithmetic Intensity ต่ำมาก) คอขวดจึงอยู่ที่ **Memory Bandwidth (GB/s)**
+- **หลักการทางฟิสิกส์ของ Roofline Model และ Ridge Point (`403 FLOPs/Byte` บน NVIDIA L4):**
+  - จุดตัดระหว่าง Memory-Bound กับ Compute-Bound (**Arithmetic Intensity Ridge Point**) ของ **NVIDIA L4** คำนวณได้จาก $\frac{\text{FP16 Tensor Peak}}{\text{Memory Bandwidth}} = \frac{121\text{ TFLOPS}}{300\text{ GB/s}} \approx \mathbf{403\text{ FLOPs/Byte}}$
+  - ในช่วง **Prefill** ระบบนำ Prompt ทั้งก้อน (เช่น 2,048 tokens) มาคูณเมทริกซ์พร้อมกัน (`GEMM`) ทำให้การดึงน้ำหนักโมเดลจาก VRAM 1 ครั้งถูกนำไปคูณ-บวกกับหลายพัน Tokens พร้อมกัน (Arithmetic Intensity $\approx 2,048\text{ FLOPs/Byte} \gg 403$) คอขวดจึงอยู่ที่พลังคำนวณของ Tensor Cores (**Compute-Bound**)
+  - ในช่วง **Decode** ระบบสร้างคำตอบทีละ 1 Token ต่อลำดับคำขอ (`GEMV`) ต้องดึงน้ำหนักโมเดลทั้งหมดจาก VRAM มาคำนวณซ้ำทุกครั้งที่ออก 1 Token ที่ Batch=1 ค่า Arithmetic Intensity อยู่ที่เพียง `~1 FLOP/Byte` (FP16) หรือ `~4 FLOPs/Byte` (INT4) ซึ่งต่ำกว่า Ridge Point `403 FLOPs/Byte` มหาศาล คอขวดจึงอยู่ที่ **Memory Bandwidth (GB/s)** จนกว่า Batch Size จะสูงใกล้ระดับ `200–400` tokens/step
 - **การนำไปใช้เลือกการ์ดจอตามลักษณะงาน:**
-  - หากงานเป็น **Chatbot ที่ต้องการความเร็วในการพ่นตัวอักษร (ต่ำสุด ITL) สำหรับโมเดลขนาดกลาง (7B–8B Quantized):** การ์ด **NVIDIA L4 (24GB, Bandwidth 300 GB/s, มี FP8 Tensor Cores)** หรือ **A10G (24GB, Bandwidth 600 GB/s)** มีความคุ้มค่าราคาต่อประสิทธิภาพสูงสุดเมื่อทำ INT4/FP8 Quantization
+  - หากงานเป็น **Chatbot ที่ต้องการความเร็วในการพ่นตัวอักษร (ต่ำสุด ITL) สำหรับโมเดลขนาดกลาง (7B–8B Quantized):** การ์ด **NVIDIA L4 (24GB, `22.50 GiB` ECC-usable, Bandwidth `300 GB/s`, Ridge Point `403 FLOPs/Byte`, มี FP8 Tensor Cores)** หรือ **A10G (24GB, Bandwidth `600 GB/s`)** มีความคุ้มค่าราคาต่อประสิทธิภาพสูงสุดเมื่อทำ INT4-AWQ (`5.22 GiB` / `18.67 ms` floor) หรือ FP8 Quantization
   - หากงานเป็น **Long-Context RAG (Prompt ยาว 32k–128k tokens) หรือโมเดลขนาดใหญ่ (70B) ที่ต้องการ Concurrency สูงมาก:** จำเป็นต้องใช้การ์ดตระกูล **A100 (80GB HBM2e, Bandwidth ~2,000 GB/s)** หรือ **H100 (Bandwidth ~3,350 GB/s)** เพราะหน่วยความจำแบบ HBM มีแบนด์วิดท์สูงกว่า GDDR6 ของ L4 ถึง 6–10 เท่า
 
 ---
 
-### คำถามข้อที่ 3: ปัญหา CUDA Context & CUDA Graph Tax เมื่อทำ GPU Time-Slicing
-> **คำถาม:** *"ทำไมการรัน `vLLM` 4 โปรเซสแยกกันบน GPU ใบเดียวด้วย Time-Slicing ถึงกิน VRAM รวมมากกว่าการรัน 1 โปรเซสใหญ่? แฟล็ก `--enforce-eager` ช่วยประหยัด VRAM ในกรณีนี้ได้อย่างไร และต้องแลกด้วยอะไร?"*
+### คำถามข้อที่ 3: ปัญหา CUDA Context & CUDA Graph Tax เมื่อทำ GPU Time-Slicing และการเทียบกับ MIG / MPS
+> **คำถาม:** *"ทำไมการรัน `vLLM` 4 โปรเซสแยกกันบน GPU ใบเดียวด้วย Time-Slicing ถึงกิน VRAM รวมมากกว่าการรัน 1 โปรเซสใหญ่? แฟล็ก `--enforce-eager` ช่วยประหยัด VRAM ในกรณีนี้ได้อย่างไร และ Time-Slicing แตกต่างจาก MIG กับ CUDA MPS ในมุม Fault/Memory Isolation อย่างไร?"*
 
 #### เฉลยแนวทางการตอบระดับ Strong Mid-Level (Model Answer)
 - **สาเหตุที่กิน VRAM มากกว่า (Per-Process Memory Tax):**
-  เมื่อรัน 4 พอดแยกกันด้วย Time-Slicing ระบบปฏิบัติการและการ์ดจอจะมองเห็นเป็น 4 Linux Processes ที่แยกจากกันโดยสิ้นเชิง แต่ละโปรเซสจะต้องจองพื้นที่สำหรับ **CUDA Context + cuBLAS/cuDNN Kernels (~1.0–1.5 GB)** และในกรณีของ `vLLM` จะมีการจองพื้นที่สำหรับบันทึก **CUDA Graphs (~1.2–1.8 GB ต่อโปรเซส)** คูณ 4 โปรเซสเข้าไปทำให้สูญเสียพื้นที่ VRAM ไปกับการจัดการระบบถึง **8–12 GB** ก่อนที่จะได้เก็บ KV-Cache แม้แต่บล็อกเดียว!
+  เมื่อรัน 4 พอดแยกกันด้วย Time-Slicing ระบบปฏิบัติการและการ์ดจอจะมองเห็นเป็น 4 Linux Processes ที่แยกจากกันโดยสิ้นเชิง แต่ละโปรเซสจะต้องจองพื้นที่สำหรับ **CUDA Context + cuBLAS/cuDNN Kernels + CUDA Graphs** รวมประมาณ **`~2.20 GiB` ต่อโปรเซส** (คูณ 4 โปรเซส = `8.80 GiB` หายไปก่อนเก็บ KV-Cache แม้แต่บล็อกเดียว!)
 - **บทบาทของ `--enforce-eager` และสิ่งที่ต้องแลก (Trade-off):**
-  การใส่แฟล็ก `--enforce-eager` เป็นการสั่งให้ `vLLM` ปิดการสร้างและเก็บ CUDA Graphs แล้วส่งคำสั่ง Kernel ผ่าน CPU ของ PyTorch โดยตรง ช่วยคืนพื้นที่ VRAM ได้ถึง ~1.5 GB ต่อพอด (รวม 4 พอดประหยัดได้ ~6 GB) **สิ่งที่ต้องแลก** คือจะมี CPU Kernel Launch Overhead เพิ่มขึ้นเล็กน้อย ทำให้ความหน่วงต่อ Token (ITL) ช้าลงประมาณ 5–15% เมื่อเทียบกับการเปิด CUDA Graph ซึ่งยอมรับได้ในสภาพแวดล้อมที่มีการแชร์การ์ดจอสำหรับโมเดลขนาดเล็กหรือคลัสเตอร์ทดสอบ
+  การใส่แฟล็ก `--enforce-eager` สั่งให้ `vLLM` ปิดการบันทึก CUDA Graphs แล้วส่งคำสั่ง Kernel ผ่าน CPU ของ PyTorch โดยตรง ลด Overhead จาก `~2.20 GiB/pod` ลงเหลือ **`~0.70 GiB/pod`** (ลดลง `68.2%` รวม 4 พอดคืนพื้นที่กลับมา `6.00 GiB`) **สิ่งที่ต้องแลก** คือ CPU Kernel Launch Overhead เพิ่มขึ้นเล็กน้อย ทำให้ความหน่วงต่อ Token (ITL) ช้าลงราว `5–15%` ซึ่งคุ้มค่ามากในคลัสเตอร์ Dev/Staging หรือการแชร์การ์ด L4
+- **Trade-off เทียบกันทั้ง 3 กลไก (Time-Slicing vs MIG vs CUDA MPS):**
+  1. **Time-Slicing:** สลับคิวระดับ Software Context Switch ใช้ VRAM และ SMs ร่วมกัน — **ไม่มี Memory/Fault Isolation** (พอดหนึ่งใช้เกิน `--gpu-memory-utilization` ทำให้พอดอื่น OOM ได้ และเกิด Tail-Latency Jitter)
+  2. **Hardware MIG (A30/A100/H100/B200 เท่านั้น; ไม่มีบน L4):** แบ่ง SMs, L2 Cache, Memory Controllers และ Fault Domain **แยกขาดระดับซิลิคอน 100%** (1 Slice พังหรือ OOM ไม่กระทบ Slice ข้างเคียง) แต่ขนาด Slice ตายตัวและค่าเช่าการ์ดสูงกว่ามาก
+  3. **CUDA MPS (Multi-Process Service):** แชร์ CUDA Context ผ่าน MPS Daemon ทำให้รัน Kernel พร้อมกันบน SMs ได้โดยลด Context-Switch Latency แต่ทุก Client อยู่ภายใต้ **Shared GPU Fault Domain เดียวกัน** — หากพอดใดเกิด Illegal Memory Access หรือ Fatal GPU Fault จะทำให้ MPS Server ล่มและพอดเพื่อนบ้านทุกตัวบนการ์ดนั้นพังพร้อมกัน จึงไม่เหมาะกับ Untrusted Multi-Tenant Production
 
 ---
 
@@ -1742,7 +1868,7 @@ vllmArgs:
 - `verify_m2.sh` — สคริปต์ตรวจสอบความถูกต้องของ Module 2 (`VERIFY_MODE=static|cluster`) และ **Milestone Gate 1**
 
 ### 9.2 เกณฑ์ผ่าน (Pass Criteria Checklist)
-- [ ] คำนวณ VRAM sizing ด้วย `vram_calculator.py` และผ่านการทดสอบ `test_vram_calculator.py` ทุกกรณี (รวมถึงการยืนยันว่า `4× Time-Sliced Qwen2.5-0.5B` รองรับ `135 concurrent/rep` หรือ `542 aggregate` บน L4 1 ใบ และ `Qwen2.5-7B-AWQ (S=4096, C=32)` ใช้ `14.43 GB` / `Max C=64` บน L4 1 ใบตามโปรไฟล์ `values-cloud-gpu-7b-awq.yaml`)
+- [ ] คำนวณ VRAM sizing ด้วย `vram_calculator.py` และผ่านการทดสอบ `test_vram_calculator.py` ทุกกรณี (รวมถึงการยืนยันในหน่วย Pure Binary `GiB` บน `22.50 GiB` ECC-usable L4 ว่า `4× Time-Sliced Qwen2.5-0.5B` รองรับ `122 concurrent/rep` หรือ `488 total` บน L4 1 ใบ และ `Qwen2.5-7B-AWQ (S=4096, C=32)` ใช้ `14.72 GiB` (`5.22 GiB` weights) / `Max C=59` บน L4 1 ใบตามโปรไฟล์ `values-cloud-gpu-7b-awq.yaml`)
 - [ ] Helm chart `charts/ai-inference-service/` แยก 3 Probes (`startupProbe`, `readinessProbe`, `livenessProbe`), `preStop` sleep 5s, `PriorityClass`, และแชร์โวลุ่ม `HF_HOME=/cache/huggingface` ตรงกับบทที่ 1 (`createPvc: false` สำหรับ Kind และ `createPvc: true` + `ReadWriteOnce` สำหรับ Cloud VM)
 - [ ] `values-cloud-gpu.yaml` และ `values-cloud-gpu-7b-awq.yaml` ตั้งค่า `updateStrategy` (`maxSurge: 0`, `maxUnavailable: 1`) เพื่อหลีกเลี่ยง Zero-Spare-GPU RollingUpdate Deadlock, ปิด `PDB` อัตโนมัติเมื่อ `replicaCount == 1`, และตั้ง `fsGroup: 10001` อย่างปลอดภัย
 - [ ] ผ่านการตรวจสอบ **Milestone Gate 1 (`verify_m1.sh` + `verify_m2.sh`)** 100%
@@ -1763,6 +1889,13 @@ bash labs/m2-k8s-gpu/verify_m2.sh
 3. **[แหล่งเสริม 2]** **Helm Docs, Kubernetes `kind` Docs, Kubernetes DRA Docs & Run:ai `fake-gpu-operator`**  
    - URL: https://helm.sh/docs/ , https://kind.sigs.k8s.io/docs/ , https://kubernetes.io/docs/concepts/scheduling-eviction/dynamic-resource-allocation/ และ https://github.com/run-ai/fake-gpu-operator (ใช้เวลาอ่าน ~2 ชั่วโมง | ฟรี)
 4. **[หนังสืออ้างอิงแนะนำ]** **Production Kubernetes** *(Josh Rosso et al., O'Reilly)* และ **The Ultra-Scale Playbook** *(Hugging Face, 2025 — บท GPU Memory & Compute Math)*
+
+### Paired Free External Labs & Unseen Drills
+สำหรับผู้เรียนตามเส้นทาง [24-Week Hybrid Pathway](../PATHWAY_24_WEEKS.md) (Block 2: W4–W6) แนะนำให้ฝึกโจทย์ Kubernetes และ Troubleshooting เพิ่มเติมจากแหล่งฟรีต่อไปนี้:
+- **Linux Foundation LFS158:** https://training.linuxfoundation.org/training/introduction-to-kubernetes/ — ปูพื้นฐาน Kubernetes Control Plane, Pods, Services และ ConfigMaps
+- **Killercoda:** https://killercoda.com/ — ฝึกโจทย์ **CKA & CKNE scenarios** (Probes, Scheduling, Helm, Troubleshooting) บนคลัสเตอร์จำลองจริงในเบราว์เซอร์
+- **Kubernetes the Hard Way:** https://github.com/kelseyhightower/kubernetes-the-hard-way — ทำความเข้าใจกลไกภายในของ K8s Control Plane, TLS Certificates, etcd และ Worker Node Networking
+- **SadServers:** https://sadservers.com/ — ฝึกโจทย์ระดับ **Medium (5 scenarios)** เพื่อรับมือเหตุขัดข้องด้าน Service/Networking บน Linux & Container Hosts
 
 ---
 
@@ -1792,7 +1925,7 @@ bash labs/m2-k8s-gpu/verify_m2.sh
 
 ในบทที่ 2 เราได้สร้าง Helm Chart (`charts/ai-inference-service/`) ที่ผูก `HF_HOME=/cache/huggingface` เข้ากับ PersistentVolumeClaim (`hf-model-cache-pvc`) และตั้งค่า Startup Probe เพื่อรองรับเวลาโหลดน้ำหนักโมเดลเข้าสู่ VRAM เรียบร้อยแล้ว อย่างไรก็ตาม การนำโมเดลระดับ `Qwen/Qwen2.5-7B-Instruct` ขึ้นเสิร์ฟด้วยค่าพารามิเตอร์แบบไม่เข้าใจกลไกภายในของ `vLLM` มักนำไปสู่ปัญหาคอขวด 3 ประการในระบบ Production จริง:
 
-1. **KV-Cache Exhaustion & Preemption Thrashing:** เมื่อโหลดโมเดลในความละเอียด `bfloat16` (ใช้ VRAM 15.2 GB บนการ์ด NVIDIA L4 ที่มี VRAM 24 GB) พื้นที่ว่างสำหรับเก็บ KV-Cache จะเหลือเพียง ~4.6 GB เมื่อมีผู้ใช้ส่งคำขอพร้อมกัน (Concurrency = 32) พื้นที่ KV-Cache จะเต็มทันที (`vllm:kv_cache_usage_perc` พุ่งแตะ `1.0`) ทำให้เอ็นจินต้องสั่งยกเลิกและคำนวณซ้ำ (Recompute Preemption) ส่งผลให้หางเวลาแฝง (p99 Latency) พุ่งทะลุ SLA
+1. **KV-Cache Exhaustion & Preemption Thrashing:** เมื่อโหลดโมเดลในความละเอียด `bfloat16` (ใช้ VRAM `14.19 GiB` / `15.24 GB` บนการ์ด NVIDIA L4 ที่มี ECC-Usable VRAM `22.50 GiB` จาก `24.00 GiB` Raw Hardware) พื้นที่ว่างสำหรับเก็บ KV-Cache จะเหลือเพียง `3.135 GiB` (`58,700 tokens` ที่ `--gpu-memory-utilization 0.85`) เมื่อมีผู้ใช้ส่งคำขอพร้อมกัน (Concurrency = 32 โดยไม่เปิด APC ต้องใช้ `77,824 tokens`) พื้นที่ KV-Cache จะล้นทันที (`vllm:kv_cache_usage_perc` พุ่งแตะ `1.0`) ทำให้เอ็นจินต้องสั่งยกเลิกและคำนวณซ้ำ (Recompute Preemption) ส่งผลให้หางเวลาแฝง (p99 Latency) พุ่งทะลุ SLA
 2. **Prefill-Decode Interference (Head-of-Line Blocking):** คำขอที่มี Prompt ยาว (เช่น RAG Context 4,096 โทเคน) จะแย่งหน่วยประมวลผล Compute ของ GPU ในช่วง Prefill จนทำให้คำขออื่นๆ ที่กำลังสร้างคำตอบทีละโทเคน (Decode phase) เกิดอาการกระตุก (Inter-Token Latency หรือ ITL พุ่งสูง)
 3. **ความเข้าใจคลาดเคลื่อนเรื่อง `--max-model-len` vs ขนาด KV-Cache Pool:** วิศวกรจำนวนมากเข้าใจผิดว่าการลดค่า `--max-model-len` จาก `32768` ลงเหลือ `4096` จะทำให้มีพื้นที่ VRAM สำหรับ KV-Cache เพิ่มขึ้น ทั้งที่ในความเป็นจริง ขนาดของ KV-Cache Pool ถูกกำหนดตายตัวตั้งแต่ตอนบูตด้วยค่า `--gpu-memory-utilization` และขนาดของ Model Weights (ซึ่งลดลงได้ด้วย Quantization เช่น AWQ/FP8) ส่วน `--max-model-len` มีหน้าที่ให้ผ่านการตรวจสอบตอนเริ่มต้น (Startup Validation) และป้องกันไม่ให้คำขอเดียวที่ยาวผิดปกติผูกขาดบล็อกทั้งหมดใน Pool
 
@@ -1834,7 +1967,7 @@ flowchart TB
 
         subgraph GPUWorkerProc["Process 3: GPU Worker (CUDA Execution & VRAM)"]
             ModelRunner["CUDAGraph Model Runner\n(BF16 / AWQ-Marlin / FP8 Kernels)"]
-            VRAMWeights["Model Weights VRAM\n(BF16: 15.2 GB vs AWQ: 4.4 GB)"]
+            VRAMWeights["Model Weights VRAM\n(BF16: 14.19 GiB vs AWQ: 5.22 GiB)"]
             VRAMKVCache["Pre-allocated KV-Cache Block Pool\n(vllm:kv_cache_usage_perc)"]
         end
 
@@ -1946,64 +2079,71 @@ flowchart LR
 | `vllm:inter_token_latency_seconds_bucket` *(หรือ fallback `vllm:time_per_output_token_seconds_bucket`)* | `Histogram` | ฮิสโตแกรมเวลาแฝงระหว่างโทเคนในเฟส Decode (ITL / TPOT; `vLLM` V1 รุ่นใหม่ใช้ชื่อ `vllm:inter_token_latency_seconds_bucket` เป็นหลัก และเขียน PromQL แบบ fallback `or` เสมอในบทที่ 5) |
 | `vllm:generation_tokens_total` | `Counter` (Tokens) | จำนวนโทเคนขาออก (Output Tokens) สะสมที่เอ็นจินสร้างเสร็จสมบูรณ์ |
 
-### 3.3 คณิตศาสตร์การขยายขนาด KV-Cache Pool: ทำไม Quantization + `--gpu-memory-utilization` จึงเป็นตัวจริง (ไม่ใช่ `--max-model-len`)
+### 3.3 คณิตศาสตร์การขยายขนาด KV-Cache Pool (Pure Binary `GiB`): ทำไม Quantization + `--gpu-memory-utilization` จึงเป็นตัวจริง (ไม่ใช่ `--max-model-len`)
 
-ให้เราพิสูจน์ด้วยตัวเลขจริงของโมเดล **`Qwen/Qwen2.5-7B-Instruct`** บนการ์ด **NVIDIA L4 GPU ($V_{\text{total}} = 24.0\text{ GB}$)**:
+ให้เราพิสูจน์ด้วยตัวเลขจริงในมาตรฐาน **Pure Binary `GiB` ($1\text{ GiB} = 1024^3 = 1,073,741,824\text{ Bytes}$)** เพื่อไม่ให้เกิดความคลาดเคลื่อนจากการนำหน่วยทศนิยม `GB` ($10^9$) มาลบกับหน่วยไบนารี `GiB` ($1024^3$) สำหรับโมเดล **`Qwen/Qwen2.5-7B-Instruct`** บนการ์ด **NVIDIA L4 GPU** ที่มีสเปกดิบ `24.00 GiB` (`24,576 MiB`) และ **ECC-Usable CUDA VRAM จริง $V_{\text{usable}} = 22.50\text{ GiB}$** (หลังหัก ECC & CUDA Driver Reserve ~`1.50 GiB`):
 
 สถาปัตยกรรมของ `Qwen/Qwen2.5-7B-Instruct`:
-- จำนวนพารามิเตอร์ ($P$): $7.62 \times 10^9$ พารามิเตอร์
+- จำนวนพารามิเตอร์ ($P$): $7.62 \times 10^9$ พารามิเตอร์ (โดยมี Untied `embed_tokens` + `lm_head` ขนาด $2 \times 152,064 \times 3,584 \approx 1.09\text{B}$ พารามิเตอร์ที่คงไว้เป็น `FP16` แม้ในเวอร์ชัน AWQ)
 - จำนวนเลเยอร์ ($L$): $28$ เลเยอร์
 - จำนวน KV Heads ($H_{kv}$): $4$ หัว (ใช้ Grouped-Query Attention โดยที่มี Query Heads $H_q = 28$ หัว)
 - มิติของแต่ละ Head ($D_h$): $128$
 
 #### ขั้นที่ 1: คำนวณขนาด KV-Cache ต่อ 1 โทเคน
 $$\text{KV}_{\text{bytes/token}} = 2 \times L \times H_{kv} \times D_h \times \text{Bytes}_{\text{dtype}}$$
-เมื่อเก็บ KV-Cache ในความละเอียด `bfloat16` ($2$ ไบต์):
-$$\text{KV}_{\text{bytes/token}} = 2 \times 28 \times 4 \times 128 \times 2 = 57,344\text{ Bytes} = 56\text{ KiB/token}$$
-*(สังเกตว่าด้วยสถาปัตยกรรม GQA ที่มี $H_{kv}=4$ ทำให้ `Qwen2.5-7B` ใช้ KV-Cache ต่อโทเคนเพียง $56\text{ KiB}$ หรือประมาณ $0.0547\text{ MiB/token}$)*
+เมื่อเก็บ KV-Cache ในความละเอียด `bfloat16/float16` ($2$ ไบต์):
+$$\text{KV}_{\text{bytes/token}} = 2 \times 28 \times 4 \times 128 \times 2 = 57,344\text{ Bytes} = \mathbf{56\text{ KiB/token}}$$
+*(สังเกตว่าด้วยสถาปัตยกรรม GQA ที่มี $H_{kv}=4$ ทำให้ `Qwen2.5-7B` ใช้ KV-Cache ต่อโทเคนเพียง $56\text{ KiB}$ หรือ $0.0547\text{ MiB/token}$ และเมื่อใช้ `--kv-cache-dtype fp8` จะลดลงอีกครึ่งหนึ่งเหลือ $28\text{ KiB/token} = 28,672\text{ Bytes/token}$)*
 
-#### ขั้นที่ 2: เปรียบเทียบพื้นที่ KV-Cache Pool ระหว่าง Baseline (BF16) กับ Optimized (AWQ 4-bit)
+#### ขั้นที่ 2: เปรียบเทียบพื้นที่ KV-Cache Pool ระหว่าง Baseline (BF16) กับ Optimized (AWQ 4-bit จริง)
 
-สมการการจัดสรรพื้นที่ KV-Cache Pool ตอนที่ `vLLM` เริ่มทำงาน (`profile_run`):
-$$V_{\text{KV\_Pool}} = (V_{\text{total}} \times U_{\text{gpu}}) - V_{\text{weights}} - V_{\text{activations\_cuda\_overhead}}$$
+สมการการจัดสรรพื้นที่ KV-Cache Pool ตอนที่ `vLLM` เริ่มทำงาน (`profile_run`) ในหน่วย Pure Binary `GiB`:
+$$V_{\text{KV\_Pool}} = (V_{\text{usable}} \times U_{\text{gpu}}) - V_{\text{weights}} - V_{\text{activations\_cuda\_overhead}}$$
 
 1. **Config A & B (Baseline BF16, `--gpu-memory-utilization 0.85`):**
-   - งบประมาณ VRAM ทั้งหมดที่อนุญาตให้ `vLLM` ใช้: $24.0\text{ GB} \times 0.85 = 20.40\text{ GB}$
-   - ขนาด Model Weights (BF16, 2 bytes/param): $7.62 \times 2 = 15.24\text{ GB}$
-   - พื้นที่ PyTorch/CUDA Context, Activation Peak (ตอนรัน `profile_run`), และ CUDAGraphs: $\approx 1.80\text{ GB}$
+   - งบประมาณ VRAM ที่อนุญาตให้ `vLLM` ใช้: $22.50\text{ GiB} \times 0.85 = \mathbf{19.125\text{ GiB}}$
+   - ขนาด Model Weights (BF16, $2\text{ B/param}$): $\frac{7.62 \times 10^9 \times 2}{1024^3} = \frac{15.24\text{ GB}}{1.07374} = \mathbf{14.19\text{ GiB}}$
+   - พื้นที่ PyTorch/CUDA Context, Activation Peak (ตอนรัน `profile_run`), และ CUDAGraphs: $\approx \mathbf{1.80\text{ GiB}}$
    - **พื้นที่ที่เหลือสำหรับ KV-Cache Pool ($V_{\text{KV\_Pool}}$):**
-     $$V_{\text{KV\_Pool, BF16}} = 20.40 - 15.24 - 1.80 = \mathbf{3.36\text{ GB}}$$
+     $$V_{\text{KV\_Pool, BF16}} = 19.125 - 14.19 - 1.80 = \mathbf{3.135\text{ GiB}}$$
    - **จำนวนโทเคนสูงสุดที่เก็บใน KV-Cache Pool ได้พร้อมกัน:**
-     $$N_{\text{tokens, BF16}} = \frac{3.36 \times 1024^3\text{ Bytes}}{57,344\text{ Bytes/token}} \approx \mathbf{62,914\text{ tokens}}\text{ (หรือ } 3,932\text{ บล็อก)}$$
+     $$N_{\text{tokens, BF16}} = \frac{3.135 \times 1024^3\text{ Bytes}}{57,344\text{ Bytes/token}} \approx \mathbf{58,700\text{ tokens}}\text{ (หรือ } \mathbf{3,668\text{ บล็อก}}\text{ บล็อกละ 16 โทเคน)}$$
 
 2. **Config C (Optimized AWQ 4-bit `Qwen/Qwen2.5-7B-Instruct-AWQ`, `--gpu-memory-utilization 0.92`):**
-   - งบประมาณ VRAM ทั้งหมดที่อนุญาตให้ `vLLM` ใช้: $24.0\text{ GB} \times 0.92 = 22.08\text{ GB}$
-   - ขนาด Model Weights (AWQ INT4 + Group Scales ประมาณการเชิงทฤษฎี ~0.58 bytes/param): $\approx 4.42\text{ GB}$ *(หมายเหตุหน้างานจริง: ไฟล์ Safetensors ของ `Qwen2.5-7B-Instruct-AWQ` บน Hugging Face มีขนาด ~5.4–5.6 GB เนื่องจากเลเยอร์ `embed_tokens` และ `lm_head` ขนาด ~1.09B พารามิเตอร์ยังคงเก็บเป็น `FP16` เพื่อรักษาความแม่นยำ)*
-   - พื้นที่ PyTorch/CUDA Context, Activation Peak, และ CUDAGraphs: $\approx 1.66\text{ GB}$
+   - งบประมาณ VRAM ที่อนุญาตให้ `vLLM` ใช้: $22.50\text{ GiB} \times 0.92 = \mathbf{20.70\text{ GiB}}$
+   - ขนาด Model Weights จริงบน Hugging Face Safetensors (Untied `embed_tokens` + `lm_head` `1.09B` เป็น `FP16` = `2.18 GB` + Transformer Blocks `6.53B` เป็น `INT4-AWQ` `0.525 B/param` = `3.43 GB` รวม `~5.60 GB`):
+     $$V_{\text{weights, AWQ}} = \frac{5.60 \times 10^9}{1024^3} \approx \mathbf{5.22\text{ GiB}}$$
+   - พื้นที่ PyTorch/CUDA Context, Activation Peak, และ CUDAGraphs (`profile_run`): $\approx \mathbf{1.66\text{ GiB}}$
    - **พื้นที่ที่เหลือสำหรับ KV-Cache Pool ($V_{\text{KV\_Pool}}$):**
-     $$V_{\text{KV\_Pool, AWQ}} = 22.08 - 4.42 - 1.66 = \mathbf{16.00\text{ GB}}$$
+     $$V_{\text{KV\_Pool, AWQ}} = 20.70 - 5.22 - 1.66 = \mathbf{13.82\text{ GiB}}$$
    - **จำนวนโทเคนสูงสุดที่เก็บใน KV-Cache Pool ได้พร้อมกัน:**
-     $$N_{\text{tokens, AWQ}} = \frac{16.00 \times 1024^3\text{ Bytes}}{57,344\text{ Bytes/token}} \approx \mathbf{299,593\text{ tokens}}\text{ (หรือ } 18,724\text{ บล็อก)}$$
+     $$N_{\text{tokens, AWQ}} = \frac{13.82 \times 1024^3\text{ Bytes}}{57,344\text{ Bytes/token}} \approx \mathbf{258,773\text{ tokens}}\text{ (หรือ } \mathbf{16,173\text{ บล็อก}}\text{)}$$
 
 > [!IMPORTANT]
-> **ข้อสรุปทางวิศวกรรมและหมายเหตุฮาร์ดแวร์จริง:**
-> 1. การเปลี่ยนมาใช้ **AWQ 4-bit** ร่วมกับการปรับ `--gpu-memory-utilization 0.92` ขยาย KV-Cache Pool จาก **3.36 GB (62,914 โทเคน)** เป็น **16.00 GB (299,593 โทเคน)** บนฐานสเปกการ์ด (เพิ่มขึ้น **4.76 เท่า**)
-> 2. **ข้อเท็จจริงเมื่อดูค่า `nvidia-smi` จริง:** การ์ด L4 `24,576 MiB` (`24.0 GiB`) หลังหัก ECC และ CUDA Driver Reserve (`~0.9–1.5 GiB`) จะเหลือ **Usable VRAM จริง ~22.49 GiB** และเมื่อหักน้ำหนัก Safetensors จริง ~`5.5 GB` พื้นที่ KV Pool บนเครื่องจริงจะอยู่ที่ประมาณ **~13.5–14.5 GB (~250k+ โทเคน)** ซึ่งยังคงขยายตัวมากกว่า Config A ถึง **>4 เท่า (>3x)** และเพียงพอต่อ SLA Concurrency = 32 ได้สบาย
-> 3. **เทียบกับ `vram_calculator.py` (บทที่ 2) และหน้า Calculator:** เครื่องมือคำนวณ Sizing ตั้ง Overhead แบบ **Conservative Margin** ที่ `2.50 GB` (`1 replica`) / `2.20 GB` (`multi-replica`) เพื่อกัน OOM ก่อน Deploy จริง (`15.16 GB` KV Headroom / `Max 64 Concurrent` บน L4 AWQ) ส่วนตัวเลข `1.66 GB` (`16.00 GB` KV Pool) ในหัวข้อนี้คือ Runtime Overhead หลัง `vLLM` V1 จูนผ่าน `profile_run` แล้ว
+> **ข้อสรุปทางวิศวกรรม (Pure Binary `GiB` Audit & Hardware Alignment):**
+> 1. **เหตุผลที่ Config A เกิด Preemption Thrashing แน่นอนที่ C=32:** บน ECC-Usable L4 (`22.50 GiB`) โครงแบบ BF16 (`U=0.85`) มีพื้นที่ KV Pool เพียง **`3.135 GiB` (`58,700 tokens`)** แต่ที่ Concurrency = 32 แบบปิด APC (`2,048 + 128 + 256 = 2,432 tokens/req`) ระบบต้องการพื้นที่รวม $32 \times 2,432 = \mathbf{77,824\text{ tokens}}$ ซึ่งเกินความจุ `58,700` โทเคนอย่างชัดเจน (`132.6%`) ทำให้ `vLLM` ต้องสั่ง `RECOMPUTE` Preemption ซ้ำๆ จนค้าง!
+> 2. **ขยายความจุ `4.41×` ด้วยตัวเลข Safetensors จริง:** เมื่อเปลี่ยนเป็น **AWQ 4-bit** (`5.22 GiB` น้ำหนักจริงรวม Untied FP16 embeddings) ร่วมกับ `--gpu-memory-utilization 0.92` พื้นที่ KV-Cache Pool ขยายจาก **`3.135 GiB` (`58,700 tokens`)** เป็น **`13.82 GiB` (`258,773 tokens`)** — เพิ่มขึ้น **`4.41×`** (`+341%`) โดยใช้หน่วยฐานสอง `1 GiB = 1024^3 Bytes` ตลอดทั้งสมการไม่มีการผสมหน่วย `GB` กับ `GiB`
+> 3. **เทียบกับ `vram_calculator.py` (บทที่ 2):** เครื่องมือคำนวณ Sizing ในบทที่ 2 ใช้ฐาน `22.50 GiB` และน้ำหนัก AWQ `5.22 GiB` ตรงกัน 100% แต่ตั้ง Runtime Overhead แบบ **Conservative Pre-deploy Margin** ที่ **`2.50 GiB`** (`1 replica`) / **`2.20 GiB`** (`multi-replica`, ตรงกับบทที่ 2) / **`0.70 GiB`** (`--enforce-eager`) เพื่อกัน OOM ก่อน Deploy จริง (ได้ `12.98 GiB` KV Headroom / `Max C=59` ที่ `S=4096`) ส่วน `1.80 GiB` / `1.66 GiB` ในหัวข้อนี้คือ Runtime Overhead หลัง `vLLM` V1 จูนผ่าน `profile_run` แล้ว
 > 4. ในทางกลับกัน การปรับ `--max-model-len` จาก `8192` ลงเหลือ `4096` **ไม่ได้เพิ่มจำนวนบล็อกใน KV-Cache Pool** เพราะ `vLLM` จองพื้นที่ว่างทั้งหมดที่เหลือไปทำ Pool ตั้งแต่ตอนบูตแล้ว หน้าที่ที่แท้จริงของ `--max-model-len 4096` คือ:
-> 1. ช่วยให้ผ่านการตรวจสอบตอนเริ่มต้น (Startup Check) ในกรณีที่ KV-Cache Pool มีขนาดเล็กกว่าความยาว Context สูงสุดตามทฤษฎีของโมเดล (เช่น 32,768 หรือ 131,072 โทเคน)
-> 2. ทำหน้าที่เป็น Admission Guardrail ป้องกันไม่ให้คำขอเดียวที่ส่ง Prompt ยาว 32,768 โทเคนเข้ามาแย่งบล็อกใน Pool ไปคนเดียวเกินครึ่ง
+>    - ช่วยให้ผ่านการตรวจสอบตอนเริ่มต้น (Startup Check) ในกรณีที่ KV-Cache Pool มีขนาดเล็กกว่าความยาว Context สูงสุดตามทฤษฎีของโมเดล (เช่น 32,768 หรือ 131,072 โทเคน)
+>    - ทำหน้าที่เป็น Admission Guardrail ป้องกันไม่ให้คำขอเดียวที่ส่ง Prompt ยาว 32,768 โทเคนเข้ามาแย่งบล็อกใน Pool ไปคนเดียวเกินครึ่ง
 
-### 3.4 คณิตศาสตร์เศรษฐศาสตร์ต่อหน่วย (Unit Economics: Cost per 1M Tokens & Break-even Utilization)
+### 3.4 คณิตศาสตร์เศรษฐศาสตร์ต่อหน่วย (Unit Economics: 1× L4 vs 2× L4 HA, Platform TCO & 2026 Market Nuance)
 
-ในฐานะวิศวกร AI Infrastructure คุณต้องสามารถแปลงตัวเลข Throughput (Tokens/sec) จากการทำ Benchmark ให้เป็นต้นทุนทางการเงิน (USD per 1 Million Tokens) เพื่อตอบคำถามผู้บริหารได้ว่าควรเช่า GPU รันเองหรือใช้ API ภายนอก
+ในฐานะวิศวกร AI Infrastructure คุณต้องสามารถแปลงตัวเลข Throughput (Tokens/sec) จากการทำ Benchmark ให้เป็นต้นทุนทางการเงิน (USD per 1 Million Tokens) พร้อมคำนึงถึง **High Availability (2× L4 Warm-Standby)**, **Platform TCO**, และราคาตลาด Serverless ปี 2026 เพื่อตอบคำถามผู้บริหารได้อย่างสมจริง
 
 #### สูตรคำนวณต้นทุนต่อ 1 ล้านโทเคน (Effective Cost per 1M Tokens)
 
 กำหนดให้:
-- $C_{\text{hour}}$ = ต้นทุนค่าเช่าเครื่อง GPU Server ต่อชั่วโมง (เช่น Cloud L4 GPU VM 1 เครื่อง รวม CPU/RAM/Disk $\approx \$0.85/\text{hour}$)
-- $T_{\text{peak}}$ = อัตราการผลิตโทเคนสูงสุดที่ผ่านเกณฑ์ SLA (Goodput ในหน่วย $\text{tokens/sec}$ จากการวัดผลจริง)
-- $u$ = อัตราการใช้งานจริงเฉลี่ยตลอด 24 ชั่วโมง (Average Fleet Utilization Ratio, โดยที่ $0 < u \le 1.0$) เนื่องจากทราฟฟิกจริงไม่ได้เต็ม 100% ตลอดเวลา (เช่น กลางคืนมีคนใช้น้อย)
+- $C_{\text{hour}}$ = ต้นทุนค่าเช่าเครื่อง GPU Server ต่อชั่วโมง:
+  - **1× Cloud L4 GPU VM:** $C_{\text{hour, 1x}} = \$0.85/\text{hour}$ (ไม่มี HA — หากเครื่องล่มระบบหยุดทันที)
+  - **2× Cloud L4 Warm-Standby HA (Primary + Secondary):** $C_{\text{hour, HA}} = \$1.70/\text{hour}$ (รองรับ SLA Availability `>= 99.9%` ตามแบบสถาปัตยกรรม Capstone บทที่ 6)
+- $T_{\text{peak}}$ = อัตราการผลิตโทเคนที่ผ่านเกณฑ์ SLA (**Effective/Blended Throughput** ในหน่วย $\text{tokens/sec}$):
+  - **Config A (BF16, No APC @ C=16):** $T_{\text{peak, A}} = 225\text{ tok/s}$ (ติดเพดานแบนด์วิดท์ L4 `300 GB/s` และไม่ผ่านเกณฑ์ `ITL < 30 ms`)
+  - **Config B (BF16 + APC @ C=32):** $T_{\text{peak, B}} = 475\text{ tok/s}$ (ยังคงไม่ผ่านเกณฑ์ `ITL < 30 ms` เพราะ `15.24 GB / 300 GB/s = 50.8 ms` floor)
+  - **Config D (FP8 + FP8 KV @ C=32):** $T_{\text{peak, D}} = 1,040\text{ tok/s}$ (ผ่าน SLA `ITL 29.2 ms`)
+  - **Config C (AWQ + APC + Tune @ C=32):** $T_{\text{peak, C}} = \mathbf{1,450\text{ eff tok/s}}$ (ประกอบด้วย `~1,320 tok/s` decode output + `~130 tok/s` uncached suffix prefill อยู่ภายใต้เพดาน L4 `300 GB/s` Cascade-KV Roof ที่ `1,551 tok/s` และผ่าน SLA `TTFT 640 ms` / `ITL 23.8 ms`)
+- $u$ = อัตราการใช้งานจริงเฉลี่ยตลอด 24 ชั่วโมง (Average Fleet Utilization Ratio, โดยที่ $0 < u \le 1.0$)
 
 จำนวนโทเคนที่ระบบผลิตได้จริงใน 1 ชั่วโมง ($3,600$ วินาที) ที่ระดับการใช้งาน $u$ คือ:
 $$\text{Tokens}_{\text{hour}}(u) = T_{\text{peak}} \times 3,600 \times u$$
@@ -2011,34 +2151,36 @@ $$\text{Tokens}_{\text{hour}}(u) = T_{\text{peak}} \times 3,600 \times u$$
 ดังนั้น **ต้นทุนต่อ 1 ล้านโทเคน ($\text{Cost}_{1\text{M}}$)** คือ:
 $$\text{Cost}_{1\text{M}}(u) = \frac{C_{\text{hour}}}{\left(\frac{T_{\text{peak}} \times 3,600 \times u}{1,000,000}\right)} = \frac{C_{\text{hour}} \times 1,000,000}{T_{\text{peak}} \times 3,600 \times u} = \frac{277.78 \times C_{\text{hour}}}{T_{\text{peak}} \times u}$$
 
-#### ตัวอย่างการคำนวณจริงและหาจุดคุ้มทุน (Break-even Utilization %)
+#### การคำนวณจุดคุ้มทุน (Break-even Utilization %) เทียบกับ Enterprise Managed API ($P_{\text{API}} = \$0.60 / 1\text{M tokens}$)
 
-สมมติว่าองค์กรเปรียบเทียบระหว่าง:
-- **ทางเลือกที่ 1 (Managed API):** ค่าบริการเฉลี่ย (Blended Input + Output) อยู่ที่ **$P_{\text{API}} = \$0.60$ ต่อ 1 ล้านโทเคน**
-- **ทางเลือกที่ 2 (Self-hosted `vLLM` บน Cloud L4 GPU):** ต้นทุนเครื่อง $C_{\text{hour}} = \$0.85/\text{hour}$
-  - ก่อนปรับจูน (**Config A - Baseline BF16**): ทำ Throughput ที่ผ่าน SLA ได้ $T_{\text{peak, A}} = 420\text{ tokens/sec}$
-  - หลังปรับจูน (**Config C - AWQ + APC + Tuned Batching**): ทำ Throughput ที่ผ่าน SLA ได้ $T_{\text{peak, C}} = 1,450\text{ tokens/sec}$
-
-เราสามารถหา **จุดคุ้มทุนของอัตราการใช้งาน ($u_{\text{break-even}}$)** ที่ทำให้ $\text{Cost}_{1\text{M}}(u) = P_{\text{API}}$ ได้จากสูตร:
 $$u_{\text{break-even}} = \frac{C_{\text{hour}} \times 1,000,000}{T_{\text{peak}} \times 3,600 \times P_{\text{API}}}$$
 
-- **จุดคุ้มทุนของ Config A (Baseline BF16):**
-  $$u_{\text{break-even, A}} = \frac{0.85 \times 1,000,000}{420 \times 3,600 \times 0.60} = \frac{850,000}{907,200} = 0.9369 \approx \mathbf{93.7\%}$$
-  *(ต้องมีทราฟฟิกอัดแน่นเกือบเต็มตลอด 24 ชั่วโมงถึงจะคุ้มกว่าใช้ API ซึ่งในทางปฏิบัติเป็นไปไม่ได้เลยสำหรับระบบที่มีผู้ใช้ตามเวลาทำการ)*
+- **Config A (BF16 No-APC @ 225 tok/s, 1× L4):**
+  $$u_{\text{break-even, A}} = \frac{0.85 \times 1,000,000}{225 \times 3,600 \times 0.60} = \mathbf{174.9\%}\text{ (ไม่มีวันคุ้มทุนบน 1× L4!)}$$
+- **Config B (BF16 + APC @ 475 tok/s, 1× L4):**
+  $$u_{\text{break-even, B}} = \frac{0.85 \times 1,000,000}{475 \times 3,600 \times 0.60} = \mathbf{82.8\%}$$
+- **Config C (AWQ + APC @ 1,450 eff tok/s, 1× L4 @ `\$0.85/hr`):**
+  $$u_{\text{break-even, C (1x)}} = \frac{0.85 \times 1,000,000}{1,450 \times 3,600 \times 0.60} = \frac{850,000}{3,132,000} = 0.2714 \approx \mathbf{27.1\%}$$
+  ที่ระดับ $u = 50\%$: $\text{Cost}_{1\text{M}}(0.50) = \$0.3257 \approx \mathbf{\$0.33 / 1\text{M}}$ ซึ่งประหยัดกว่า API `\$0.60` เท่ากับ $\frac{0.60 - 0.3257}{0.60} = \mathbf{45.7\%}$
+- **Config C (AWQ + APC @ 1,450 eff tok/s, 2× L4 Warm-Standby HA @ `\$1.70/hr`):**
+  $$u_{\text{break-even, C (2x HA)}} = \frac{1.70 \times 1,000,000}{1,450 \times 3,600 \times 0.60} = 0.5428 \approx \mathbf{54.3\%}$$
+  *(สำหรับระบบ Production ที่ต้องมีเครื่องสำรอง HA ต้นทุนที่ $u = 50\%$ จะอยู่ที่ `\$0.65/1M` ซึ่งยังสูงกว่า API เล็กน้อย และจะเริ่มประหยัดจริงเมื่อทราฟฟิกเฉลี่ยเกิน `54.3%` เช่น ที่ $u = 80\%$ ต้นทุนลดเหลือ `\$0.407 ≈ \$0.41/1M` ประหยัด **`32.2%`**)*
 
-- **จุดคุ้มทุนของ Config C (Optimized AWQ + APC):**
-  $$u_{\text{break-even, C}} = \frac{0.85 \times 1,000,000}{1,450 \times 3,600 \times 0.60} = \frac{850,000}{3,132,000} = 0.2714 \approx \mathbf{27.1\%}$$
-  *(เพียงแค่ระบบมีทราฟฟิกเฉลี่ยเกิน 27.1% ของความจุสูงสุด หรือเปิด Autoscaling ลดจำนวนเครื่องในเวลากลางคืน ก็ประหยัดกว่า Managed API ทันที!)*
+#### ตารางเปรียบเทียบเศรษฐศาสตร์ต่อหน่วย (1× L4 vs 2× L4 Warm-Standby HA)
 
-#### ตารางเปรียบเทียบเศรษฐศาสตร์ต่อหน่วย (Unit Economics Comparison Table)
-
-| ระดับ Utilization เฉลี่ย ($u$) | Config A: Baseline BF16 ($T_{\text{peak}} = 420\text{ tok/s}$) | Config C: Optimized AWQ + APC ($T_{\text{peak}} = 1,450\text{ tok/s}$) | Managed API ($P_{\text{API}} = \$0.60 / 1\text{M}$) | คำแนะนำทางสถาปัตยกรรม (สำหรับ Config C) |
+| ระดับ Utilization เฉลี่ย ($u$) | 1× L4 Config C (`\$0.85/hr`) | 2× L4 HA Config C (`\$1.70/hr`) | Managed API ($P_{\text{API}} = \$0.60 / 1\text{M}$) | คำแนะนำทางสถาปัตยกรรม (เทียบ `\$0.60/1M`) |
 | :---: | :---: | :---: | :---: | :--- |
-| **10%** (ทราฟฟิกเบาบาง) | $\$5.62 / 1\text{M}$ | $\$1.63 / 1\text{M}$ | **$\$0.60 / 1\text{M}$** | ใช้ Managed API หรือ Scale-to-Zero ด้วย KEDA |
-| **27.1%** (จุดคุ้มทุน Config C) | $\$2.07 / 1\text{M}$ | **$\$0.60 / 1\text{M}$** | **$\$0.60 / 1\text{M}$** | จุดตัดคุ้มทุน (Break-even Point) ของโหมด Optimized |
-| **50%** (ทราฟฟิกปกติ) | $\$1.12 / 1\text{M}$ | **$\$0.33 / 1\text{M}$** | $\$0.60 / 1\text{M}$ | โฮสต์เองบน L4 ประหยัดต้นทุนลง **45%** |
-| **80%** (ทราฟฟิกหนาแน่น) | $\$0.70 / 1\text{M}$ | **$\$0.20 / 1\text{M}$** | $\$0.60 / 1\text{M}$ | โฮสต์เองบน L4 ประหยัดต้นทุนลง **66.1%** |
-| **100%** (Batch Processing) | $\$0.56 / 1\text{M}$ | **$\$0.16 / 1\text{M}$** | $\$0.60 / 1\text{M}$ | โฮสต์เองบน L4 ประหยัดต้นทุนลง **72.9%** |
+| **10%** (ทราฟฟิกเบาบาง) | $\$1.63 / 1\text{M}$ | $\$3.26 / 1\text{M}$ | **$\$0.60 / 1\text{M}$** | ใช้ Managed API หรือ Scale-to-Zero ด้วย KEDA |
+| **27.1%** (1× L4 Break-even) | **$\$0.60 / 1\text{M}$** | $\$1.20 / 1\text{M}$ | **$\$0.60 / 1\text{M}$** | จุดคุ้มทุนของ 1× L4 (ยังไม่มี HA) |
+| **50%** (ทราฟฟิกปกติ) | **$\$0.33 / 1\text{M}$** *(`\$0.326`)* | $\$0.65 / 1\text{M}$ | $\$0.60 / 1\text{M}$ | 1× L4 ประหยัด **`45.7%`**; 2× HA แพงกว่า API `8.6%` |
+| **54.3%** (2× HA Break-even) | $\$0.30 / 1\text{M}$ | **$\$0.60 / 1\text{M}$** | **$\$0.60 / 1\text{M}$** | จุดคุ้มทุนของ **2× L4 Warm-Standby HA** |
+| **80%** (ทราฟฟิกหนาแน่น) | **$\$0.20 / 1\text{M}$** *(`\$0.204`)* | **$\$0.41 / 1\text{M}$** *(`\$0.407`)* | $\$0.60 / 1\text{M}$ | 1× L4 ประหยัด **`66.1%`**; 2× L4 HA ประหยัด **`32.2%`** |
+| **100%** (Batch Processing) | **$\$0.16 / 1\text{M}$** *(`\$0.163`)* | **$\$0.33 / 1\text{M}$** *(`\$0.326`)* | $\$0.60 / 1\text{M}$ | 1× L4 ประหยัด **`72.9%`**; 2× L4 HA ประหยัด **`45.7%`** |
+
+> [!NOTE]
+> **ข้อพิจารณา FinOps ระดับ Staff Engineer (Platform TCO & ราคา Serverless 7B ปี 2026):**
+> 1. **Platform TCO (`+15–25%`):** ตัวเลขข้างต้นคิดเฉพาะค่าเช่า GPU Instance ดิบ ในองค์กรจริงต้องบวกค่า Kubernetes Control Plane, โหนด Monitoring/Gateway, Storage PVC และ Network Egress อีกประมาณ **`+15–25%`** (ขยับ Break-even ของ 1× L4 เป็น `~31–34%` และ 2× L4 HA เป็น `~62–68%`)
+> 2. **2026 Serverless Open-Weight 7B Pricing (`\$0.05–\$0.20 / 1M tokens`):** ตลาด Serverless API สำหรับโมเดลขนาด 7B–8B ในปี 2026 มีราคาถูกมาก (`\$0.05–\$0.20/1M`) เพราะผู้ให้บริการทำ Multi-tenant Batching บนคลัสเตอร์ H100/B200 ดังนั้นหากวัดเฉพาะต้นทุนดิบ การเช่า 1–2× L4 เองจะแข่งราคากับ Serverless 7B ได้ยาก — เหตุผลหลักที่องค์กรการเงิน/สุขภาพยังต้องโฮสต์ `vLLM` เองคือ **PDPA / Data Sovereignty**, **Deterministic Tail Latency (ไม่ติด Rate Limit / Noisy Neighbor ของผู้ให้บริการ)**, **Private Fine-tuned LoRA/Weights**, และ **Predictable Capacity** เมื่อทราฟฟิกคงที่เกินจุดคุ้มทุน HA (`> 54.3%`)!
 
 ---
 
@@ -2123,26 +2265,33 @@ bash labs/m3-vllm/run_benchmark_suite.sh --simulate
  vLLM V1 Serving Benchmark Suite & Unit Economics Calculator
  Shared System Prompt Prefix: 2048 tokens | Suffix: 128 tokens | Output: 256 tokens
 ================================================================================
-[SIMULATE MODE] Modeled L4 GPU projections anchored to 300 GB/s HBM/GDDR6 bandwidth.
+[SIMULATE MODE] Modeled L4 GPU projections anchored to 300 GB/s GDDR6 bandwidth & 22.50 GiB ECC-usable VRAM.
 [SIMULATE MODE] Real Cloud GPU numbers vary slightly by kernel & PCIe; run --live on L4 VM to measure.
 Config          | Conc | TTFT p95 (ms) | ITL p95 (ms) | Throughput (tok/s) | KV Usage | Prefix Hit % | Cost/1M ($0.85/h @ 50% util)
-------------------------------------------------------------------------------------------------------------------------------------
-A: BF16-NoAPC   |    1 |         310.0 |         54.5 |               18.2 |    12.4% |         0.0% | $25.95
-A: BF16-NoAPC   |    8 |         980.0 |         58.0 |              136.0 |    68.0% |         0.0% | $3.47
-A: BF16-NoAPC   |   16 |        2450.0 |         66.0 |              420.0 |    98.5% |         0.0% | $1.12
-A: BF16-NoAPC   |   32 |        6120.0 |         94.0 |              390.0 |   100.0% |         0.0% | $1.21 (SLA BREACH: Preemption!)
-------------------------------------------------------------------------------------------------------------------------------------
-B: BF16+APC     |   16 |         460.0 |         29.0 |              890.0 |    42.0% |        88.5% | $0.53
-B: BF16+APC     |   32 |        1420.0 |         39.0 |              980.0 |    89.0% |        89.1% | $0.48
-------------------------------------------------------------------------------------------------------------------------------------
-C: AWQ+APC+Tune |    1 |         195.0 |         17.8 |               56.0 |     2.8% |        89.4% | $8.43
-C: AWQ+APC+Tune |    8 |         280.0 |         19.2 |              495.0 |    14.5% |        88.2% | $0.95
-C: AWQ+APC+Tune |   16 |         390.0 |         21.1 |              960.0 |    26.2% |        88.9% | $0.49
-C: AWQ+APC+Tune |   32 |         640.0 |         23.5 |             1450.0 |    48.5% |        89.4% | $0.33 (PASS SLA <800ms TTFT)
-================================================================================
+------------------------------------------------------------------------------------------------------------------------------------------------
+A: BF16-NoAPC   |    1 |         310.0 |         55.5 |               17.8 |     4.1% |         0.0% | $26.53 (FAIL ITL >30ms)
+A: BF16-NoAPC   |    8 |         980.0 |         60.0 |              130.0 |    33.1% |         0.0% | $3.63
+A: BF16-NoAPC   |   16 |        2450.0 |         68.5 |              225.0 |    66.3% |         0.0% | $2.10
+A: BF16-NoAPC   |   32 |        6120.0 |         96.0 |              315.0 |   100.0% |         0.0% | $1.50 (SLA BREACH: Preemption!)
+------------------------------------------------------------------------------------------------------------------------------------------------
+B: BF16+APC     |   16 |         520.0 |         61.0 |              252.0 |    14.0% |        88.5% | $1.87
+B: BF16+APC     |   32 |        1420.0 |         65.5 |              475.0 |    24.4% |        89.1% | $0.99
+------------------------------------------------------------------------------------------------------------------------------------------------
+C: AWQ+APC+Tune |    1 |         195.0 |         22.0 |               44.5 |     0.9% |        89.4% | $10.61
+C: AWQ+APC+Tune |    8 |         280.0 |         22.8 |              342.0 |     2.0% |        88.2% | $1.38
+C: AWQ+APC+Tune |   16 |         390.0 |         24.0 |              650.0 |     3.2% |        88.9% | $0.73
+C: AWQ+APC+Tune |   32 |         640.0 |         23.8 |             1450.0 |     5.5% |        89.4% | $0.33 (PASS SLA; ~1320 dec + ~130 pref eff)
+------------------------------------------------------------------------------------------------------------------------------------------------
+D: FP8+FP8KV    |   32 |         680.0 |         29.2 |             1040.0 |     3.3% |        89.4% | $0.45 (Ada FP8 + 2x KV Capacity)
+================================================================================================
 Break-even Utilization vs Managed API ($0.60 / 1M tokens):
-  - Config A (420 tok/s): 93.7% utilization required
-  - Config C (1450 tok/s): 27.1% utilization required
+  - Config A (225 tok/s @ C=16, 1x L4):          174.9% utilization required (non-viable)
+  - Config B (475 tok/s @ C=32, 1x L4):          82.8% utilization required
+  - Config D (1040 tok/s @ C=32, 1x L4):         37.8% utilization required
+  - Config C (1450 eff tok/s, 1x L4 $0.85/hr):   27.1% utilization required (@ 50% util = $0.326 ~ $0.33/1M, -45.7%)
+  - Config C (1450 eff tok/s, 2x L4 HA $1.70/hr): 54.3% utilization required (@ 50% util = $0.65/1M; @ 80% util = $0.41/1M, -32.2%)
+  Note: Add +15-25% Platform TCO (K8s control plane, egress, observability); 2026 serverless 7B APIs
+        range $0.05-$0.20/1M, making self-hosted L4 primarily a PDPA/sovereignty + sustained-volume win.
 ```
 
 ---
@@ -2168,7 +2317,7 @@ python3 labs/m3-vllm/eval_thai_quality.py --simulate
 
 ### Path B: Cloud L4 GPU Path (รันจริงบนการ์ด NVIDIA L4 24GB VRAM)
 
-หากคุณเปิดใช้งานเครื่อง Cloud GPU VM (เช่น GCP `g2-standard-8` หรือ AWS `g6.2xlarge` ที่มีการ์ด NVIDIA L4 24GB) ให้ดำเนินการทดสอบเปรียบเทียบทั้ง 3 โครงแบบดังนี้:
+หากคุณเปิดใช้งานเครื่อง Cloud GPU VM (เช่น GCP `g2-standard-8` หรือ AWS `g6.xlarge` ที่มีการ์ด NVIDIA L4 24GB) ให้ดำเนินการทดสอบเปรียบเทียบทั้ง 3 โครงแบบดังนี้:
 
 #### ขั้นตอนที่ 1: รัน Config A (Baseline BF16 ปิด Prefix Caching)
 
@@ -2251,12 +2400,12 @@ bash labs/m3-vllm/run_benchmark_suite.sh --live --url http://localhost:8000
 #### ขั้นตอนการวินิจฉัยและแก้ไขอย่างเป็นระบบ (Diagnostic & Remediation Playbook)
 
 1. **ตรวจสอบสาเหตุรากเหง้า (Root Cause Analysis):**
-   - คำขอแต่ละรายการใช้โทเคนรวม (Prompt + Generated) เฉลี่ย 2,300 โทเคน เมื่อมีคำขอเข้ามาพร้อมกัน 32 รายการ จะต้องใช้พื้นที่ KV-Cache สูงถึง $32 \times 2,300 = 73,600$ โทเคน (ในกรณีที่ไม่ได้เปิด APC หรือคำขอไม่มีส่วนนำซ้ำกัน)
-   - แต่เนื่องจากรันโมเดลแบบ BF16 (`--gpu-memory-utilization 0.85`) พื้นที่ KV-Cache Pool จึงรับได้สูงสุดเพียง ~62,914 โทเคน เมื่อคำขอทั้ง 32 รายการทยอยสร้างโทเคนใหม่ในเฟส Decode จนพื้นที่เต็ม 100% เอ็นจินจึงต้องสั่ง Evict คำขอท้ายๆ ทิ้งแล้วนำกลับเข้าคิว Waiting เพื่อคำนวณ Prefill ใหม่ซ้ำแล้วซ้ำเล่า (Preemption Thrashing)
+   - คำขอแต่ละรายการใช้โทเคนรวม (Prompt 2,048 + Suffix 128 + Generated 256) เท่ากับ `2,432` โทเคน เมื่อมีคำขอเข้ามาพร้อมกัน 32 รายการแบบไม่ได้เปิด APC จะต้องใช้พื้นที่ KV-Cache สูงถึง $32 \times 2,432 = \mathbf{77,824}$ โทเคน
+   - แต่เนื่องจากรันโมเดลแบบ BF16 (`14.19 GiB` บน ECC-usable L4 `22.50 GiB`, `--gpu-memory-utilization 0.85`) พื้นที่ KV-Cache Pool (`3.135 GiB`) จึงรับได้สูงสุดเพียง **`58,700` โทเคน** (`3,668` บล็อก) เมื่อคำขอทั้ง 32 รายการทยอยสร้างโทเคนใหม่ในเฟส Decode จนพื้นที่เต็ม 100% (`77,824 > 58,700`) เอ็นจินจึงต้องสั่ง Evict คำขอท้ายๆ ทิ้งแล้วนำกลับเข้าคิว Waiting เพื่อคำนวณ Prefill ใหม่ซ้ำแล้วซ้ำเล่า (Preemption Thrashing)
 
 2. **การแก้ไขระยะสั้นและระยะยาว (Remediation):**
    - **ขั้นที่ 1 (เปิด APC และจำกัด Admission Queue ต่อเรพลิกา):** ตรวจสอบให้แน่ใจว่าไม่ได้เผลอใส่ `--no-enable-prefix-caching` และตั้งค่า `--max-num-seqs 32` เพื่อไม่ให้ Scheduler รับคำขอเข้ามาอยู่ใน Running Batch เกินกว่าที่ KV-Cache Pool จะรองรับจนจบเฟส Decode ได้
-   - **ขั้นที่ 2 (ขยายขนาด KV-Cache Pool ด้วย Quantization):** เปลี่ยนอิมเมจโมเดลเป็น `Qwen/Qwen2.5-7B-Instruct-AWQ` (`--quantization awq_marlin`) และเพิ่ม `--gpu-memory-utilization 0.92` เพื่อขยายความจุ KV-Cache Pool จาก ~62k โทเคน เป็น ~300k โทเคน ซึ่งจะทำให้ค่า `vllm:num_preemptions_total` ลดลงเหลือ `0` ทันที
+   - **ขั้นที่ 2 (ขยายขนาด KV-Cache Pool ด้วย Quantization):** เปลี่ยนอิมเมจโมเดลเป็น `Qwen/Qwen2.5-7B-Instruct-AWQ` (`--quantization awq_marlin`, น้ำหนักจริง `5.22 GiB`) และเพิ่ม `--gpu-memory-utilization 0.92` เพื่อขยายความจุ KV-Cache Pool จาก **`58,700` โทเคน (`3.135 GiB`)** เป็น **`258,773` โทเคน (`13.82 GiB` — `4.41×`)** ซึ่งจะทำให้ค่า `vllm:num_preemptions_total` ลดลงเหลือ `0` ทันที
 
 ---
 
@@ -2269,13 +2418,13 @@ bash labs/m3-vllm/run_benchmark_suite.sh --live --url http://localhost:8000
 - **เวิร์กโหลด:** Concurrency = 32, Shared System Prompt = 2,048 โทเคน, User Query = 128 โทเคน, Output = 256 โทเคน
 - **ผลลัพธ์ตั้งต้น:**
   - TTFT p95 = `6,120 ms` (ทะลุเกณฑ์ SLA ที่กำหนดไว้ต้อง `< 800 ms`)
-  - ITL p95 = `94.0 ms` (ทะลุเกณฑ์ SLA ที่กำหนดไว้ต้อง `< 30 ms`)
-  - Throughput = `390 tokens/sec`
-  - `vllm:kv_cache_usage_perc` = `100.0%` และเกิด Preemption ซ้ำๆ
+  - ITL p95 = `96.0 ms` (ทะลุเกณฑ์ SLA ที่กำหนดไว้ต้อง `< 30 ms` เพราะติด L4 BF16 decode floor `50.8 ms` + Preemption overhead)
+  - Throughput = `315 tokens/sec`
+  - `vllm:kv_cache_usage_perc` = `100.0%` (`77,824 > 58,700` โทเคน) และเกิด Preemption ซ้ำๆ
 
 ### 2. Hypothesis (การตั้งสมมติฐาน)
-- **สมมติฐานที่ 1 (แก้คอขวด TTFT และลดการใช้ KV-Cache ซ้ำซ้อน):** เนื่องจากทุกคำขอมี System Prompt ขนาด 2,048 โทเคนเหมือนกัน (คิดเป็น 94% ของ Input Prompt) การเปิดใช้งาน **Automatic Prefix Caching (Config B)** จะทำให้คำขอที่ 2 เป็นต้นไปข้ามการคำนวณ Prefill ของ 2,048 โทเคนแรกได้ทั้งหมด และแชร์ Physical KV Blocks ชุดเดียวกัน (ใช้เพียง $2048 / 16 = 128$ บล็อกร่วมกันทั้ง 32 คำขอ แทนที่จะใช้ $128 \times 32 = 4,096$ บล็อก)
-- **สมมติฐานที่ 2 (ขยาย KV-Cache Pool และคุม ITL):** การเปลี่ยนไปใช้โมเดล **AWQ 4-bit (`awq_marlin`)** ร่วมกับ `--gpu-memory-utilization 0.92` และกำหนดงบประมาณโทเคนต่อรอบ `--max-num-batched-tokens 2048` (**Config C**) จะขยาย KV-Cache Pool กว่า 4.7 เท่า ลดเวลาอ่านน้ำหนักโมเดลจาก VRAM ในเฟส Decode และป้องกันไม่ให้รอบใดรอบหนึ่งใช้เวลาประมวลผลนานเกินไปจนกระทบ ITL
+- **สมมติฐานที่ 1 (แก้คอขวด TTFT และลดการใช้ KV-Cache ซ้ำซ้อน):** เนื่องจากทุกคำขอมี System Prompt ขนาด 2,048 โทเคนเหมือนกัน (คิดเป็น 94% ของ Input Prompt) การเปิดใช้งาน **Automatic Prefix Caching (Config B)** จะทำให้คำขอที่ 2 เป็นต้นไปข้ามการคำนวณ Prefill ของ 2,048 โทเคนแรกได้ทั้งหมด และแชร์ Physical KV Blocks ชุดเดียวกัน (ใช้เพียง $2048 / 16 = 128$ บล็อกร่วมกันทั้ง 32 คำขอ แทนที่จะใช้ $128 \times 32 = 4,096$ บล็อก ลดการใช้ KV-Cache เหลือ `24.4%` และกำจัด Preemption)
+- **สมมติฐานที่ 2 (ขยาย KV-Cache Pool และทะลุ L4 BF16 Bandwidth Roofline):** การเปลี่ยนไปใช้โมเดล **AWQ 4-bit (`awq_marlin`, น้ำหนักจริง `5.22 GiB`)** ร่วมกับ `--gpu-memory-utilization 0.92` และกำหนดงบประมาณโทเคนต่อรอบ `--max-num-batched-tokens 2048` (**Config C**) จะขยาย KV-Cache Pool **`4.41×`** (`58,700` → `258,773` โทเคน), ลดน้ำหนักที่ต้องอ่านจาก VRAM ในทุก Decode step ลง `2.72×` (ลด L4 decode floor จาก `50.8 ms` เหลือ `18.67 ms`), และคุม ITL ให้อยู่ใต้ `30 ms` ได้สำเร็จ (หรือใช้ **Config D: Native FP8 W+KV** หากต้องการคุณภาพภาษาไทยสูงสุดภายใต้ SLA `ITL 29.2 ms`)
 
 ### 3. Fix (การลงมือปรับจูน)
 อัปเดตพารามิเตอร์ในสคริปต์ `labs/m3-vllm/start_vllm_optimized.sh` (และสำหรับ Deployment ด้วย Helm Chart ของบทที่ 2 ให้ใช้โปรไฟล์ `labs/m2-k8s-gpu/charts/ai-inference-service/values-cloud-gpu-7b-awq.yaml` ที่แยกออกมาเฉพาะสำหรับการ์ด L4 เดี่ยว):
@@ -2295,22 +2444,25 @@ vllmArgs:
   - "--max-num-seqs=64"
 ```
 
-### 4. Measure (ตารางเปรียบเทียบผลการวัดค่า Config A vs Config B vs Config C ที่ Concurrency = 32)
+### 4. Measure (ตารางเปรียบเทียบผลการวัดค่า Config A vs B vs C vs D ที่ Concurrency = 32)
 
-| ตัวชี้วัด (Metric @ Concurrency 32) | Config A: Baseline (BF16, No APC) | Config B: APC Only (BF16 + APC) | Config C: Full Tuned (AWQ + APC + Budget) | การเปลี่ยนแปลง (Config A → C) |
-| :--- | :---: | :---: | :---: | :---: |
-| **KV-Cache Pool Capacity (GB / Tokens)** | `3.36 GB` (~62.9k tok) | `3.36 GB` (~62.9k tok) | **`16.00 GB` (~299.6k tok)** | **+376% Capacity** |
-| **Prefix Cache Hit Rate (%)** | `0.0%` | `89.1%` | **`89.4%`** | **+89.4% Cache Hit** |
-| **Peak `vllm:kv_cache_usage_perc`** | `100.0%` (Saturated) | `89.0%` | **`48.5%`** | **ลดแรงกดดัน VRAM ลงครึ่งหนึ่ง** |
-| **Preemptions (`vllm:num_preemptions_total`)** | `47` (Thrashing) | `0` | **`0`** | **กำจัด Preemption 100%** |
-| **TTFT p95 (ms)** *(SLA < 800 ms)* | `6,120 ms` (FAIL) | `1,420 ms` (FAIL) | **`640 ms` (PASS)** | **เร็วขึ้น 9.56 เท่า (-89.5%)** |
-| **ITL p95 (ms)** *(SLA < 30 ms)* | `94.0 ms` (FAIL) | `39.0 ms` (FAIL) | **`23.5 ms` (PASS)** | **เร็วขึ้น 4.00 เท่า (-75.0%)** |
-| **Output Throughput (tokens/sec)** | `390 tok/s` | `980 tok/s` | **`1,450 tok/s`** | **เพิ่มขึ้น 3.72 เท่า (+271.8%)** |
-| **Unit Cost @ 50% Util (`$0.85/hr`)** | `$1.21 / 1M tok` | `$0.48 / 1M tok` | **`$0.33 / 1M tok`** | **ลดต้นทุนต่อหน่วยลง 72.7%** |
+> [!NOTE]
+> **Modeled / Simulated Reference (NVIDIA L4 `300 GB/s` Roofline & Pure Binary `22.50 GiB` ECC-Usable VRAM):** ตัวเลขในตารางด้านล่างเป็นค่าอ้างอิงจากแบบจำลองฟิสิกส์หน่วยความจำบนการ์ด NVIDIA L4 (`22.50 GiB` usable จาก `24.00 GiB` raw, คำนวณบนฐาน `1024^3`) โดยค่า `1,450 tok/s` ของ Config C คือ **Effective/Blended Throughput** (`~1,320` decode output + `~130` uncached suffix prefill ภายใต้ Cascade-KV Roof `1,551 tok/s`) ผู้เรียนสามารถรันวัดค่าจริงบน Cloud L4 GPU ด้วย `run_benchmark_suite.sh --live`
+
+| ตัวชี้วัด (Metric @ Concurrency 32) | Config A: Baseline (BF16, No APC) | Config B: APC Only (BF16 + APC) | Config C: Full Tuned (AWQ + APC + Budget) | Config D: Ada Native (FP8 + FP8 KV) | การเปลี่ยนแปลง (Config A → C) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **KV-Cache Pool (`GiB` / Tokens)** | `3.135 GiB` (`58,700` tok) | `3.135 GiB` (`58,700` tok) | **`13.82 GiB` (`258,773` tok)** | `~10.9 GiB` (`~409k` FP8 tok) | **`+341%` (`4.41×` Capacity)** |
+| **Prefix Cache Hit Rate (%)** | `0.0%` | `89.1%` | **`89.4%`** | `89.4%` | **`+89.4%` Cache Hit** |
+| **Peak `vllm:kv_cache_usage_perc`** | `100.0%` (Saturated) | `24.4%` | **`5.5%`** | `3.3%` | **ลดแรงกดดัน VRAM `18×`** |
+| **Preemptions (`vllm:num_preemptions_total`)** | `47` (Thrashing) | `0` | **`0`** | `0` | **กำจัด Preemption 100%** |
+| **TTFT p95 (ms)** *(SLA < 800 ms)* | `6,120 ms` (FAIL) | `1,420 ms` (FAIL) | **`640 ms` (PASS)** | `680 ms` (PASS) | **เร็วขึ้น `9.56×` (`-89.5%`)** |
+| **ITL p95 (ms)** *(SLA < 30 ms)* | `96.0 ms` (FAIL) | `65.5 ms` (FAIL) | **`23.8 ms` (PASS)** | `29.2 ms` (PASS) | **เร็วขึ้น `4.03×` (`-75.2%`)** |
+| **Throughput (tokens/sec)** | `315 tok/s` | `475 tok/s` | **`1,450 eff tok/s`** | `1,040 tok/s` | **เพิ่มขึ้น `4.60×` (`+360%`)** |
+| **Unit Cost @ 50% Util (`1× L4 \$0.85/hr`)** | `\$1.50 / 1M tok` | `\$0.99 / 1M tok` | **`\$0.33 / 1M tok`** *(`-45.7%` vs API)* | `\$0.45 / 1M tok` | **ลดต้นทุนต่อหน่วยลง `78.0%`** |
 
 ### 5. Explain (การอธิบายผลลัพธ์เชิงกลไกฮาร์ดแวร์)
-1. **ทำไม Config B จึงลด TTFT จาก 6,120 ms เหลือ 1,420 ms ทันที?** เพราะการเปิด APC ทำให้คำขอทั้ง 32 รายการแชร์ Physical KV Blocks ของ System Prompt (2,048 โทเคนแรก) ร่วมกัน ส่งผลให้ไม่ต้องเสียเวลา GPU คำนวณ Attention ของ 2,048 โทเคนซ้ำ 32 รอบ และประหยัดพื้นที่ KV-Cache ไปได้กว่า $(32 - 1) \times 2,048 = 63,488$ โทเคน จึงไม่เกิด Preemption อีกต่อไป
-2. **ทำไมต้องไปถึง Config C จึงจะผ่านเกณฑ์ ITL < 30 ms?** เพราะเฟส Decode มีลักษณะเป็น **Memory-Bandwidth Bound** (ทุกๆ 1 โทเคนใหม่ที่สร้างขึ้น GPU ต้องอ่าน Model Weights ทั้งก้อนจาก VRAM เข้าสู่ SRAM) การบีบอัดน้ำหนักโมเดลจาก BF16 (15.24 GB) เป็น AWQ 4-bit (4.42 GB) ลดปริมาณข้อมูลที่ต้องดึงผ่านบัสหน่วยความจำลงถึง 3.45 เท่าต่อก้าวการถอดรหัส (Decode Step) ทำให้อัตรา ITL p95 ลดลงจาก `39.0 ms` เหลือ `23.5 ms` และดัน Throughput ทะลุ `1,450 tokens/sec`
+1. **ทำไม Config B จึงลด TTFT จาก `6,120 ms` เหลือ `1,420 ms` และลด KV Usage จาก `100%` เหลือ `24.4%` แต่ยังไม่ผ่าน `ITL < 30 ms`?** เพราะการเปิด APC ทำให้คำขอทั้ง 32 รายการแชร์ Physical KV Blocks ของ System Prompt (`2,048` โทเคนแรก) ร่วมกัน ลดโทเคนที่ต้องเก็บใน KV Pool จาก `77,824` เหลือเพียง `2,048 + 32 × 384 = 14,336` โทเคน (`24.4%` ของ `58,700` โทเคน) จึงไม่เกิด Preemption อีกต่อไป อย่างไรก็ตาม น้ำหนัก BF16 มีขนาด `15.24 GB` (`14.19 GiB`) ซึ่งเมื่อหารด้วย Memory Bandwidth ของการ์ด L4 (`300 GB/s`) จะติดเพดานฟิสิกส์ (Decode Roofline Floor) ที่ **`50.8 ms/token`** ทำให้ไม่มีทางทำ `ITL < 30 ms` ได้ในความละเอียด BF16!
+2. **ทำไม Config C (`AWQ`) และ Config D (`FP8`) จึงผ่านเกณฑ์ `ITL < 30 ms`?** เพราะเฟส Decode เป็น **Memory-Bandwidth Bound** (ทุกๆ 1 Decode Step GPU ต้องอ่าน Model Weights ทั้งก้อนจาก GDDR6 VRAM เข้าสู่ SRAM) การบีบอัดน้ำหนักจาก BF16 (`15.24 GB` / `14.19 GiB`) เป็น AWQ 4-bit (`~5.60 GB` / `5.22 GiB` รวม Untied FP16 embeddings) ลดข้อมูลที่ต้องดึงผ่านบัสหน่วยความจำลง **`2.72×`** ลด Decode Floor เหลือ **`18.67 ms/token`** ทำให้อัตรา `ITL p95` ลดจาก `65.5 ms` เหลือ **`23.8 ms`** และดัน Effective Throughput ถึง **`1,450 tok/s`** ส่วน Config D (`FP8 + FP8 KV`, น้ำหนัก `~8.11 GiB`, Decode Floor `~27.0 ms`) ทำ `ITL p95 = 29.2 ms` และลดขนาด KV-Cache เหลือ `28 KiB/tok` (ใช้งานเพียง `3.3%`) จึงเป็นตัวเลือกสำรองที่รักษาคุณภาพภาษาไทยและ JSON ได้สูงสุด!
 
 ---
 
@@ -2332,7 +2484,7 @@ vllmArgs:
 
 ## 8. Mid-Level Interview Trade-off Questions & Model Answers
 
-คำถามสัมภาษณ์ทั้ง 5 ข้อต่อไปนี้ใช้ทดสอบความเข้าใจเชิงลึกระดับ Mid-to-Senior AI Infrastructure Engineer พร้อมแนวทางการตอบที่ถูกต้องตามสถาปัตยกรรม `vLLM` V1:
+คำถามสัมภาษณ์ทั้ง 6 ข้อต่อไปนี้ใช้ทดสอบความเข้าใจเชิงลึกระดับ Mid-to-Senior AI Infrastructure Engineer พร้อมแนวทางการตอบที่ถูกต้องตามสถาปัตยกรรม `vLLM` V1:
 
 ---
 
@@ -2370,8 +2522,8 @@ vllmArgs:
   1. ช่วยให้เซิร์ฟเวอร์สตาร์ทผ่าน (Startup Validation) หากพื้นที่ KV-Cache ที่เหลือมีขนาดน้อยกว่า `max_position_embeddings` ดั้งเดิมของโมเดล (เช่น 32k หรือ 128k โทเคน)
   2. ป้องกันไม่ให้คำขอเดียวที่ส่ง Prompt ยาว 16,384 โทเคนเข้ามาผูกขาดบล็อกใน Pool ไปคนเดียวจนคำขออื่นเข้าไม่ได้
 - **วิธีขยายขนาด KV-Cache Pool จริงให้เพิ่มขึ้นมากกว่า 3–4 เท่า:**
-  1. **ลด $V_{\text{weights}}$ ด้วย Quantization:** เปลี่ยนจากโมเดล BF16 (ใช้ VRAM ~15.2 GB สำหรับโมเดล 7B) ไปเป็น **AWQ 4-bit (`--quantization awq_marlin`)** หรือ **FP8 (`--quantization fp8`)** ซึ่งลดขนาดน้ำหนักโมเดลลงเหลือเพียง ~4.4 GB ถึง ~7.6 GB คืนพื้นที่ VRAM กว่า 8–11 GB เข้าสู่ KV-Cache Pool โดยตรง
-  2. **เพิ่ม `--gpu-memory-utilization`:** ขยับจากค่าอนุรักษนิยม `0.85` ขึ้นเป็น `0.90`–`0.92` เพื่อดึง VRAM ส่วนที่ปล่อยว่างอีก ~1.7 GB มาสร้าง Physical KV Blocks เพิ่ม
+  1. **ลด $V_{\text{weights}}$ ด้วย Quantization:** เปลี่ยนจากโมเดล BF16 (`14.19 GiB` / `15.24 GB` สำหรับโมเดล 7B) ไปเป็น **AWQ 4-bit (`--quantization awq_marlin`, น้ำหนักจริง `5.22 GiB` รวม Untied FP16 embeddings)** หรือ **FP8 (`--quantization fp8`, `~8.11 GiB`)** ซึ่งคืนพื้นที่ VRAM กว่า `6.1–9.0 GiB` เข้าสู่ KV-Cache Pool โดยตรง
+  2. **เพิ่ม `--gpu-memory-utilization`:** ขยับจากค่าอนุรักษนิยม `0.85` ขึ้นเป็น `0.90`–`0.92` เพื่อดึง VRAM ส่วนที่ปล่อยว่างอีก `~1.575 GiB` (บน `22.50 GiB` ECC-usable L4) มาสร้าง Physical KV Blocks เพิ่ม (ขยายรวม `4.41×` จาก `58,700` เป็น `258,773` โทเคน)
 
 ---
 
@@ -2396,12 +2548,12 @@ vllmArgs:
 - **การแปลง Throughput เป็นต้นทุนทางการเงิน:** เราไม่ตัดสินใจด้วยความรู้สึก แต่ใช้สมการต้นทุนต่อ 1 ล้านโทเคน:
   $$\text{Cost}_{1\text{M}}(u) = \frac{C_{\text{hour}} \times 1,000,000}{T_{\text{peak}} \times 3,600 \times u}$$
   โดยที่ $C_{\text{hour}} = \$0.85/\text{hr}$ สำหรับเครื่อง Cloud L4 GPU และจากการปรับจูน `vLLM` V1 ด้วย AWQ 4-bit + Automatic Prefix Caching (Config C) เราทำ Goodput ที่ผ่านเกณฑ์ SLA ได้ $T_{\text{peak}} = 1,450\text{ tokens/sec}$ (หรือผลิตได้สูงสุด $5.22\text{ ล้านโทเคนต่อชั่วโมง}$)
-- **การชี้จุดคุ้มทุน (Break-even Utilization):**
-  - ที่ระดับการใช้งานเต็มความจุ ($u = 100\%$) ต้นทุนของการรันเองอยู่ที่ $\$0.85 / 5.22 = \mathbf{\$0.163\text{ ต่อ 1 ล้านโทเคน}}$ (ถูกกว่า API เกือบ 4 เท่า)
-  - เมื่อคำนวณหาจุดคุ้มทุนเทียบกับราคา API ที่ $\$0.60 / 1\text{M tokens}$ จะพบว่าต้องการอัตราการใช้งานเฉลี่ยเพียง **$u_{\text{break-even}} = 27.1\%$** เท่านั้น
-- **ข้อเสนอแนะเชิงกลยุทธ์ (Hybrid Architecture):**
-  1. หากเวิร์กโหลดขององค์กรมีปริมาณการใช้สม่ำเสมอเกิน **1.42 ล้านโทเคนต่อชั่วโมง** (คิดเป็น Utilization > 27.1% ของการ์ด L4 1 ใบ) หรือมีข้อมูลความลับ/PDPA ที่ห้ามส่งออกนอกเครือข่าย การรัน `vLLM` โหมด Optimized เองจะช่วยลดค่าใช้จ่ายรายเดือนลงได้ **45%–73%**
-  2. สำหรับช่วงเวลาที่ทราฟฟิกต่ำกว่าจุดคุ้มทุน หรือเกิด Spike กระทันหันเกินความจุของคลัสเตอร์ เราจะใช้สถาปัตยกรรม **AI Gateway (บทที่ 4)** ร่วมกับ **KEDA Autoscaling (บทที่ 5)** เพื่อลดจำนวน Pod ลงในเวลากลางคืน และทำ Automated Fallback ไปยัง Managed API เฉพาะส่วนที่ล้นความจุ (Burst Traffic) เพื่อให้ได้ทั้งต้นทุนต่ำสุดและความเสถียร 99.99%
+- **การชี้จุดคุ้มทุน (Break-even Utilization — 1× L4 vs 2× L4 HA):**
+  - ที่ระดับการใช้งานเต็มความจุ ($u = 100\%$) ต้นทุนของการรันเองบน 1× L4 อยู่ที่ `\$0.85 / 5.22 = \$0.163 / 1M tokens` (ถูกกว่า API `\$0.60` ถึง `72.9%`) และที่ $u = 50\%$ อยู่ที่ `\$0.326 ≈ \$0.33 / 1M` (ประหยัด **`45.7%`**) โดยมีจุดคุ้มทุนที่ **$u_{\text{break-even}} = 27.1\%$**
+  - **ความจริงระดับ Production HA (`2× L4 Warm-Standby = \$1.70/hr`):** ระบบ Production ที่ต้องการ 99.9% Availability ต้องมีเครื่องสำรอง ทำให้จุดคุ้มทุนขยับเป็น **`54.3%`** (`\$0.65/1M` ที่ $u=50\%$ และประหยัด **`32.2%`** ที่ $u=80\%$) เมื่อบวก **Platform TCO (`+15–25%`)** จุดคุ้มทุนจริงอยู่ที่ `~62–68%`
+- **ข้อเสนอแนะเชิงกลยุทธ์ (Hybrid Architecture & 2026 Market Nuance):**
+  1. แม้ตลาด Serverless 7B API ในปี 2026 จะราคาต่ำมาก (`\$0.05–\$0.20/1M`) แต่หากองค์กรมีข้อบังคับ **PDPA / Data Sovereignty**, ต้องการ **Deterministic Tail Latency** (ไม่ติด Rate Limit ภายนอก), หรือมีทราฟฟิกสม่ำเสมอเกินจุดคุ้มทุน HA (`> 54.3%`) การโฮสต์ `vLLM` เองบน 2× L4 จะให้ทั้งความปลอดภัยและต้นทุนที่คาดการณ์ได้ (ประหยัด **`45.7%–72.9%`** บน 1× L4 หรือ **`32.2%–45.7%`** บน 2× L4 HA เทียบกับ Enterprise Managed API `\$0.60/1M`)
+  2. สำหรับช่วงเวลาที่ทราฟฟิกต่ำกว่าจุดคุ้มทุน หรือเกิด Spike กระทันหันเกินความจุของคลัสเตอร์ เราจะใช้สถาปัตยกรรม **AI Gateway (บทที่ 4)** ร่วมกับ **KEDA Autoscaling (บทที่ 5)** เพื่อลดจำนวน Pod ลงในเวลากลางคืน และทำ Automated Fallback ไปยัง Managed API เฉพาะส่วนที่ล้นความจุ (Burst Traffic) เพื่อให้ได้ทั้งต้นทุนต่ำสุดและความเสถียร 99.9%+
 
 ---
 
@@ -2409,10 +2561,17 @@ vllmArgs:
 > **"หากบริษัทเริ่มให้บริการ Long-Context RAG (Prompt ยาว 32k tokens) จนทำให้ ITL ของแชตบอตกระตุกแม้ตั้ง `--max-num-batched-tokens` แล้ว และลูกค้าบ่นว่าโมเดล AWQ ตอบภาษาไทยเพี้ยนบางกรณี คุณจะออกแบบสถาปัตยกรรมและกระบวนการตรวจสอบอย่างไร?"**
 
 #### เฉลยแนวทางการตอบระดับ Strong Mid-Level (Model Answer)
-- **แก้ปัญหา Prefill Interference ด้วย Disaggregated Prefill–Decode (PD):**
-  - แยก Cluster Pool ออกเป็น **Prefill Pool** (จูนเพื่อ Compute-bound Throughput และรัน Prompt ยาว) และ **Decode Pool** (จูนเพื่อ Memory-Bandwidth-bound ITL `< 25 ms` โดยไม่ถูกงาน Prefill ใหม่แทรกคิว) แล้วส่งต่อ KV-Cache ระหว่างสอง Pool ผ่าน RDMA/NIXL หรือ Shared KV Store (เช่น `llm-d` + LMCache)
-- **แก้ปัญหาคุณภาพหลังบีบอัดด้วย Quantization Eval Gate:**
-  - ปฏิบัติตามหลักใน *AI Engineering* (Chip Huyen): ห้ามดูแค่ TTFT/TPS แต่ต้องมี Automated Eval Gate วัด JSON Schema Validity และความถูกต้องภาษาไทยก่อน Promote Model Artifact และหาก INT4-AWQ สูญเสียความแม่นยำเกินเกณฑ์ (เช่น > 2%) บนการ์ด Ada/Hopper ให้สลับไปใช้ **Native FP8 (`--quantization fp8 --kv-cache-dtype fp8`)** แทน
+- **แก้ปัญหา Prefill Interference ด้วย Disaggregated Prefill–Decode (PD) พร้อมพิสูจน์แบนด์วิดท์เครือข่าย:**
+  - แยก Cluster Pool ออกเป็น **Prefill Pool** (จูนเพื่อ Compute-bound Throughput สำหรับ Prompt ยาว) และ **Decode Pool** (จูนเพื่อ Memory-Bandwidth-bound `ITL < 25 ms` โดยไม่ถูกงาน Prefill ยาวแทรกคิว) แล้วส่งต่อ KV-Cache ระหว่างสอง Pool ผ่าน **RDMA / NIXL** หรือ **LMCache** (`llm-d`)
+  - **คณิตศาสตร์แบนด์วิดท์ส่งถ่าย KV-Cache (`32k` Prompt บน `Qwen2.5-7B` ที่ `56 KiB/token`):**
+    $$\text{KV Size}_{32\text{k}} = 32,768 \times 56\text{ KiB} = \mathbf{1.75\text{ GiB}}\text{ (}\approx 1.88\text{ GB)}$$
+    - บนเครือข่าย **10GbE ทั่วไป (`1.25 GB/s`):** ใช้เวลาส่งถ่าย $\frac{1.88}{1.25} \approx \mathbf{1.4\text{–}1.5\text{ วินาที}}$ ต่อคำขอ ซึ่งทำลาย `TTFT < 800 ms` ทันที (จึง **ห้าม** ทำ Disaggregated PD บน 10GbE!)
+    - บนเครือข่าย **400GbE RDMA / InfiniBand (`50 GB/s`):** ใช้เวลาส่งถ่ายเพียง $\frac{1.88}{50} \approx \mathbf{35\text{–}38\text{ ms}}$ (และซ่อนเวลาแฝงได้อีกด้วยการทำ Layer-wise Pipelined Transfer ผ่าน NIXL) ทำให้ยังคงรักษาทั้ง `TTFT < 800 ms` และ `ITL < 30 ms` ได้พร้อมกัน
+- **แก้ปัญหาคุณภาพภาษาไทยด้วย Quantization Eval Gate และเปรียบเทียบ Trade-off ระหว่าง AWQ กับ FP8:**
+  - ปฏิบัติตามหลักใน *AI Engineering* (Chip Huyen): ห้ามดูแค่ TTFT/TPS แต่ต้องรัน Automated Eval Gate (`eval_thai_quality.py`) วัด **JSON Schema Validity** และ **Thai Domain Accuracy** ก่อน Promote Model Artifact ทุกครั้ง
+  - **AWQ INT4 vs Native FP8 Calibration Trade-off:**
+    - **INT4-AWQ (`5.22 GiB`, `ITL 23.8 ms`):** อาศัย Activation-Aware Calibration Dataset เพื่อคำนวณ Scaling Factors ของน้ำหนักสำคัญ (Salient Weights) หาก Calibration Set เป็นภาษาอังกฤษล้วน อาจเกิด Salience Drift กับ Subword ภาษาไทยหรือคีย์ JSON ซับซ้อน (แก้ไขเบื้องต้นได้ด้วยการ Re-calibrate AWQ ด้วยชุดข้อมูลภาษาไทยขององค์กร)
+    - **Native FP8 (`--quantization fp8 --kv-cache-dtype fp8`, `~8.11 GiB`, `ITL 29.2 ms`):** บนการ์ด Ada Lovelace (L4) / Hopper (H100) ใช้ Dynamic Per-tensor / Per-token FP8 `E4M3` Scaling จึงไวต่อชุดข้อมูล Calibration น้อยกว่ามาก รักษาความแม่นยำภาษาไทยและ JSON ได้ใกล้เคียง BF16 (`>= 99%`) พร้อมลด KV-Cache ลงครึ่งหนึ่ง (`28 KiB/token`) โดยแลกกับ Decode ITL ที่สูงขึ้นเล็กน้อย (`29.2 ms` เทียบกับ `23.8 ms`) และ Throughput ต่ำกว่า AWQ (`1,040` vs `1,450 eff tok/s`)
 
 ---
 
@@ -2433,8 +2592,8 @@ bash labs/m3-vllm/verify_m3.sh
 - `verify_m3.sh` — สคริปต์ตรวจสอบความถูกต้องอัตโนมัติของ Module 3 (`--target examples|workspace`)
 
 ### 9.2 เกณฑ์ผ่าน (Pass Criteria Checklist)
-- [ ] คำนวณ KV-Cache pool (`16.00 GB` vs `3.36 GB` หรือขยายขึ้น `4.76x` ตามสเปกการ์ด / `~13.5–14.5 GB` หลังหัก Driver Reserve และน้ำหนัก Safetensors จริง) และรัน `--local-cpu --dry-run` ตรงตามมาตรฐาน `HF_HOME`
-- [ ] รัน `bash labs/m3-vllm/run_benchmark_suite.sh --simulate` ได้ผลลัพธ์ Unit Economics (`u = 80%` ประหยัด `66.1%`, `u = 100%` ประหยัด `72.9%`, Break-even `27.1%`) และตัวเลข Decode `C=1` สอดคล้องกับ Memory Bandwidth L4 (`~56.0 tok/s`)
+- [ ] คำนวณ KV-Cache pool ในหน่วย Pure Binary `GiB` บน ECC-usable L4 `22.50 GiB` (`13.82 GiB` / `258,773 tokens` vs `3.135 GiB` / `58,700 tokens` หรือขยายขึ้น **`4.41×`** ด้วยน้ำหนัก AWQ จริง `5.22 GiB`) และรัน `--local-cpu --dry-run` ตรงตามมาตรฐาน `HF_HOME`
+- [ ] รัน `bash labs/m3-vllm/run_benchmark_suite.sh --simulate` ได้ผลลัพธ์ L4 `300 GB/s` Roofline (`Config C C=1`: `44.5 tok/s` @ `22.0 ms` ITL, `Config D FP8+FP8KV`: `1,040.0 tok/s` @ `29.2 ms` ITL) และ Unit Economics (`1× L4` Break-even `27.1%`, `-45.7%` @ `u=50%`; `2× L4 HA` Break-even `54.3%`, `-32.2%` @ `u=80%`)
 - [ ] กรอกรายงานลงใน `optimization-report-template.md` แล้วตรวจผ่านด้วย `bash labs/m3-vllm/verify_m3.sh --target workspace` (หรือตรวจโครงสร้างและตัวอย่างด้วย `bash labs/m3-vllm/verify_m3.sh`)
 
 ### 9.3 แหล่งเรียนรู้อ้างอิงประจำบทที่ 3 (Curated Verified Resources)
@@ -2449,13 +2608,17 @@ bash labs/m3-vllm/verify_m3.sh
    - ส่วนที่ควรอ่าน: *How APC Works & Metrics (`prefix_cache_hits_total`)* (ใช้เวลาอ่าน ~1 ชั่วโมง | ฟรี)
 4. **[หนังสืออ้างอิงแนะนำ 2025–2026]** **AI Systems Performance Engineering** *(Chris Fregly, O'Reilly 2025)*, **AI Engineering** *(Chip Huyen, O'Reilly 2025 — Eval Gates & Latency/Cost)*, และ **How to Scale Your Model** *(Google DeepMind, 2025 — Roofline & Parallelism Math)*
 
+### Paired Free External Labs & Unseen Drills
+สำหรับผู้เรียนตามเส้นทาง [24-Week Hybrid Pathway](../PATHWAY_24_WEEKS.md) (Block 3: W7–W9) แนะนำให้เจาะลึกทฤษฎีและแบบฝึกหัดด้าน Quantization และ LLM Inference Optimization เพิ่มเติมจาก:
+- **MIT 6.5940 EfficientML.ai:** https://hanlab.mit.edu/course และ https://efficientml.ai — ศึกษาเชิงลึกเรื่อง **Quantization & LLM Deployment** (AWQ, Weight/Activation Quantization, KV-Cache Compression และ Memory-Bandwidth Optimization) เพื่อเสริมความเข้าใจก่อนทำ Benchmark ใน `labs/m3-vllm/`
+
 ---
 
 > **ส่วนที่ 4 — Module 4: AI Gateway, EPP & Multi-Tenant Governance** ([`chapters/04-ai-gateway-governance.md`](../chapters/04-ai-gateway-governance.md))
 
 # บทที่ 4: สถาปัตยกรรม AI Gateway, การจัดเส้นทางอัจฉริยะ และการกำกับดูแลระบบหลายผู้เช่า (AI Gateway, Intelligent Routing & Multi-Tenant Governance)
 
-> **Milestone M4 (สัปดาห์ที่ 7–8):** สร้างชั้นควบคุมกลาง (**Centralized AI Gateway Control Plane**) ด้วย **`LiteLLM Proxy`** และ **Kubernetes Gateway API Inference Extension (`InferencePool` v1, `llm-d` `InferenceObjective`, Endpoint Picker - EPP)** เพื่อบังคับใช้โควตา RPM/TPM รายทีม (Virtual Keys), แคชคำตอบด้วย Redis, คัดกรองข้อมูลส่วนบุคคลตามกฎหมาย PDPA (เลขบัตรประชาชนไทย 13 หลักและเบอร์โทรศัพท์) ตามมาตรฐาน OWASP LLM Top 10 (2025), และสลับเส้นทางอัตโนมัติ (Automated Failover) เมื่อเอ็นจินหลักเกิดความหน่วงสูงหรือล่ม
+> **Milestone M4 (สัปดาห์ที่ 7–8):** สร้างชั้นควบคุมกลาง (**Centralized AI Gateway Control Plane**) ด้วย **`LiteLLM Proxy`** และ **Kubernetes Gateway API Inference Extension (`GAIE v1.0.0`: `InferencePool` `v1`, `InferenceObjective` `v1alpha2`, Endpoint Picker - EPP)** เพื่อบังคับใช้โควตา RPM/TPM รายทีม (Virtual Keys), แคชคำตอบด้วย Redis, คัดกรองข้อมูลส่วนบุคคลตามกฎหมาย PDPA แบบ **Layer-1 Fast Regex Pre-Filter** (เลขบัตรประชาชนไทย 13 หลักและเบอร์โทรศัพท์) ในสถาปัตยกรรม Defense-in-Depth ตามมาตรฐาน OWASP LLM Top 10 (2025), และสลับเส้นทางอัตโนมัติ (Automated Failover) เมื่อเอ็นจินหลักเกิดความหน่วงสูงหรือล่ม
 
 ---
 
@@ -2486,7 +2649,7 @@ bash labs/m3-vllm/verify_m3.sh
 
 เมื่อจบบทเรียนนี้ คุณจะสามารถ:
 - ออกแบบและติดตั้ง **`LiteLLM Proxy`** ร่วมกับ **PostgreSQL** (เก็บ Virtual Keys และงบประมาณรายทีม) และ **Redis** (เก็บ Distributed Rate Limit Counters และ Exact/Semantic Cache) บน Kubernetes
-- อธิบายสถาปัตยกรรมและกลไกการให้คะแนนของ **Kubernetes Gateway API Inference Extension** (`InferencePool` `v1`, **`llm-d` `InferenceObjective`** [เดิมคือ `InferenceModel`], และ **Endpoint Picker - EPP**) ที่อ่านเมทริกซ์ `vllm:kv_cache_usage_perc` และ `vllm:num_requests_waiting` เพื่อเลือก Pod ที่เหมาะสมที่สุด
+- อธิบายสถาปัตยกรรมและกลไกการให้คะแนนของ **Kubernetes Gateway API Inference Extension (`GAIE v1.0.0`)** (`InferencePool` `v1`, **`InferenceObjective` `inference.networking.x-k8s.io/v1alpha2`**, และ **Endpoint Picker - EPP**) ที่อ่านเมทริกซ์ `vllm:kv_cache_usage_perc` และ `vllm:num_requests_waiting` เพื่อเลือก Pod ที่เหมาะสมที่สุด รวมถึงข้อควรแลกเปลี่ยนแบบ Double-Proxy (`LiteLLM → Envoy/EPP → vLLM`)
 - เขียนและทดสอบระบบคัดกรองข้อมูลส่วนบุคคล (**PDPA PII Masking Guardrail**) ที่ตรวจสอบเลขบัตรประชาชนไทย 13 หลัก (พร้อมสมการตรวจสอบ Checksum Modulo-11) และเบอร์โทรศัพท์ไทย
 - สร้างและรัน **`mock_vllm_server`** (เซิร์ฟเวอร์จำลองการสตรีม SSE ที่ใช้ RAM น้อยกว่า `80 MB` ต่อ Pod และส่งออก Prometheus V1 metrics ครบทุกตัว) เพื่อจำลองการทำ Multi-Replica Failover และ Chaos Testing บนเครื่อง Local 16GB RAM ได้โดยไม่เกิด OOM
 - เขียนชุดทดสอบอัตโนมัติ (`tests/test_gateway_resilience.py`) เพื่อพิสูจน์การทำงานของ Rate Limit (`HTTP 429`), PII Redaction (`<THAI_ID_REDACTED>`), Cache Hit, และ Primary-to-Secondary Automated Failover ภายในเวลา `< 3.5 วินาที`
@@ -2519,8 +2682,8 @@ flowchart TB
         Postgres[("PostgreSQL 16 (postgres-svc:5432)\nVirtual Keys & Spend Logs")]
     end
 
-    subgraph K8sInferenceExt["Kubernetes Gateway API Inference Extension + llm-d"]
-        InfModel["CRD: InferenceObjective (qwen25-7b-realtime, priority: 100)"]
+    subgraph K8sInferenceExt["Kubernetes Gateway API Inference Extension (GAIE v1.0.0)"]
+        InfModel["CRD: InferenceObjective v1alpha2 (qwen-tier-realtime, priority: 100)"]
         InfPool["CRD: InferencePool v1 (vllm-qwen-pool)"]
         EPP["Endpoint Picker (EPP v1.0.0)\nScores: KV-Cache % + Waiting Queue + Prefix Affinity"]
     end
@@ -2552,12 +2715,13 @@ flowchart TB
 - คำขอที่ 1 อาจเป็นคำถามสั้นๆ 20 โทเคน ใช้เวลา 150 ms
 - คำขอที่ 2 อาจแนบเอกสารสัญญา 4,000 โทเคนและสั่งเขียนโค้ดยาว 1,000 โทเคน ใช้เวลา 18 วินาทีและกินพื้นที่ KV-Cache บนการ์ดจอไปกว่า 280 MB
 
-โครงการมาตรฐานของชุมชน Kubernetes ชื่อ **Gateway API Inference Extension (`v1`)** และโปรเจกต์ **`llm-d`** จึงแยกหน้าที่ผ่าน Custom Resource Definitions (CRDs) 2 ตัว และคอมโพเนนต์การจัดเส้นทางอัจฉริยะ 1 ตัว:
+โครงการมาตรฐานของชุมชน Kubernetes ชื่อ **Gateway API Inference Extension (`GAIE v1.0.0`)** จึงแยกหน้าที่ผ่าน Custom Resource Definitions (CRDs) 2 ตัว และคอมโพเนนต์การจัดเส้นทางอัจฉริยะ 1 ตัว:
 
-1. **`InferenceObjective` (`llm-d.ai/v1`, พัฒนาต่อจาก `InferenceModel` `v1alpha2` เดิม):**
-   - ผูกนโยบายลำดับความสำคัญของเวิร์กโหลดเข้ากับ `poolRefs` โดยใช้ค่า **`priority`** แบบมีเครื่องหมาย (Signed Priority):
+1. **`InferenceObjective` (`inference.networking.x-k8s.io/v1alpha2`, ชุด Experimental CRD ของ GAIE `v1.0.0`):**
+   - ผูกนโยบายลำดับความสำคัญของเวิร์กโหลดเข้ากับ `spec.poolRef` (เอกพจน์) โดยใช้ค่า **`priority`** แบบมีเครื่องหมาย (Signed Priority) และจับคู่คำขอผ่านเฮดเดอร์ `x-gateway-inference-objective` (`qwen-tier-realtime` / `qwen-tier-batch`):
      - **`priority: 100` (บวก = Critical):** สำหรับทราฟฟิก `realtime-team` ที่ต้องได้รับบริการเสมอ
      - **`priority: -10` (ลบ = Sheddable):** สำหรับทราฟฟิก `batch-team` ซึ่งหากคลัสเตอร์มีค่า `vllm:kv_cache_usage_perc` ทะลุเกณฑ์วิกฤต (เช่น `> 85%`) ตัว EPP จะปฏิเสธคำขอระดับ Sheddable ทันที (Load Shedding) เพื่อสงวนพื้นที่ KV-Cache ไว้ให้คำขอระดับ Critical!
+   - *(หมายเหตุเปรียบเทียบ `llm-d`: ในคลัสเตอร์สาย Red Hat / `llm-d` จะใช้ CRD ชื่อ `llm-d.ai/v1` `InferenceObjective` ที่มีฟิลด์พหูพจน์ `spec.poolRefs` คู่กับ `llm-d/llm-d-router` แทน — ในหนังสือเล่มนี้เรายึดมาตรฐาน Upstream Kubernetes SIGs GAIE `v1.0.0` เพื่อให้ CRD, RBAC และอิมเมจ `epp:v1.0.0` ตรงกัน 100%)*
 2. **`InferencePool` (`inference.networking.k8s.io/v1` — ทีมแพลตฟอร์มเป็นผู้กำหนด):**
    - จัดกลุ่ม Pod ของ `vLLM` ที่เสิร์ฟโมเดลพื้นฐานตัวเดียวกันเข้าด้วยกัน และผูกเข้ากับบริการ **Endpoint Picker (EPP)**
 3. **Endpoint Picker (`EPP` — ExtProc Filter):**
@@ -2645,10 +2809,10 @@ $$d_{13} = \bigl(11 - (S \bmod 11)\bigr) \bmod 10$$
    $$d_{13} = (11 - 0) \bmod 10 = 11 \bmod 10 = \mathbf{1}$$
    ดังนั้นเลขบัตรที่ถูกต้องตาม Checksum คือ `1-1007-01234-56-1`
 
-ในชั้น Pre-call Guardrail ของ AI Gateway เราใช้การตรวจจับเชิงป้องกัน (Defense-in-Depth):
-- ใช้นิพจน์เรกูลาร์ (Regex) ที่รองรับทั้งรูปแบบพิมพ์ติดกัน 13 หลัก (`\b[1-8]\d{12}\b`) และรูปแบบมีขีดคั่น (`\b[1-8]-\d{4}-\d{5}-\d{2}-\d\b`) เพื่อแปลงตัวเลข 13 หลักทุกชุดที่เข้าข่ายให้เป็น **`<THAI_ID_REDACTED>`** ทันที (ป้องกันทั้งเลขบัตรจริงและเลขบัตรที่ผู้ใช้พิมพ์ผิดไป 1 หลักไม่ให้หลุดเข้าสู่ LLM หรือ Log — พร้อมทางเลือกพารามิเตอร์ `strict_checksum=True` บน `PDPAPIIMasker.mask_text` ในกรณีที่ระบบมีเลขบัญชี/เลขอ้างอิง 13 หลักที่ไม่ใช่เลขบัตรประชาชน)
-- ใช้ Regex รองรับทั้งเบอร์ในประเทศและรหัสประเทศ (`06x`/`08x`/`09x` และ `+66`/`66`) เพื่อแปลงเบอร์โทรศัพท์มือถือไทยให้เป็น **`<THAI_PHONE_REDACTED>`**
-- รองรับการคัดกรองทั้งข้อความธรรมดา (`str`), OpenAI Multimodal Content Parts (`[{"type": "text", ...}]`), และรักษาค่า `content: None` ของ Tool Call ไว้อย่างถูกต้องโดยไม่แปลงเป็น `"None"`
+ในชั้น Guardrail ของ AI Gateway เราออกแบบ **`PDPAPIIMasker`** เป็น **Layer-1 Fast Regex Pre-Filter & Non-Streaming Output Redactor** ภายในสถาปัตยกรรม **Defense-in-Depth**:
+- **Pre-Normalization ป้องกันการเลี่ยงตัวกรอง:** ก่อนรัน Regex ระบบจะทำ `unicodedata.normalize("NFKC", text)`, ลบอักขระซ่อน Zero-width (`\u200b\u200c\u200d\ufeff`), แปลงเลขไทย (`๐-๙` → `0-9`), และปรับ en/em-dashes (`–—−` → `-`) เพื่อให้จับรูปแบบหลบเลี่ยง เช่น `๑-๑๐๐๗-๐๑๒๓๔-๕๖-๑` หรือ `11007\u200b01234561` ได้ครบถ้วน
+- **ใช้ Digit Boundaries แทน `\b` สำหรับภาษาไทยที่ไม่มีช่องว่าง:** ใน Python Unicode regex อักษรไทยถือเป็น `\w` ทำให้ `\b` ล้มเหลวเมื่อเลขบัตรพิมพ์ติดกับคำไทย (เช่น `เลขบัตร1100701234561ครับ`) เราจึงใช้ **`(?<!\d)[1-8](?:[-\s]?\d{4}[-\s]?\d{5}[-\s]?\d{2}[-\s]?\d|\d{12})(?!\d)`** เพื่อแปลงเป็น **`<THAI_ID_REDACTED>`** ทันที (รองรับทั้งโหมด Fail-safe เริ่มต้นและ `strict_checksum=True`)
+- **คัดกรองเบอร์โทร + Output Hook + ขอบเขต Defense-in-Depth:** แปลงเบอร์มือถือไทย (`06x`/`08x`/`09x` และ `+66`) เป็น **`<THAI_PHONE_REDACTED>`** ทั้งขาเข้า (`async_pre_call_hook`) และขาออก Non-streaming (`async_post_call_success_hook`), รองรับ OpenAI Multimodal Content Parts และรักษา `content: None` ของ Tool Call — **ข้อควรระวังเชิง Production:** Layer-1 Regex ไม่ใช่การรับประกัน PDPA 100% เพียงลำพัง ระบบองค์กรต้องซ้อน **Layer-2** (Multilingual NER เช่น Presidio/WangchanBERTa สำหรับชื่อ-ที่อยู่) และ **Layer-3** (Sliding-window SSE chunk buffer ขนาด ~24 ตัวอักษรสำหรับ Streaming output + Immutable Audit Log)
 
 ---
 
@@ -2666,18 +2830,21 @@ labs/m4-gateway/
 │   ├── app.py                                      # เซิร์ฟเวอร์จำลอง vLLM V1 (<80MB RAM, SSE Streaming, Chaos Injection, V1 Metrics)
 │   ├── pdpa_guardrail.py                           # โมดูล Single Source of Truth สำหรับ PDPA Masking (+66, Multimodal, Checksum) และ LiteLLM Callback
 │   └── Dockerfile                                  # Multi-stage Docker build ด้วย uv (UID 10001, HF_HOME=/cache/huggingface)
-├── litellm_config.yaml                             # ไฟล์ตั้งค่า LiteLLM Proxy (qwen2.5-7b, qwen2.5-7b-batch, num_retries: 0, Redis Cache, PDPA)
+├── litellm_config.yaml                             # ไฟล์ตั้งค่า LiteLLM Proxy (Local Direct default + extra_headers + Redis fail-open + PDPA)
 ├── k8s/
-│   ├── gateway-stack.yaml                          # Core K8s Stack 14 Docs (Mock vLLM, LiteLLM+ConfigMap+InitJob, Redis, Postgres+PVC/Probe)
-│   ├── inference-extension-v1.yaml                 # GAIE v1 & llm-d CRDs 8 Docs (EPP v1.0.0 + RBAC, InferencePool v1, InferenceObjective)
+│   ├── gateway-stack.yaml                          # Core K8s Stack 14 Docs (Mock vLLM, LiteLLM+ConfigMap+InitJob, Bounded Redis, Postgres StatefulSet)
+│   ├── inference-extension-v1.yaml                 # GAIE v1.0.0 CRDs 8 Docs (EPP v1.0.0 + RBAC, InferencePool v1, InferenceObjective v1alpha2)
+│   ├── litellm-gaie-epp-overlay.yaml               # Optional Overlay: สลับ api_base ของ LiteLLM ไปผ่าน ai-inference-gateway:8080/v1 (GAIE EPP)
 │   ├── network-policies.yaml                       # Zero-Trust NetworkPolicies (กั้น Traffic ตรงเข้า vLLM/Redis/Postgres)
 │   ├── litellm-ha-patch.yaml                       # Optional HA Patch (LiteLLM 2 replicas + PDB สำหรับ 32GB/Prod)
+│   ├── kyverno-policies.yaml                       # Optional Admission Gate (Kyverno ClusterPolicies: Non-root, contains() Revision, !*:latest & *:*)
 │   └── gateway-api-route.yaml                      # Optional Overlay: Gateway + HTTPRoute (inference.networking.k8s.io) + ServiceMonitor (release: monitoring)
 ├── tests/
 │   └── test_gateway_resilience.py                  # ชุดทดสอบอัตโนมัติ (Rate Limit 429, Thai ID/Phone/Multimodal Redaction, Cache Hit, Failover)
 ├── docs/
 │   └── adr-003-ai-gateway-and-inference-routing.md # เอกสารการตัดสินใจทางสถาปัตยกรรมฉบับที่ 3 (ADR-003)
-└── verify_m4.sh                                    # สคริปต์ตรวจวัดผลอัตโนมัติประจำบทที่ 4 (VERIFY_MODE=static|cluster)
+├── verify_m4.sh                                    # สคริปต์ตรวจวัดผลอัตโนมัติประจำบทที่ 4 (VERIFY_MODE=static|cluster)
+└── verify_netpol_live.sh                           # สคริปต์ทดสอบ Zero-Trust NetworkPolicy บนคลัสเตอร์ Cilium จริง (--dry-run | live)
 ```
 
 ---
@@ -2697,9 +2864,9 @@ head -n 85 labs/m4-gateway/litellm_config.yaml
 ```
 
 สังเกตจุดสำคัญใน `litellm_config.yaml`:
-1. **`model_list`** กำหนดกลุ่มโมเดลหลัก `qwen2.5-7b` (`120 RPM`) และกลุ่ม `qwen2.5-7b-batch` (`10 RPM`, `25,000 TPM`) ชี้ไปที่ `http://vllm-primary-svc.ai-platform.svc.cluster.local:8000/v1` และกลุ่มโมเดลสำรอง `qwen2.5-7b-secondary` ชี้ไปที่ `http://vllm-secondary-svc.ai-platform.svc.cluster.local:8000/v1` (โดย Pod สำรองใช้ Label `inference-pool: vllm-qwen-pool-secondary` แยกจาก `vllm-qwen-pool` ของ Primary เพื่อไม่ให้ EPP ส่งทราฟฟิกปกติไปปะปนใน DR Warm-Standby)
+1. **`model_list`** กำหนดกลุ่มโมเดลหลัก `qwen2.5-7b` (`120 RPM`) และกลุ่ม `qwen2.5-7b-batch` (`10 RPM`, `25,000 TPM`) ชี้ไปที่ `http://vllm-primary-svc.ai-platform.svc.cluster.local:8000/v1` (**Zero-CRD Local Direct Default** สำหรับ Kind 16GB RAM) พร้อมแนบ **`extra_headers: {"x-gateway-inference-objective": "qwen-tier-realtime" | "qwen-tier-batch"}`** เมื่อต้องการเปิดใช้งาน GAIE EPP ให้แพตช์ด้วย `k8s/litellm-gaie-epp-overlay.yaml` เพื่อสลับ `api_base` ไปยัง `http://ai-inference-gateway.ai-platform.svc.cluster.local:8080/v1` ส่วนกลุ่มโมเดลสำรอง `qwen2.5-7b-secondary` ชี้ไปที่ `http://vllm-secondary-svc.ai-platform.svc.cluster.local:8000/v1` (แยก Label `inference-pool: vllm-qwen-pool-secondary` ออกจาก Primary เพื่อไม่ให้ EPP ส่งทราฟฟิกปกติไปปะปนใน DR Warm-Standby)
 2. **`router_settings`** ตั้งค่า `fallbacks` ให้ทั้ง `qwen2.5-7b` และ `qwen2.5-7b-batch` สลับไป `qwen2.5-7b-secondary`, `timeout: 10.0`, `stream_timeout: 3.0`, **`num_retries: 0`** (Failover ทันทีหลัง `stream_timeout`), และ `cooldown_time: 30`
-3. **`litellm_settings` & `general_settings`** เปิดใช้งาน `cache: true` ผ่าน `redis-svc:6379`, เปิด `require_auth_for_metrics_endpoint: false` เพื่อให้บริการ Prometheus ดูด `/metrics`, และลงทะเบียน Custom Guardrail Callback **`callbacks: ["pdpa_guardrail.proxy_handler_instance"]`** (ซึ่งโหลดโมดูล `pdpa_guardrail.py` จาก Kubernetes ConfigMap `litellm-config`) ส่วนค่า Secret ทั้งหมด (`LITELLM_MASTER_KEY`, `LITELLM_SALT_KEY`, `DATABASE_URL`, `POSTGRES_USER`, `POSTGRES_PASSWORD`) สร้างนอก Git จาก `labs/m4-gateway/.env.example` เข้า Kubernetes `Secret` ชื่อ `litellm-secrets`
+3. **`litellm_settings` & `general_settings`** เปิดใช้งาน `cache: true` ผ่าน `redis-svc:6379` (ตั้ง `socket_timeout: 2.0`, `redis_startup_check: false` เพื่อ Fail-open และจำกัด `--maxmemory 96mb --maxmemory-policy allkeys-lru` บน Redis พร้อมปรับ Postgres เป็น **`StatefulSet`** เพื่อกัน RWO multi-attach deadlock), เปิด `require_auth_for_metrics_endpoint: false`, และลงทะเบียน Layer-1 PDPA Callback **`callbacks: ["pdpa_guardrail.proxy_handler_instance"]`** ส่วนค่า Secret ทั้งหมดสร้างนอก Git จาก `labs/m4-gateway/.env.example` เข้า Kubernetes `Secret` ชื่อ `litellm-secrets`
 
 #### ขั้นตอนที่ 2: รันชุดทดสอบความทนทานของ Gateway และ `mock_vllm_server` ด้วย `pytest`
 
@@ -2719,24 +2886,25 @@ head -n 85 labs/m4-gateway/litellm_config.yaml
 **ผลลัพธ์ที่คาดหวัง (Expected Output เมื่อติดตั้ง `pytest` หรือผ่านตัวรัน Stdlib Fallback):**
 ```text
 ============================= test session starts ==============================
-collected 7 items
+collected 8 items
 
-labs/m4-gateway/tests/test_gateway_resilience.py::test_automated_failover_on_primary_latency_spike PASSED [ 14%]
-labs/m4-gateway/tests/test_gateway_resilience.py::test_cumulative_histogram_buckets_and_routes PASSED [ 28%]
-labs/m4-gateway/tests/test_gateway_resilience.py::test_epp_kv_cache_aware_scoring PASSED [ 42%]
-labs/m4-gateway/tests/test_gateway_resilience.py::test_gateway_exact_cache_hit PASSED [ 57%]
-labs/m4-gateway/tests/test_gateway_resilience.py::test_mock_vllm_v1_prometheus_metrics PASSED [ 71%]
-labs/m4-gateway/tests/test_gateway_resilience.py::test_pdpa_thai_id_and_phone_redaction PASSED [ 85%]
+labs/m4-gateway/tests/test_gateway_resilience.py::test_automated_failover_on_primary_latency_spike PASSED [ 12%]
+labs/m4-gateway/tests/test_gateway_resilience.py::test_cumulative_histogram_buckets_and_routes PASSED [ 25%]
+labs/m4-gateway/tests/test_gateway_resilience.py::test_epp_kv_cache_aware_scoring PASSED [ 37%]
+labs/m4-gateway/tests/test_gateway_resilience.py::test_gateway_exact_cache_hit PASSED [ 50%]
+labs/m4-gateway/tests/test_gateway_resilience.py::test_mock_vllm_v1_prometheus_metrics PASSED [ 62%]
+labs/m4-gateway/tests/test_gateway_resilience.py::test_pdpa_thai_contiguous_normalization_and_output_hook PASSED [ 75%]
+labs/m4-gateway/tests/test_gateway_resilience.py::test_pdpa_thai_id_and_phone_redaction PASSED [ 87%]
 labs/m4-gateway/tests/test_gateway_resilience.py::test_tenant_rate_limiting_http_429 PASSED [100%]
 
-============================== 7 passed in 0.39s ===============================
+============================== 8 passed in 0.41s ===============================
 ```
 
 #### ขั้นตอนที่ 3: ดีพลอย Gateway Stack ลงบนคลัสเตอร์ Kubernetes (`kind`)
 
 หากคลัสเตอร์ `ai-platform-local` รันอยู่ ให้ทำตามลำดับดังนี้ (แยก Core Stack ออกจาก CRD Manifests เพื่อไม่ให้พังหากยังไม่ได้ลง CRDs):
 1. สร้างและโหลดอิมเมจ `mock-vllm-server:1.0.0` (Non-root UID `10001`, `HF_HOME=/cache/huggingface`, `readOnlyRootFilesystem: true`) และสร้าง Secret `litellm-secrets` แล้ว Apply Core Stack (`k8s/gateway-stack.yaml`) + Zero-Trust `k8s/network-policies.yaml` (+ `k8s/litellm-ha-patch.yaml` สำหรับเครื่อง 32GB RAM)
-2. ติดตั้ง CRDs ของ **Gateway API Inference Extension (`v1.0.0`)** และ **`llm-d` `InferenceObjective`** แล้วจึง Apply `k8s/inference-extension-v1.yaml` (อัปเกรดจาก `InferenceModel` `v1alpha2` เดิมเป็น `InferencePool v1` + `InferenceObjective`) และ `k8s/gateway-api-route.yaml` (ใช้ `release: monitoring`)
+2. ติดตั้ง CRDs ของ **Upstream Kubernetes SIGs GAIE (`v1.0.0`)** ทั้งชุด Core (`InferencePool` `v1`) และชุด Experimental (`InferenceObjective` `v1alpha2`) แล้วจึง Apply `k8s/inference-extension-v1.yaml`, `k8s/gateway-api-route.yaml`, และแพตช์ `ConfigMap/litellm-config` ด้วย `k8s/litellm-gaie-epp-overlay.yaml` เพื่อเชื่อมทราฟฟิกเข้า `ai-inference-gateway:8080/v1`
 
 ```bash
 docker build -t mock-vllm-server:1.0.0 -f labs/m4-gateway/mock_vllm_server/Dockerfile labs/m4-gateway
@@ -2747,28 +2915,34 @@ cp labs/m4-gateway/.env.example labs/m4-gateway/.env
 kubectl create namespace ai-platform --dry-run=client -o yaml | kubectl apply -f -
 kubectl create secret generic litellm-secrets -n ai-platform --from-env-file=labs/m4-gateway/.env
 
-# 1. Core Stack + Zero-Trust NetworkPolicies (ไม่พึ่ง CRDs)
+# 1. Core Stack + Zero-Trust NetworkPolicies (Zero-CRD Local Direct Default)
 kubectl apply -f labs/m4-gateway/k8s/gateway-stack.yaml
 kubectl apply -f labs/m4-gateway/k8s/network-policies.yaml
 # (ทางเลือก HA สำหรับเครื่อง 32GB RAM):
 # kubectl scale deployment/litellm-gateway -n ai-platform --replicas=2
 # kubectl apply -f labs/m4-gateway/k8s/litellm-ha-patch.yaml
 
-# 2. GAIE v1 + llm-d CRDs & Endpoint Picker
+# 2. Upstream GAIE v1.0.0 CRDs + Endpoint Picker + EPP Routing Overlay
 # kubectl apply -f https://github.com/kubernetes-sigs/gateway-api-inference-extension/releases/download/v1.0.0/manifests.yaml
+# kubectl apply -f https://github.com/kubernetes-sigs/gateway-api-inference-extension/releases/download/v1.0.0/manifests-experimental.yaml
 # kubectl apply -f labs/m4-gateway/k8s/inference-extension-v1.yaml
 # kubectl apply -f labs/m4-gateway/k8s/gateway-api-route.yaml
+# kubectl patch configmap litellm-config -n ai-platform --patch-file labs/m4-gateway/k8s/litellm-gaie-epp-overlay.yaml
+# kubectl rollout restart deployment/litellm-gateway -n ai-platform
 kubectl get pods,svc,jobs,networkpolicy -n ai-platform
 ```
+
+> [!TIP]
+> **Double-Proxy Trade-off (`Local Direct` vs. `GAIE EPP Overlay`):** การเปิดใช้ `litellm-gaie-epp-overlay.yaml` จะส่งทราฟฟิกผ่าน 2 พร็อกซี (`LiteLLM Proxy → Envoy Gateway/EPP → vLLM`) ซึ่งเพิ่มความหน่วงเพียง `~1–2 ms` ที่ p95 (น้อยมากเมื่อเทียบกับ TTFT `490–800 ms`) แต่เนื่องจาก LiteLLM เป็น Python/FastAPI จึงรองรับราว `~150–400 RPS/replica` — สำหรับคลัสเตอร์ระดับ `> 1,000 QPS` ควรขยาย LiteLLM ในแนวนอนด้วย HPA หรือย้าย Auth/Rate-Limit บน Hot-Path ไปไว้ที่ Envoy `ext_authz` / Rust Data Plane โดยตรง
 
 ---
 
 ### Path B: Cloud L4 GPU Path (รันจริงร่วมกับ `vLLM` บนการ์ด NVIDIA L4)
 
 เมื่อรันบนคลัสเตอร์ที่มีโหนด GPU:
-1. ให้ `vllm-primary-svc:8000` ชี้ไปยัง Deployment ของ `vLLM` จริงที่รัน `Qwen/Qwen2.5-7B-Instruct-AWQ` จากบทที่ 3
+1. ให้ `vllm-primary-svc:8000` ชี้ไปยัง Deployment ของ `vLLM` จริงที่รัน `Qwen/Qwen2.5-7B-Instruct-AWQ` จากบทที่ 3 (ซึ่งมี Pod labels `app: vllm-serving` และ `inference-pool: vllm-qwen-pool` จาก M2 Helm Chart แล้ว)
 2. ให้ `vllm-secondary-svc:8000` ชี้ไปยังเรพลิกาสำรอง (หรือใช้ `mock_vllm_server` / Managed API Endpoint เป็น Fallback ปลายทาง)
-3. ติดตั้งคอนโทรลเลอร์ของ **Gateway API Inference Extension** (`v1.0.0`) และ **`llm-d` `InferenceObjective`** เพื่อให้ `EndpointPicker` อ่านค่า `vllm:kv_cache_usage_perc` และ `vllm:num_requests_waiting` จริงจากพอร์ต `8000/metrics` ของแต่ละ Pod
+3. ติดตั้งคอนโทรลเลอร์ของ **Gateway API Inference Extension (`v1.0.0`)** พร้อม Core + Experimental CRDs และแพตช์ `litellm-gaie-epp-overlay.yaml` เพื่อให้ `EndpointPicker` อ่านค่า `vllm:kv_cache_usage_perc` และ `vllm:num_requests_waiting` จริงจากพอร์ต `8000/metrics` ของแต่ละ Pod
 
 ---
 
@@ -2827,7 +3001,7 @@ curl -X POST http://localhost:8000/admin/chaos \
 - **สมมติฐานที่ 2:** การใช้ **KV-Cache-Aware Routing (EPP)** ร่วมกับการตั้งค่า `stream_timeout: 3.0s` และ Automated Fallback ไปยัง `vllm-secondary-svc` จะป้องกันไม่ให้คำขอไหลเข้าสู่ Pod ที่ KV-Cache กำลังเต็ม และลดอัตรา Error เมื่อเกิดความหน่วงชั่วขณะลงเหลือ `0%`
 
 ### 3. Fix (การลงมือปรับจูน)
-เปิดใช้งาน Redis Cache, `stream_timeout: 3.0`, Automated Fallbacks ใน `labs/m4-gateway/litellm_config.yaml` และกำหนดนโยบาย `InferencePool` / `InferenceModel` ใน `labs/m4-gateway/k8s/gateway-stack.yaml`
+เปิดใช้งาน Redis Cache (`socket_timeout: 2.0`, `redis_startup_check: false`), `stream_timeout: 3.0`, Automated Fallbacks ใน `labs/m4-gateway/litellm_config.yaml` และกำหนดนโยบาย `InferencePool v1` / `InferenceObjective` (`inference.networking.x-k8s.io/v1alpha2`, `spec.poolRef`) ใน `labs/m4-gateway/k8s/inference-extension-v1.yaml` ร่วมกับ `k8s/litellm-gaie-epp-overlay.yaml`
 
 ### 4. Measure (ตารางเปรียบเทียบผลลัพธ์จากแบบจำลองและชุดทดสอบ)
 
@@ -2840,7 +3014,7 @@ curl -X POST http://localhost:8000/admin/chaos \
 | **Average Latency สำหรับคำขอที่ติดแคช** | `640 ms` | **`4.2 ms`** | **เร็วขึ้น 152 เท่า** |
 | **p95 End-to-End Latency (เมื่อ Primary หน่วง)** | `4,850 ms` | **`710 ms`** | **ลดหางเวลาแฝงลง 85.4%** |
 | **Request Failure Rate เมื่อ Primary ล่ม 1 ตัว** | `50.0%` (ครึ่งหนึ่งพัง) | **`0.0%` (Auto-Failover)** | **ความพร้อมใช้งาน 100%** |
-| **PDPA PII Exposure (Thai 13-Digit ID Leaks)** | `100%` (หลุดเข้า LLM ทั้งหมด) | **`0.0%` (`<THAI_ID_REDACTED>`)** | **ปลอดภัยตามมาตรฐาน PDPA** |
+| **Layer-1 PDPA Regex Pre-Filter (Structured Thai ID/Phone)** | `100%` (หลุดเข้า LLM ทั้งหมด) | **`0.0%` Structured ID Leaks (`<THAI_ID_REDACTED>`)** | **Layer-1 Defense-in-Depth (ซ้อน NER + Audit ใน Prod)** |
 
 ### 5. Explain (การอธิบายผลลัพธ์เชิงวิศวกรรม)
 การแยกชั้น Governance (`LiteLLM Proxy`) และชั้น Inference-Aware Routing (`EPP`) ออกจากตัวเอ็นจิน `vLLM` ช่วยให้ระบบมีความยืดหยุ่นแบบ **Decoupled Resilience**: คำขอที่ละเมิดโควตา (`HTTP 429`) หรือคำขอที่มีอยู่ใน Redis Cache จะถูกจัดการตั้งแต่ชั้น Gateway ที่ใช้เพียง CPU ราคาถูก โดยไม่แย่งพื้นที่ VRAM หรือคิว Scheduler ของ GPU แม้แต่น้อย และเมื่อเกิดความผิดปกติที่ระดับ GPU Pod กลไก `stream_timeout` ร่วมกับคะแนนของ `EPP` จะเบี่ยงทราฟฟิกไปยังเรพลิกาที่พร้อมใช้งาน (Healthy) ทันที
@@ -2883,14 +3057,14 @@ curl -X POST http://localhost:8000/admin/chaos \
 ---
 
 ### คำถามข้อที่ 1: ทำไม Round-Robin / Least-Connections ถึงล้มเหลวกับ LLM และการแก้ปัญหาด้วย Kubernetes Gateway API Inference Extension (`EPP`)
-> **"ทำไมการกระจายโหลดด้วย Kubernetes Service (Round-Robin) หรือ NGINX (Least-Connections) จึงมักทำให้ค่า p99 Latency ของคลัสเตอร์ `vLLM` พุ่งสูงผิดปกติ? และสถาปัตยกรรม Kubernetes Gateway API Inference Extension (`InferencePool` v1, `llm-d` `InferenceObjective`, `Endpoint Picker`) แก้ปัญหานี้อย่างไร?"**
+> **"ทำไมการกระจายโหลดด้วย Kubernetes Service (Round-Robin) หรือ NGINX (Least-Connections) จึงมักทำให้ค่า p99 Latency ของคลัสเตอร์ `vLLM` พุ่งสูงผิดปกติ? และสถาปัตยกรรม Kubernetes Gateway API Inference Extension (`GAIE v1.0.0`: `InferencePool` `v1`, `InferenceObjective` `v1alpha2`, `Endpoint Picker`) แก้ปัญหานี้อย่างไร?"**
 
 #### เฉลยแนวทางการตอบระดับ Strong Mid-Level (Model Answer)
 - **ทำไม Round-Robin และ Least-Connections ถึงล้มเหลวกับ LLM:**
   1. **ความไม่สมมาตรของต้นทุนต่อคำขอ (Request Cost Asymmetry):** คำขอ HTTP 1 รายการที่มีความยาว 100 โทเคน กับอีกคำขอที่มีความยาว 4,000 โทเคน นับเป็น "1 Active Connection" เท่ากันในมุมมองของ Least-Connections แต่ใช้พื้นที่ KV-Cache และเวลา GPU ต่างกันถึง 40 เท่า
   2. **การไม่รับรู้สถานะหน่วยความจำและแคช (KV-Cache & Prefix-Cache Blindness):** Round-Robin อาจส่งคำขอใหม่ไปยัง Pod ที่ `vllm:kv_cache_usage_perc` พุ่งถึง 98% จนเกิด Preemption Thrashing หรือส่งคำขอที่มี System Prompt ชุดเดียวกันกระจายไปคนละ Pod จนเสียโอกาสทำ Prefix Cache Hit
-- **กลไกของ Gateway API Inference Extension (`v1`) + `llm-d`:**
-  - แยกนิยามกลุ่มเซิร์ฟเวอร์ไว้ที่ **`InferencePool` (`inference.networking.k8s.io/v1`)** และกำหนดนโยบายระดับความสำคัญไว้ที่ **`InferenceObjective` (`llm-d.ai/v1`, เดิมคือ `InferenceModel`)** ผ่านค่า `priority` แบบมีเครื่องหมาย (`+100` สำหรับ Critical vs `-10` สำหรับ Sheddable)
+- **กลไกของ Gateway API Inference Extension (`GAIE v1.0.0`):**
+  - แยกนิยามกลุ่มเซิร์ฟเวอร์ไว้ที่ **`InferencePool` (`inference.networking.k8s.io/v1`)** และกำหนดนโยบายระดับความสำคัญไว้ที่ **`InferenceObjective` (`inference.networking.x-k8s.io/v1alpha2` พร้อม `spec.poolRef`)** ผ่านค่า `priority` แบบมีเครื่องหมาย (`+100` สำหรับ Critical vs `-10` สำหรับ Sheddable) โดยจับคู่ผ่านเฮดเดอร์ `x-gateway-inference-objective` *(หมายเหตุ: ในคลัสเตอร์ `llm-d` จะใช้ `llm-d.ai/v1` + `spec.poolRefs`)*
   - ใช้คอมโพเนนต์ **Endpoint Picker (EPP)** ซึ่งเชื่อมต่อกับ Envoy Gateway ผ่านโปรโตคอล `ext_proc` โดย EPP จะดึงเมทริกซ์จริงจาก `vLLM` ได้แก่ `vllm:kv_cache_usage_perc`, `vllm:num_requests_waiting`, และสถานะบล็อกของ Prefix Cache
   - เมื่อมีคำขอเข้ามา EPP จะคำนวณคะแนนรวมเพื่อเลือก Pod ที่มี Prefix Cache ตรงกันมากที่สุด **และ** มีคิวรอรวมถึงการใช้ KV-Cache ต่ำที่สุด พร้อมทั้งทำ **Priority-based Load Shedding** (ปฏิเสธคำขอระดับ Sheddable ของงาน Batch ที่มีค่า `priority` ติดลบเมื่อ KV-Cache ทั้งพูลเกินเกณฑ์วิกฤต เพื่อปกป้องทราฟฟิก Critical)
 
@@ -2917,9 +3091,12 @@ curl -X POST http://localhost:8000/admin/chaos \
 - **การทำงานร่วมกันของ RPM และ TPM:**
   - **RPM (Requests Per Minute):** ป้องกันการยิงคำขอขนาดเล็กถี่เกินไปจนเกิด Overhead ที่ชั้น HTTP Connection, Tokenizer, และคิว Scheduler
   - **TPM (Tokens Per Minute):** ควบคุมการใช้ทรัพยากรฮาร์ดแวร์จริง (GPU Compute FLOPs และพื้นที่ VRAM KV-Cache) ให้เป็นไปตามงบประมาณของแต่ละ Virtual Key
-- **กลไกการนับบน Redis แบบ Distributed:**
-  - เมื่อรัน `LiteLLM Proxy` หลายเรพลิกา ทุกเรพลิกาจะใช้ Redis (`redis-svc:6379`) เป็นหน่วยความจำกลางโดยรันคำสั่งแบบ Atomic (`INCRBY` + `EXPIRE` หรือ Lua Script แบบ Sliding Window)
-  - ในช่วง Pre-call จะประเมินจำนวน Input Tokens เพื่อเช็กโควตา TPM เบื้องต้น และเมื่อสตรีมคำตอบเสร็จสิ้นจะบวกจำนวน Output Tokens ที่ใช้จริงเข้าสู่คีย์ของ Virtual Key นั้นใน Redis ทันที
+- **กลไกการนับบน Redis แบบ Distributed (Streaming Pre-call Estimation vs. Post-call Reconciliation & Fail-Open):**
+  - เมื่อรัน `LiteLLM Proxy` หลายเรพลิกา ทุกเรพลิกาจะใช้ Redis (`redis-svc:6379`) เป็นหน่วยความจำกลางโดยรัน **Atomic Lua Script** (Sliding Window / Token Bucket) เพื่อไม่ให้เกิด Race Condition ระหว่าง `GET` และ `INCRBY`
+  - **ปัญหาเฉพาะของ Streaming LLM:** ก่อนที่โมเดลจะเริ่มสร้างคำตอบ เรายังไม่รู้จำนวน Output Tokens จริง (เช่น ผู้ใช้ตั้ง `max_tokens: 2048` แต่โมเดลอาจตอบแค่ `120` โทเคน) ดังนั้นระบบจึงใช้รูปแบบ **Two-Phase Accounting**:
+    1. **Pre-call Estimation (จองโควตาล่วงหน้า):** นับ `input_tokens` บวกค่าประมาณการ `estimated_output_tokens` (หรือ `max_tokens` ที่ถูก Cap) เพื่อตัด `HTTP 429` ทันทีหากเกินโควตา TPM
+    2. **Post-call Reconciliation (ปรับยอดจริงหลังจบสตรีม):** เมื่อรับ SSE Final Usage Chunk (`usage.completion_tokens`) แล้ว จึงปรับคืนส่วนต่าง (`estimated - actual`) กลับเข้าโควตาใน Redis เพื่อไม่ให้ผู้เช่าถูกหักโควตาเกินจริง
+  - **ความทนทานของ Redis (Bounded Memory + Fail-Open):** ต้องจำกัดหน่วยความจำ Redis (`--maxmemory 96mb --maxmemory-policy allkeys-lru`) เพื่อกัน OOM และตั้งค่า `socket_timeout: 2.0` + `redis_startup_check: false` เพื่อให้หาก Redis รีสตาร์ตชั่วคราว Gateway จะ Fail-open ข้าม Response Cache ไปใช้ In-memory fallback counter ได้โดยไม่หยุดให้บริการทราฟฟิก Realtime!
 
 ---
 
@@ -2932,10 +3109,10 @@ curl -X POST http://localhost:8000/admin/chaos \
   - **เหตุผลสำคัญ:**
     1. หากวางไว้หลัง Cache Lookup ข้อความดิบที่มีเลขบัตรประชาชนจะถูกนำไปสร้างเป็นคีย์หรือถูกบันทึกเก็บไว้ใน Redis (`redis-svc:6379`) และฐานข้อมูล Log (`postgres-svc:5432`) ซึ่งถือเป็นการรั่วไหลของข้อมูลส่วนบุคคล (ขัดต่อ **OWASP LLM02:2025 Sensitive Information Disclosure**)
     2. การแปลงเลขบัตรประชาชนของลูกค้าคนที่ 1 (`1-1007-01234-56-1`) และลูกค้าคนที่ 2 (`3-1005-98765-43-2`) ให้กลายเป็นโทเคนมาตรฐาน `<THAI_ID_REDACTED>` เหมือนกันตั้งแต่ต้น ยังช่วย **เพิ่มโอกาสเกิด Cache Hit และ Prefix Cache Hit** สำหรับคำถามที่มีรูปแบบเหมือนกันอีกด้วย!
-- **กลไกการตรวจจับและสมการ Checksum ของเลขบัตรประชาชนไทย 13 หลัก:**
-  - ใช้ Regex จับรูปแบบตัวเลข 13 หลัก (ทั้งแบบติดกันและมีขีดคั่น `\b[1-8](?:-\d{4}-\d{5}-\d{2}-\d|\d{12})\b`)
+- **กลไกการตรวจจับและสมการ Checksum ของเลขบัตรประชาชนไทย 13 หลัก (Layer-1 Defense-in-Depth):**
+  - ทำ Pre-Normalization (`NFKC`, ลบ Zero-width `\u200b\u200c\u200d\ufeff`, แปลงเลขไทย `๐-๙` → `0-9`, ปรับ en/em-dashes `–—−` → `-`) แล้วใช้ Regex แบบ Digit Boundaries **`(?<!\d)[1-8](?:[-\s]?\d{4}[-\s]?\d{5}[-\s]?\d{2}[-\s]?\d|\d{12})(?!\d)`** แทน `\b` เพื่อจับได้แม้เลขบัตรพิมพ์ติดกับอักษรไทย (`เลขบัตร1100701234561ครับ`)
   - โครงสร้างเลขบัตรประชาชนไทยใช้สมการ Modulo-11: นำเลข 12 หลักแรกคูณน้ำหนัก $14 - i$ (ตั้งแต่ 13 ลงมาถึง 2) รวมกันได้ค่า $S$ แล้วคำนวณหลักที่ 13 จาก $d_{13} = (11 - (S \bmod 11)) \bmod 10$
-  - ในโหมด Strict Security ของ Production Guardrail เราทำการ Redact ตัวเลข 13 หลักทุกชุดที่ตรงตามโครงสร้าง Regex ให้เป็น `<THAI_ID_REDACTED>` ทันที (Fail-safe redaction) เพื่อป้องกันกรณีที่ผู้ใช้พิมพ์เลขบัตรของตนเองผิดไป 1 หลักไม่ให้หลุดรอดไปได้
+  - ในโหมด Fail-safe ของ Layer-1 Pre-Filter เรา Redact ตัวเลข 13 หลักทุกชุดที่ตรงโครงสร้างเป็น `<THAI_ID_REDACTED>` ทั้งขาเข้า (`async_pre_call_hook`) และขาออก Non-streaming (`async_post_call_success_hook`) และในระบบ Production จริงต้องซ้อน **Layer-2 NER** (Presidio/WangchanBERTa สำหรับชื่อ-ที่อยู่) + **Layer-3 Sliding-Window SSE Chunk Buffer** สำหรับ Streaming Output + Audit Log เพื่อให้ครบหลัก Defense-in-Depth
 
 ---
 
@@ -2953,16 +3130,16 @@ VERIFY_MODE=cluster bash labs/m4-gateway/verify_m4.sh
 - `.env.example` — เทมเพลตสร้าง `Secret litellm-secrets` นอก Git (รวม `LITELLM_MASTER_KEY`, `LITELLM_SALT_KEY`, `DATABASE_URL`)
 - `mock_vllm_server/app.py`, `mock_vllm_server/pdpa_guardrail.py`, `mock_vllm_server/Dockerfile` — Backend จำลอง `mock-vllm-server:1.0.0` + โมดูล PDPA Single Source of Truth
 - `litellm_config.yaml` — คอนฟิก `LiteLLM Proxy` พร้อม Virtual Keys, `qwen2.5-7b-batch`, `num_retries: 0`, Redis Cache, PDPA Callback (`pdpa_guardrail.proxy_handler_instance`), `require_auth_for_metrics_endpoint: false`, และ Fallback Routing
-- `k8s/gateway-stack.yaml`, `k8s/inference-extension-v1.yaml`, `k8s/network-policies.yaml`, `k8s/litellm-ha-patch.yaml`, `k8s/gateway-api-route.yaml` — Manifests ครบชุดแยก Core Stack (14 docs), GAIE v1 + `llm-d` `InferenceObjective` (8 docs), Zero-Trust `NetworkPolicy` (2 docs), Optional Gateway HA และ `Gateway`/`HTTPRoute`/`ServiceMonitor` (`release: monitoring`)
+- `k8s/gateway-stack.yaml`, `k8s/inference-extension-v1.yaml`, `k8s/litellm-gaie-epp-overlay.yaml`, `k8s/network-policies.yaml`, `k8s/litellm-ha-patch.yaml`, `k8s/kyverno-policies.yaml`, `k8s/gateway-api-route.yaml` — Manifests ครบชุดแยก Core Stack (14 docs: Bounded Redis + Postgres `StatefulSet`), Upstream GAIE `v1.0.0` (`InferencePool` `v1` + `InferenceObjective` `v1alpha2`, 8 docs), Optional GAIE EPP Overlay, Zero-Trust `NetworkPolicy` (2 docs), Optional Gateway HA, Kyverno Admission Policies (`contains()` + `!*:latest & *:*`), และ `Gateway`/`HTTPRoute`/`ServiceMonitor` (`release: monitoring`)
 - `tests/test_gateway_resilience.py` — ชุดทดสอบ `pytest` ตรวจสอบความทนทานและ Metrics ครบทุกมิติ
 - `docs/adr-003-ai-gateway-and-inference-routing.md` — เอกสาร ADR-003
-- `verify_m4.sh` — สคริปต์ตรวจสอบความถูกต้องของ Module 4 และเชื่อมต่อสู่ Milestone Gate 2
+- `verify_m4.sh`, `verify_netpol_live.sh` — สคริปต์ตรวจสอบความถูกต้องของ Module 4 (`static`/`cluster`) และสคริปต์ทดสอบ `NetworkPolicy` แบบ Live บน Cilium (`--dry-run` / live)
 
 ### 9.2 เกณฑ์ผ่าน (Pass Criteria Checklist)
 - [ ] `mock_vllm_server` ส่งออก Prometheus V1 metrics ครบชุด (`vllm:inter_token_latency_seconds_bucket` พร้อม Compat Alias `vllm:time_per_output_token_seconds_bucket` และ Cumulative Buckets ที่เพิ่มขึ้นแบบ Non-decreasing) และใช้ RAM `< 80 MB`
 - [ ] Pre-call PDPA Guardrail แปลงเลขบัตรประชาชนไทย 13 หลักเป็น `<THAI_ID_REDACTED>` และเบอร์มือถือ (`0xx`/`+66`) เป็น `<THAI_PHONE_REDACTED>` ก่อนเข้าสู่ Redis Cache และ Backend (รองรับ `None` และ Multimodal parts)
 - [ ] คีย์ `batch-team` (`10 RPM`) ถูกสกัดด้วย `HTTP 429` เมื่อยิงเกินโควตาโดยไม่กระทบ `realtime-team`, และ Primary Latency Spike สลับเส้นทางไป `vllm-secondary-svc` สำเร็จ
-- [ ] Manifests `k8s/gateway-stack.yaml` (14 Core docs, ไม่มี Hardcoded Secret), `k8s/inference-extension-v1.yaml` (8 GAIE v1/`llm-d` docs), `k8s/network-policies.yaml`, และ `k8s/gateway-api-route.yaml` (`release: monitoring`) ผ่านการตรวจสอบ YAML Parsing และสอดคล้องกับ `litellm_config.yaml` + `pdpa_guardrail.py`
+- [ ] Manifests `k8s/gateway-stack.yaml` (14 Core docs, Postgres `StatefulSet`, Bounded Redis, ไม่มี Hardcoded Secret), `k8s/inference-extension-v1.yaml` (8 GAIE `v1.0.0` `v1`/`v1alpha2` docs), `k8s/litellm-gaie-epp-overlay.yaml`, `k8s/network-policies.yaml`, และ `k8s/gateway-api-route.yaml` (`release: monitoring`) ผ่านการตรวจสอบ YAML Parsing และสอดคล้องกับ `litellm_config.yaml` + `pdpa_guardrail.py` 100%
 - [ ] รัน `VERIFY_MODE=static bash labs/m4-gateway/verify_m4.sh` (และ `VERIFY_MODE=cluster` เมื่อมีคลัสเตอร์จริง) ผ่าน 100%
 
 ### 9.3 แหล่งเรียนรู้อ้างอิงประจำบทที่ 4 (Curated Verified Resources)
@@ -2976,6 +3153,11 @@ VERIFY_MODE=cluster bash labs/m4-gateway/verify_m4.sh
    - URL: https://genai.owasp.org/llm-top-10/ และ https://llm-d.ai/  
    - ส่วนที่ควรอ่าน: *LLM02:2025 Sensitive Information Disclosure*, *LLM10:2025 Unbounded Consumption* และ `InferenceObjective` Routing (ใช้เวลาอ่าน ~2 ชั่วโมง | ฟรี)
 4. **[หนังสืออ้างอิงแนะนำ]** **Production Kubernetes** *(O'Reilly — NetworkPolicies & Ingress Security)* และ **AI Engineering** *(Chip Huyen, O'Reilly 2025 — Guardrails & Gateway Routing)*
+
+### Paired Free External Labs & Unseen Drills
+สำหรับผู้เรียนตามเส้นทาง [24-Week Hybrid Pathway](../PATHWAY_24_WEEKS.md) (Block 4: W10–W12) แนะนำให้ฝึกโจทย์ด้าน Traffic Routing, Security Isolation และสถาปัตยกรรมอ้างอิงเพิ่มเติมจาก:
+- **Killercoda:** https://killercoda.com/ — ฝึกโจทย์ **Gateway API & NetworkPolicies** เพื่อทดสอบการควบคุม Ingress/Egress Traffic และ Zero-Trust Isolation ระหว่าง Namespace
+- **NVIDIA AI Blueprints:** https://github.com/NVIDIA-AI-Blueprints และ https://build.nvidia.com/blueprints — ศึกษา Reference Architectures สำหรับ Enterprise AI Gateway, Guardrails และ Inference Routing ในระบบจริง
 
 ---
 
@@ -3041,16 +3223,17 @@ flowchart TB
             Pod3["vLLM Pod #3 (Warm PVC Scale-Out)"]
         end
         PVC[("Shared PVC: hf-model-cache-pvc\nHF_HOME=/cache/huggingface")]
+        ScaledObj["KEDA ScaledObject (vllm-keda-scaler)\nTriggers: waiting > 5 OR kv_cache > 0.80\nscaleDown stabilizationWindowSeconds: 300"]
     end
 
     subgraph MonitoringNS["Namespace: monitoring"]
-        DCGM["NVIDIA DCGM Exporter (dcgm-exporter-svc:9400)\nFB_USED, GPU_UTIL, SM_ACTIVE, DRAM_ACTIVE"]
-        Prom["Prometheus Server (prometheus-operated:9090)\nScrapes /metrics every 5s + Evaluates Burn-Rate Alerts"]
+        DCGM["NVIDIA DCGM Exporter (dcgm-exporter-svc:9400)\nFB_USED, GPU_UTIL, SM_ACTIVE, DRAM_ACTIVE, XID/ECC"]
+        Prom["Prometheus Server (prometheus-operated:9090)\nScrapes /metrics every 15s + Evaluates Burn-Rate & DCGM Alerts"]
         Grafana["Grafana Dashboard (monitoring-grafana:3000)\ngrafana-dashboard-vllm-v1.json"]
     end
 
     subgraph KEDANS["Namespace: keda"]
-        KEDA["KEDA Operator & ScaledObject (vllm-keda-scaler)\nTriggers: num_requests_waiting > 5 OR kv_cache_usage_perc > 0.80"]
+        KEDA["KEDA Operator & Metrics Server"]
     end
 
     Users -->|"POST /v1/chat/completions"| Gateway
@@ -3061,7 +3244,8 @@ flowchart TB
     DCGM -.->|"Expose DCGM_FI_* Metrics"| Prom
     Prom --> Grafana
     Prom -->|"PromQL Query (15s polling)"| KEDA
-    KEDA ==>|"Scale Deployment 1..3 Replicas"| ServingPool
+    KEDA -.->|"Reconciles Spec"| ScaledObj
+    ScaledObj ==>|"Scale Deployment 1..3 Replicas"| ServingPool
 ```
 
 ---
@@ -3130,7 +3314,8 @@ $$N_{\text{desired}} = \min\Biggl(N_{\text{max}}, \max\biggl(N_{\text{min}}, \le
 - ทริกเกอร์ที่ 1 (Queue): $\lceil 14 / 5 \rceil = \lceil 2.8 \rceil = \mathbf{3\text{ พอด}}$
 - ทริกเกอร์ที่ 2 (KV-Cache): $\lceil 1 \times (0.92 / 0.80) \rceil = \lceil 1.15 \rceil = \mathbf{2\text{ พอด}}$
 - KEDA จะเลือกค่าสูงสุดคือ $\max(1, 3, 2) = \mathbf{3\text{ พอด}}$ ทันที!
-- และเนื่องจากพอดที่ 2 และ 3 เมานต์โวลุ่ม **`hf-model-cache-pvc` (`HF_HOME=/cache/huggingface`)** ที่มีไฟล์โมเดลอยู่แล้ว จึงข้ามการดาวน์โหลดจากอินเทอร์เน็ต 100% (บน Mock Pod พร้อมใน `< 10 วินาที` ส่วนพอด NVIDIA L4 GPU จริงพร้อมใน `~35–75 วินาที` เทียบกับ `~195+ วินาที` เมื่อโหลดจาก Hub ใหม่; หาก KEDA ขยายข้ามหลาย Node ต้องใช้ Storage แบบ `ReadWriteMany` เช่น EFS/Filestore/NFS)
+- และเนื่องจากพอดที่ 2 และ 3 เมานต์โวลุ่ม **`hf-model-cache-pvc` (`HF_HOME=/cache/huggingface`)** ที่มีไฟล์โมเดลอยู่แล้ว จึงข้ามการดาวน์โหลดจากอินเทอร์เน็ต 100% (บน Mock Pod พร้อมใน `< 10 วินาที` ส่วนพอด NVIDIA L4 GPU จริงพร้อมใน `~35–75 วินาที` บนโหนดที่ pre-pull อิมเมจ `vllm/vllm-openai` ขนาด `~10 GB` ไว้แล้ว เทียบกับ `~195+ วินาที` เมื่อโหลดจาก Hub ใหม่หรือ `3–6+ นาที` หากต้องบูตโหนด GPU ใหม่และดึงอิมเมจ `10 GB` จากศูนย์; หาก KEDA ขยายข้ามหลาย Node ต้องใช้ Storage แบบ `ReadWriteMany` เช่น EFS/Filestore/Lustre และระวัง Read-Storm Bandwidth Throttling เมื่อหลายพอดอ่านไฟล์ `~5.6 GB` พร้อมกัน)
+- **ความต่างสำคัญระหว่าง `cooldownPeriod` กับ HPA `scaleDown.stabilizationWindowSeconds`:** ใน KEDA ค่า `cooldownPeriod: 120` ใช้ควบคุม **เฉพาะการลดพอดจาก `1 → 0` (Scale-to-Zero)** เท่านั้น! เมื่อเราตั้ง `minReplicaCount: 1` การหน่วงไม่ให้พอดแกว่งตอนลดจาก `3 → 1` (Scale-Down Damping) จะถูกควบคุมโดย **`advanced.horizontalPodAutoscalerConfig.behavior.scaleDown.stabilizationWindowSeconds: 300`** ของ HPA แทน!
 
 #### 2. สมการอัตราการเผาผลาญงบประมาณความผิดพลาด (SLO Error Budget Burn Rate)
 สมมติเรากำหนดเป้าหมายระดับการให้บริการ (**SLO**) ที่ **$99.9\%$** ในรอบ 30 วัน ($720$ ชั่วโมง):
@@ -3177,9 +3362,15 @@ $$N_{\text{desired}} = \min\Biggl(N_{\text{max}}, \max\biggl(N_{\text{min}}, \le
 ```text
 labs/m5-observability-sre/
 ├── grafana-dashboard-vllm-v1.json  # แดชบอร์ด Grafana 9 แผงสำหรับ vLLM V1 & DCGM Metrics (แยกแกน FB_USED MiB, Primary ITL & clamp_min 1e-9)
-├── prometheus-alert-rules.yaml     # กฎแจ้งเตือน PrometheusRule (KV-Cache, Preemptions, Multi-Window TTFT le="0.75" & ITL Alert)
-├── keda-vllm-scaledobject.yaml     # KEDA ScaledObject + Deployment (mock-vllm-server:1.0.0, HF_HOME=/cache/huggingface, pod=~"vllm-primary-.*")
+├── prometheus-alert-rules.yaml     # กฎแจ้งเตือน 2 กลุ่ม: vllm_v1_serving_slo (Burn-Rate le="0.75", ITL) + nvidia_dcgm_hardware (XID/ECC/Throttle)
+├── keda-vllm-scaledobject.yaml     # Pure KEDA ScaledObject (pod=~"vllm-primary-.*", scaleDown stabilizationWindowSeconds: 300) — ปลอดภัยสำหรับ Cloud GPU
+├── mock-vllm-deployment.yaml       # Local Path A Mock Deployment แยกต่างหาก (app: vllm-serving, inference-pool: vllm-qwen-pool, HF_HOME=/cache/huggingface)
 ├── servicemonitor-vllm.yaml        # ServiceMonitor ของ Prometheus Operator สำหรับขูด vllm-serving & dcgm-exporter
+├── otel-32gb-overlay/              # Optional Overlay สำหรับเครื่อง 32GB+ (OpenTelemetry Collector, Tempo Lightweight, LiteLLM OTel Patch)
+│   ├── README.md
+│   ├── litellm-otel-patch.yaml
+│   ├── otel-collector.yaml
+│   └── tempo-lightweight.yaml
 ├── chaos/
 │   └── trigger_incident.py         # สคริปต์จำลองทราฟฟิกกระชาก 10x + Long-Context Flood และทดสอบการสเกล KEDA
 ├── docs/
@@ -3195,19 +3386,22 @@ labs/m5-observability-sre/
 
 #### ขั้นตอนที่ 1: ตรวจสอบไฟล์ `keda-vllm-scaledobject.yaml` และ `prometheus-alert-rules.yaml`
 
-เปิดดูการตั้งค่า `ScaledObject` ใน `labs/m5-observability-sre/keda-vllm-scaledobject.yaml` (รันจากรากของคลังโค้ด):
+เปิดดูการตั้งค่า `ScaledObject` ใน `labs/m5-observability-sre/keda-vllm-scaledobject.yaml` และ Mock Deployment สำหรับ Path A ใน `labs/m5-observability-sre/mock-vllm-deployment.yaml` (รันจากรากของคลังโค้ด):
 
 ```bash
 cat labs/m5-observability-sre/keda-vllm-scaledobject.yaml
+# สำหรับ Path A (Local Kind Mock) ให้ Apply mock-vllm-deployment.yaml แยกต่างหากก่อน (ห้าม Apply ทับพอด GPU จริงใน Path B!):
+# kubectl apply -f labs/m5-observability-sre/mock-vllm-deployment.yaml
+# kubectl apply -f labs/m5-observability-sre/keda-vllm-scaledobject.yaml
 ```
 
-สังเกตองค์ประกอบทางวิศวกรรมที่สำคัญ 4 จุดในไฟล์นี้:
-1. **มาตรฐานคอนเทนเนอร์ที่ปลอดภัย (`mock-vllm-server:1.0.0`):** รันแบบ `runAsNonRoot: true`, `runAsUser: 10001`, `readOnlyRootFilesystem: true`, และเมานต์ `emptyDir` เข้า `/tmp` เหมือนในบทที่ 1–4 และผูกโวลุ่ม `hf-model-cache-pvc` เข้าที่ **`HF_HOME=/cache/huggingface`** พร้อม **`VLLM_CACHE_ROOT=/tmp/vllm-cache`** (ใช้ `ReadWriteOnce` บน Node เดียว หรือ `ReadWriteMany` เมื่อสเกลข้ามหลาย Node)
-2. **การตั้งค่า Graceful Shutdown (`terminationGracePeriodSeconds: 60` + `preStop: ["sh", "-c", "sleep 5"]`):** เมื่อโหลดลดลงและ KEDA สั่งลดจำนวนพอด (Scale-in) Kubernetes จะถอดพอดออกจาก Service Endpoint ก่อน 5 วินาที และให้เวลาพอดสร้างโทเคนของคำขอที่ค้างอยู่ให้เสร็จสมบูรณ์นานถึง 60 วินาทีก่อนส่ง `SIGKILL`
+สังเกตองค์ประกอบทางวิศวกรรมที่สำคัญ 4 จุดในไฟล์ทั้งสองนี้:
+1. **การแยก Mock Deployment ออกจาก `ScaledObject` (`mock-vllm-deployment.yaml`):** แยก `Deployment/vllm-primary` (`mock-vllm-server:1.0.0`, `runAsNonRoot: true`, `runAsUser: 10001`, `readOnlyRootFilesystem: true`, ป้าย `app: vllm-serving` และ `inference-pool: vllm-qwen-pool`, เมานต์ `hf-model-cache-pvc` ที่ `HF_HOME=/cache/huggingface`) ออกจาก `keda-vllm-scaledobject.yaml` เพื่อให้ Path B (Cloud GPU ที่รันพอด `vLLM` จริงจาก M2 Helm) สั่ง Apply `ScaledObject` ได้โดยไม่เผลอทับพอด GPU จริงด้วย Mock!
+2. **การตั้งค่า Graceful Shutdown (`terminationGracePeriodSeconds: 60` + `preStop: ["sh", "-c", "sleep 5"]`) และ Scale-Down Stabilization (`stabilizationWindowSeconds: 300`):** เมื่อโหลดลดลง `scaleDown.stabilizationWindowSeconds: 300` จะหน่วงการลดเรพลิกาจาก `3 → 1` เพื่อกันอาการ Scale Flap (ส่วน `cooldownPeriod: 120` ใช้เฉพาะ Scale-to-Zero `1 → 0`) จากนั้น Kubernetes จะถอดพอดออกจาก Service Endpoint ก่อน 5 วินาที และให้เวลาพอดจบสตรีมอีก 60 วินาทีก่อนส่ง `SIGKILL`
 3. **ทริกเกอร์คู่ของ KEDA แบบแยก `metricType` และกรองตาม Pod Name (`pod=~"vllm-primary-.*"`):**
    - ทริกเกอร์ `vllm-waiting-requests-queue` ใช้ **`metricType: AverageValue`** บน Query `sum(vllm:num_requests_waiting{namespace="ai-platform",pod=~"vllm-primary-.*"})` เทียบกับ `threshold: "5"` (คำนวณ $\lceil \text{sum} / 5 \rceil$)
    - ทริกเกอร์ `vllm-kv-cache-usage-ratio` ใช้ **`metricType: Value`** บน Query `avg(vllm:kv_cache_usage_perc{namespace="ai-platform",pod=~"vllm-primary-.*"})` เทียบกับ `threshold: "0.80"` (คำนวณ $\lceil N_{\text{current}} \times \text{avg} / 0.80 \rceil$ อย่างถูกต้องโดยไม่เกิดอาการสเกลลดลงก่อนเวลาเมื่อมีหลายพอด!) และใช้ Label `pod=~"vllm-primary-.*"` แทน `server_id` เพื่อให้ทำงานได้ทั้งกับ `mock_vllm_server` และ `vLLM` จริงบน GPU โดยไม่เอาโหลดของ `vllm-secondary` มาปะปน
-4. **กฎ Multi-Window SLO Burn Rate (`prometheus-alert-rules.yaml`):** แจ้งเตือน `VLLMHighTTFTBurnRateCritical` เฉพาะเมื่ออัตราการละเมิดถัง `le="0.75"` (guardrail สำหรับ `< 0.8s`) เกิน `14.4 × 0.001 = 1.44%` พร้อมกันทั้งหน้าต่าง `5m` และ `1h` พร้อมแจ้งเตือน `VLLMHighITLWarning` เมื่อ p95 ITL เกิน `30 ms`!
+4. **กฎ Multi-Window SLO Burn Rate + NVIDIA DCGM Hardware Alerts (`prometheus-alert-rules.yaml`):** แจ้งเตือน `VLLMHighTTFTBurnRateCritical` เฉพาะเมื่ออัตราการละเมิดถัง `le="0.75"` เกิน `14.4 × 0.001 = 1.44%` พร้อมกันทั้งหน้าต่าง `5m` และ `1h`, แจ้งเตือน `VLLMHighITLWarning` เมื่อ p95 ITL เกิน `30 ms`, และเพิ่มกลุ่ม `nvidia_dcgm_hardware.rules` (`NvidiaGPUXidErrorCritical`, `NvidiaGPUECCDoubleBitErrorCritical`, `NvidiaGPUClockThrottleWarning`) เพื่อตรวจจับความผิดพลาดระดับฮาร์ดแวร์ GPU!
 
 #### ขั้นตอนที่ 2: รันสคริปต์จำลองเหตุวิกฤตและทดสอบวงจร KEDA Autoscaling (`chaos/trigger_incident.py`)
 
@@ -3301,22 +3495,26 @@ VERIFY_MODE=static bash labs/m5-observability-sre/verify_m5.sh
 - **การตั้งค่าเริ่มต้น:** ตั้งค่า Kubernetes HPA มาตรฐานให้ขยายพอดเมื่อ `CPU Utilization > 75%` และไม่ได้ผูกโวลุ่ม `hf-model-cache-pvc`
 - **อาการที่พบเมื่อเกิดโหลดพีค 3 เท่า:**
   - เนื่องจากคอขวดของ `vLLM` อยู่ที่พื้นที่ KV-Cache บน VRAM และคิวรอใน Scheduler ไม่ใช่ CPU ของโฮสต์ ค่า CPU จึงอยู่ที่เพียง `42%` ทำให้ **CPU HPA ไม่สั่งขยายพอดเลย!**
-  - แม้จะสั่งขยายพอดด้วยมือ (`kubectl scale --replicas=3`) พอดใหม่ทั้ง 2 ตัวต้องดาวน์โหลดโมเดลขนาด 4.4 GB ใหม่จากอินเทอร์เน็ต ใช้เวลา **Cold-start นานถึง 195 วินาที** ซึ่งตลอดช่วงเวลานั้นคำขอของผู้ใช้เกิด Timeout และ Preemption Thrashing อย่างหนัก
+  - แม้จะสั่งขยายพอดด้วยมือ (`kubectl scale --replicas=3`) พอดใหม่ทั้ง 2 ตัวต้องดาวน์โหลดโมเดลขนาด `~5.6 GB` (`5.22 GiB`) ใหม่จากอินเทอร์เน็ต ใช้เวลา **Cold-start นานถึง 195+ วินาที** (และหากต้องดึงอิมเมจ `vllm/vllm-openai` ~10 GB + บูตโหนด GPU ใหม่จะพุ่งถึง `3–6+ นาที`) ซึ่งตลอดช่วงเวลานั้นคำขอของผู้ใช้เกิด Timeout และ Preemption Thrashing อย่างหนัก
 
 ### 2. Hypothesis (การตั้งสมมติฐาน)
-- **สมมติฐาน:** หากเราเปลี่ยนมาใช้ **KEDA `ScaledObject`** ที่วัดค่า `vllm:num_requests_waiting > 5` และ `vllm:kv_cache_usage_perc > 0.80` ทุกๆ 15 วินาที ร่วมกับการผูกโวลุ่มแคช `hf-model-cache-pvc` (`HF_HOME=/cache/huggingface`) และตั้งค่า `terminationGracePeriodSeconds: 60` ระบบจะสามารถตรวจจับคอขวดได้ภายใน 15 วินาที พอดใหม่ไม่ต้องเสียเวลาดาวน์โหลดโมเดลซ้ำผ่านเครือข่าย (`< 10s` บน Mock Pod หรือ `~35–75s` บน Cloud L4 GPU) และรักษาค่า TTFT p95 ให้อยู่ภายใต้เกณฑ์ `< 800 ms` โดยไม่มีคำขอหลุดตอน Scale-in
+- **สมมติฐาน:** หากเราเปลี่ยนมาใช้ **KEDA `ScaledObject`** ที่วัดค่า `vllm:num_requests_waiting > 5` และ `vllm:kv_cache_usage_perc > 0.80` ทุกๆ 15 วินาที พร้อม `scaleDown.stabilizationWindowSeconds: 300` ร่วมกับการผูกโวลุ่มแคช `hf-model-cache-pvc` (`HF_HOME=/cache/huggingface`) และตั้งค่า `terminationGracePeriodSeconds: 60` ระบบจะสามารถตรวจจับคอขวดได้ภายใน 15 วินาที พอดใหม่ไม่ต้องเสียเวลาดาวน์โหลดโมเดลซ้ำผ่านเครือข่าย (`< 10s` บน Mock Pod หรือ `~35–75s` บน Cloud L4 GPU ที่ pre-pull อิมเมจไว้แล้ว) และลดค่า TTFT p95 หลังสเกลกลับลงมาอยู่ภายใต้เกณฑ์ `< 800 ms` โดยไม่มีคำขอหลุดตอน Scale-in
 
 ### 3. Fix (การลงมือปรับจูน)
-ใช้ไฟล์ `labs/m5-observability-sre/keda-vllm-scaledobject.yaml` ซึ่งกำหนด Prometheus triggers ทั้งสองตัว ผูกโวลุ่ม `hf-model-cache-pvc` และกำหนด `cooldownPeriod: 120` วินาที
+ใช้ไฟล์ `labs/m5-observability-sre/keda-vllm-scaledobject.yaml` (pure `ScaledObject` พร้อม `scaleDown.stabilizationWindowSeconds: 300` สำหรับ `3 → 1` และ `cooldownPeriod: 120` สำหรับ `1 → 0`) คู่กับ `mock-vllm-deployment.yaml` (Path A) หรือ M2 Helm Deployment จริง (Path B)
 
 ### 4. Measure (ตารางเปรียบเทียบผลลัพธ์ Before vs After)
+
+> [!NOTE]
+> **Modeled / Simulated Reference (Rule 10 Honesty Disclosure):** ตัวเลขในตารางด้านล่างเป็นค่าอ้างอิงจากแบบจำลองและสคริปต์จำลองเหตุการณ์ (`chaos/trigger_incident.py --simulate`) เพื่อเปรียบเทียบช่วง **Transient Surge Peak** (ก่อนพอดใหม่พร้อม) แยกจาก **Post-Scale Steady-State** (หลังขยายครบ 3 พอด) บนคลัสเตอร์ GPU จริงเวลา Cold-Start จะขึ้นกับการ pre-pull อิมเมจ `~10 GB` และแบนด์วิดท์ของ Shared Storage (EFS/Lustre) ด้วย
 
 | ตัวชี้วัด (Metric under 3x Traffic Surge) | Baseline: CPU HPA + No Shared Cache | Optimized: KEDA (`waiting` + `kv_cache`) + Shared `HF_HOME` PVC | การเปลี่ยนแปลง (Improvement) |
 | :--- | :---: | :---: | :---: |
 | **Time to Detect Bottleneck (วินาที)** | `Never` (CPU อยู่ที่ 42% ไม่ถึงเกณฑ์ 75%) | **`15 วินาที`** (จับจากคิวรอและ KV-Cache ตรงๆ) | **ตรวจจับคอขวด LLM ได้ 100%** |
-| **Pod Scale-Out Ready Time (Cold Start)** | `195+ วินาที` (ดาวน์โหลดโมเดลซ้ำ) | **`~8.5 วินาที` (Mock Pod) / `~35–75 วินาที` (Cloud L4 GPU)** | **ตัดเวลาดาวน์โหลดโมเดลออก 100%** |
-| **Peak TTFT p95 ระหว่างเกิดโหลดกระชาก** | `6,450 ms` (SLA Breach รุนแรง) | **`490 ms`** (หลังสเกลครบ 3 พอด) | **รักษา SLA `< 800 ms` ได้สำเร็จ** |
-| **Dropped Streaming Requests ตอน Scale-In** | `14 คำขอ` (ถูกตัด `SIGKILL` ทันที) | **`0 คำขอ`** (`terminationGracePeriodSeconds: 60`) | **Zero-Downtime Scale-In 100%** |
+| **Pod Scale-Out Ready Time (Warm Node)** | `195+ วินาที` (ดาวน์โหลดโมเดล ~5.6 GB ซ้ำ) | **`~8.5 วินาที` (Mock Pod) / `~35–75 วินาที` (Cloud L4 GPU pre-pulled)** | **ตัดเวลาดาวน์โหลดโมเดลออก 100%** |
+| **Transient Surge Peak TTFT p95 (ก่อน Scale เสร็จ)** | `6,450 ms` (SLA Breach ยาวต่อเนื่อง) | **`2,950 ms`** *(ชั่วคราว ~10–75s ระหว่างรอพอดใหม่)* | **ลดยอดพีคชั่วคราวลง 54.3%** |
+| **Post-Scale Steady-State TTFT p95 (หลังครบ 3 พอด)** | `6,450 ms` (ไม่ฟื้นตัวจนโหลดหมด) | **`490 ms`** *(หลังสเกลครบ 3 พอด)* | **คืนสู่ SLA `< 800 ms` อัตโนมัติ** |
+| **Dropped Streaming Requests ตอน Scale-In** | `14 คำขอ` (ถูกตัด `SIGKILL` ทันที) | **`0 คำขอ`** (`terminationGracePeriodSeconds: 60` + `stabilizationWindowSeconds: 300`) | **Zero-Downtime Scale-In 100%** |
 
 ### 5. Explain (การอธิบายผลลัพธ์เชิงวิศวกรรม)
 การขยายขนาดเวิร์กโหลด AI ไม่สามารถใช้สัญญาณทรัพยากรทั่วไปของระบบปฏิบัติการ (CPU/RAM) ได้ เพราะทรัพยากรคอขวดจริงคือ **จำนวนสล็อตของ PagedAttention KV-Cache (`vllm:kv_cache_usage_perc`)** และ **ความยาวคิวของ Unified Scheduler (`vllm:num_requests_waiting`)** การนำ KEDA มาอ่านค่าเหล่านี้โดยตรงจาก Prometheus ร่วมกับการเตรียมไฟล์โมเดลไว้ใน Shared Volume (`HF_HOME=/cache/huggingface`) จึงช่วยลดเวลาตั้งแต่เริ่มเกิดโหลดกระชากจนถึงพอดใหม่พร้อมรับงานได้อย่างก้าวกระโดดโดยไม่ต้องโหลดซ้ำผ่านเครือข่าย!
@@ -3351,9 +3549,10 @@ VERIFY_MODE=static bash labs/m5-observability-sre/verify_m5.sh
 #### ขั้นตอนปฏิบัติการ 4 ขั้น (4-Step Mitigation Playbook)
 
 1. **ขั้นที่ 1: ประเมินสถานการณ์ใน 60 วินาทีแรก (Observe & Verify)**
-   - รันคำสั่งตรวจสอบคิวรอและการใช้ KV-Cache ของทุกพอด:
+   - รันคำสั่งตรวจสอบคิวรอและการใช้ KV-Cache ของทุกพอดด้วย `python3` stdlib (คอนเทนเนอร์ที่ Hardened แล้วไม่มี `curl` — หรือใช้ `kubectl port-forward svc/vllm-primary-svc 8000:8000 -n ai-platform` แทน):
      ```bash
-     kubectl exec -n ai-platform deploy/vllm-primary -- curl -s http://localhost:8000/metrics | grep -E "vllm:(kv_cache_usage_perc|num_requests_waiting|num_preemptions_total)"
+     kubectl exec -n ai-platform deploy/vllm-primary -- \
+       python3 -c "import re, urllib.request; text = urllib.request.urlopen('http://localhost:8000/metrics', timeout=5).read().decode(); print('\n'.join(l for l in text.splitlines() if re.search(r'^vllm:(kv_cache_usage_perc|num_requests_waiting|num_preemptions_total)', l)))"
      ```
    - ตรวจสอบสถานะการสเกลของ KEDA:
      ```bash
@@ -3384,7 +3583,7 @@ VERIFY_MODE=static bash labs/m5-observability-sre/verify_m5.sh
 - **10:14 น.:** อัตราการเกิด Prefix Cache Hit (`rate(vllm:prefix_cache_hits_total[5m]) / rate(vllm:prefix_cache_queries_total[5m])`) ร่วงลงจาก `89.4%` เหลือ `0.0%` ทันที เพราะแฮชของบล็อกแรก (`Block 0`) เปลี่ยนไปทุกมิลลิวินาที!
 - **10:15 น.:** พื้นที่ `vllm:kv_cache_usage_perc` พุ่งจาก `32%` ขึ้นแตะ `94%` และเริ่มเกิด Preemption (`vllm:num_preemptions_total` เพิ่มขึ้น)
 - **10:15:30 น.:** Prometheus ยิงแจ้งเตือน `VLLMKVCacheSaturationWarning` และ `KEDA` สั่งขยาย `deployment/vllm-primary` จาก 1 พอด เป็น 3 พอดอัตโนมัติ
-- **10:15:40 น.:** พอดใหม่ทั้ง 2 ตัวโหลดโมเดลจาก `hf-model-cache-pvc` เสร็จภายใน 9 วินาที ช่วยแบ่งเบาภาระคิวรอลง
+- **10:15:40 น.:** พอดใหม่ทั้ง 2 ตัวโหลดโมเดลจาก `hf-model-cache-pvc` เสร็จภายใน (~9 วินาทีบน Mock/Sim; ~35–75 วินาทีบน Cloud L4 GPU จาก Shared PVC) ช่วยแบ่งเบาภาระคิวรอลง
 - **10:22 น.:** วิศวกรเวรตรวจพบจากแดชบอร์ด Grafana ว่ากราฟ **Prefix Cache Hit Rate** ตกเป็นศูนย์ จึงประสานทีมแอปพลิเคชันให้ย้าย Dynamic Timestamp จากต้น System Prompt ไปไว้ท้าย User Message แทน
 - **10:26 น.:** อัตรา Prefix Cache Hit กลับมาที่ `89.1%`, ค่า TTFT p95 ลดลงเหลือ `440 ms`, เหตุการณ์ยุติลงอย่างสมบูรณ์
 
@@ -3439,13 +3638,13 @@ VERIFY_MODE=static bash labs/m5-observability-sre/verify_m5.sh
 > **"เมื่อ KEDA สั่งขยายพอดของ `vLLM` จาก 1 เป็น 3 ตัว ปัญหาที่พบบ่อยที่สุดคือพอดใหม่ใช้เวลาบูตนานเกิน 3 นาทีจนโหลดพีคผ่านไปแล้ว และตอนที่ KEDA สั่งลดจำนวนพอดกลับเป็น 1 ตัว ผู้ใช้ที่กำลังสตรีมคำตอบอยู่มักเกิดอาการข้อความขาดหาย คุณออกแบบสถาปัตยกรรมแก้ปัญหาทั้งขาขึ้นและขาลงนี้อย่างไร?"**
 
 #### เฉลยแนวทางการตอบระดับ Strong Mid-Level (Model Answer)
-- **การแก้ปัญหาขาขึ้น (Fast Scale-Out / Cold-Start Reduction):**
-  1. **แยก Model Weights ออกจาก Container Image และผูก Shared Volume Cache (`HF_HOME=/cache/huggingface`):** ใช้ Multi-stage image ขนาดเล็ก และผูก `PersistentVolumeClaim` (`hf-model-cache-pvc` บน HostPath ของ Node เดียว หรือ `ReadWriteMany` EFS/NFS เมื่อขยายพอดข้ามหลาย Node) ที่มีไฟล์ Safetensors ของโมเดลเตรียมไว้แล้ว ทำให้พอดใหม่ข้ามขั้นตอนการดาวน์โหลดผ่านเครือข่าย 100% และบูตเร็วขึ้นมาก (`< 10s` บน Mock / `~35–75s` บน GPU L4 จริง เทียบกับ `~195+s` เมื่อดาวน์โหลดซ้ำ)
-  2. **ใช้โมเดล Quantized (AWQ 4-bit):** ขนาดไฟล์โมเดล 7B ลดจาก `15.2 GB` เหลือเพียง `4.4 GB` ลดเวลาอ่านไฟล์จากดิสก์เข้าสู่ VRAM ลงกว่า 3.4 เท่า
-- **การแก้ปัญหาขาลง (Zero-Downtime Scale-In / Graceful Drain):**
-  1. ตั้งค่า **`lifecycle.preStop` hook (`sleep 5`)** เพื่อให้เมื่อพอดได้รับสถานะ `Terminating` ตัว Kubernetes Endpoint Controller และ Envoy / LiteLLM Gateway มีเวลาถอน IP ของพอดนี้ออกจากการรับคำขอใหม่ให้เรียบร้อยก่อนที่โปรเซส `vLLM` จะได้รับสัญญาณ `SIGTERM`
-  2. ตั้งค่า **`terminationGracePeriodSeconds: 60`** เพื่อให้เวลา `vLLM` สร้างโทเคนของคำขอที่กำลังสตรีมค้างอยู่ใน Running Batch ให้เสร็จสมบูรณ์ทั้งหมดก่อนปิดตัวลง
-  3. ตั้งค่า **`cooldownPeriod: 120` (หรือ Stabilization Window)** ใน KEDA เพื่อป้องกันอาการแกว่ง (Thrashing / Flapping) สเกลขึ้น-ลงถี่เกินไป
+- **การแก้ปัญหาขาขึ้น (Fast Scale-Out & ความจริงเรื่อง Cold-Start บน Cloud GPU):**
+  1. **แยกความเป็นจริงของ Container Image (`~10 GB` vs M1 `215 MB` Wrapper) และ Node Boot:** อิมเมจ FastAPI Wrapper ใน M1 มีขนาดเพียง `~215 MB` แต่ใน Production GPU อิมเมจ `vllm/vllm-openai` (CUDA + PyTorch + FlashAttention) มีขนาด **`~10 GB`**! หากต้องบูตโหนด GPU ใหม่ตั้งแต่ต้น (VM boot + NVIDIA driver + pull 10 GB) จะใช้เวลา `3–6+ นาที` ดังนั้นใน Production จึงต้องใช้ **Pre-baked GPU AMI / Image Pre-pull DaemonSet (หรือ eStargz/SOCI lazy-pull)** ร่วมกับ Warm Node Pool เพื่อตัดเวลา Image Pull ให้เป็นศูนย์
+  2. **แยก Model Weights ไว้ใน Shared Cache (`HF_HOME=/cache/huggingface`) + ระวัง RWX EFS Read Storm:** การใช้ AWQ 4-bit (`Qwen2.5-7B-Instruct-AWQ`, น้ำหนักจริงรวม untied embeddings `~5.6 GB` / `5.22 GiB` ลดจาก BF16 `15.24 GB` / `14.19 GiB`) คู่กับ `hf-model-cache-pvc` ทำให้พอดบนโหนดที่พร้อมอยู่แล้วโหลดเสร็จใน `~35–75 วินาที` (`< 10s` บน Mock Pod) แต่หากสเกลออกพร้อมกัน 5–10 พอดข้ามหลายโหนดผ่าน AWS EFS/NFS ต้องระวัง **Read-Storm Throughput Throttling** — แก้ด้วยการวาง Local NVMe Node Cache (เช่น DaemonSet sync จาก S3/OCI) หรือใช้ High-throughput FS (FSx Lustre / Filestore High Scale)
+- **การแก้ปัญหาขาลง (Zero-Downtime Scale-In & การแยก `cooldownPeriod` vs `stabilizationWindowSeconds`):**
+  1. ตั้งค่า **`lifecycle.preStop` hook (`sleep 5`)** เพื่อให้ Kubernetes Endpoint Controller และ Envoy/LiteLLM ถอน IP พอดออกก่อนส่ง `SIGTERM`
+  2. ตั้งค่า **`terminationGracePeriodSeconds: 60`** เพื่อให้ `vLLM` สร้างโทเคนของสตรีมที่ค้างอยู่ให้จบสมบูรณ์ก่อนปิดตัวลง
+  3. **แยก `cooldownPeriod` กับ HPA `scaleDown.stabilizationWindowSeconds` ให้ถูกต้อง:** ใน KEDA ค่า `cooldownPeriod: 120` ใช้ควบคุม **เฉพาะ Scale-to-Zero (`1 → 0`)** เมื่อ `minReplicaCount: 0` เท่านั้น แต่สำหรับบริการ Realtime ที่ตั้ง `minReplicaCount: 1` การกันอาการ Scale Flap ระหว่าง `3 → 1` ต้องตั้งค่าใน **`advanced.horizontalPodAutoscalerConfig.behavior.scaleDown.stabilizationWindowSeconds: 300`** ของ HPA!
 
 ---
 
@@ -3493,8 +3692,8 @@ VERIFY_MODE=cluster bash labs/m5-observability-sre/verify_m5.sh
 
 ### 9.1 รายการไฟล์ส่งมอบใน [`labs/m5-observability-sre/`](../labs/m5-observability-sre/) (Deliverables)
 - `grafana-dashboard-vllm-v1.json` — แดชบอร์ด Grafana 9 แผงครอบคลุม vLLM V1 (Primary `inter_token_latency_seconds_bucket` + Compat Alias, `clamp_min(..., 1e-9)`) & DCGM Metrics (แยกแกน `FB_USED` MiB)
-- `prometheus-alert-rules.yaml` — กฎแจ้งเตือน Multi-Window (`5m` AND `1h`) Burn-Rate SLO (`le="0.75"`) + `VLLMHighITLWarning` + KV-Cache + Preemption Thrashing
-- `keda-vllm-scaledobject.yaml` — Manifest `Deployment` (`mock-vllm-server:1.0.0`, Non-root `HF_HOME=/cache/huggingface`, `readOnlyRootFilesystem: true`) และ `ScaledObject` (`AverageValue` + `Value` กรองด้วย `pod=~"vllm-primary-.*"`)
+- `prometheus-alert-rules.yaml` — กฎแจ้งเตือน 2 กลุ่ม: `vllm_v1_serving_slo.rules` (Multi-Window `5m` AND `1h` Burn-Rate SLO `le="0.75"`, `VLLMHighITLWarning`, KV-Cache, Preemption) + `nvidia_dcgm_hardware.rules` (`NvidiaGPUXidErrorCritical`, `NvidiaGPUECCDoubleBitErrorCritical`, `NvidiaGPUClockThrottleWarning`)
+- `keda-vllm-scaledobject.yaml` และ `mock-vllm-deployment.yaml` — แยก Pure `ScaledObject` (`AverageValue` + `Value` กรองด้วย `pod=~"vllm-primary-.*"`, `scaleDown.stabilizationWindowSeconds: 300`) ออกจาก Local Mock `Deployment` (`app: vllm-serving`, `inference-pool: vllm-qwen-pool`, `HF_HOME=/cache/huggingface`) เพื่อให้ Path B Cloud GPU ปลอดภัย 100%
 - `servicemonitor-vllm.yaml` — `ServiceMonitor` สำหรับ Prometheus Operator ขูด `vllm-serving` และ `nvidia-dcgm-exporter`
 - `chaos/trigger_incident.py` — สคริปต์จำลอง Traffic Surge และคำนวณ Scale Replicas + Burn-Rate Alert
 - `docs/adr-004-observability-and-keda-autoscaling.md`, `docs/runbook-kvcache-saturation-and-high-ttft.md`, `docs/postmortem-001-peak-hour-latency-outage.md` — เอกสาร SRE & ADR ประจำบทที่ 5
@@ -3502,8 +3701,8 @@ VERIFY_MODE=cluster bash labs/m5-observability-sre/verify_m5.sh
 
 ### 9.2 เกณฑ์ผ่าน (Pass Criteria Checklist)
 - [ ] `grafana-dashboard-vllm-v1.json` มี 9 แผงถูกต้อง แยก Panel `DCGM_FI_DEV_FB_USED` (MiB) ออกจาก `GPU_UTIL`/`SM_ACTIVE`/`DRAM_ACTIVE` (0–1) และใช้ `vllm:inter_token_latency_seconds_bucket` เป็น Primary
-- [ ] `prometheus-alert-rules.yaml` ใช้กฎ Multi-Window (`5m` AND `1h`) burn-rate ที่ `le="0.75"`, `VLLMHighITLWarning`, และ `clamp_min(..., 1e-9)`
-- [ ] `keda-vllm-scaledobject.yaml` แยก `metricType: AverageValue` vs `metricType: Value`, ใช้ `HF_HOME=/cache/huggingface`, และกรองด้วย `pod=~"vllm-primary-.*"` แทน `server_id` ครบทั้ง 2 ทริกเกอร์
+- [ ] `prometheus-alert-rules.yaml` มีทั้งกลุ่ม `vllm_v1_serving_slo.rules` (Multi-Window `5m` AND `1h` burn-rate ที่ `le="0.75"`, `VLLMHighITLWarning`, `clamp_min(..., 1e-9)`) และกลุ่ม `nvidia_dcgm_hardware.rules` (`XID`, `ECC DBE`, `CLOCK_THROTTLE`)
+- [ ] `keda-vllm-scaledobject.yaml` เป็น Pure `ScaledObject` พร้อม `scaleDown.stabilizationWindowSeconds: 300`, แยก `metricType: AverageValue` vs `metricType: Value`, กรองด้วย `pod=~"vllm-primary-.*"`, และแยก Local Mock ไปยัง `mock-vllm-deployment.yaml` (`app: vllm-serving`, `inference-pool: vllm-qwen-pool`, `HF_HOME=/cache/huggingface`)
 - [ ] รัน `VERIFY_MODE=static bash labs/m5-observability-sre/verify_m5.sh` ผ่าน 100% และมีไฟล์ Runbook, Postmortem, ADR-004, `servicemonitor-vllm.yaml` ครบถ้วน
 
 ### 9.3 แหล่งเรียนรู้อ้างอิงประจำบทที่ 5 (Curated Verified Resources)
@@ -3517,6 +3716,11 @@ VERIFY_MODE=cluster bash labs/m5-observability-sre/verify_m5.sh
    - URL: https://opentelemetry.io/docs/specs/semconv/gen-ai/  
    - ส่วนที่ควรอ่าน: *GenAI Spans & Metrics Attributes* (ใช้เวลาอ่าน ~1 ชั่วโมง | ฟรี)
 4. **[หนังสืออ้างอิงแนะนำ]** **The Site Reliability Workbook** *(Google, Free Online — Chapter 5 Alerting on SLOs & Postmortem Culture)* และ **AI Systems Performance Engineering** *(Chris Fregly, O'Reilly 2025 — DCGM & Kernel Profiling)*
+
+### Paired Free External Labs & Unseen Drills
+สำหรับผู้เรียนตามเส้นทาง [24-Week Hybrid Pathway](../PATHWAY_24_WEEKS.md) (Block 5: W13–W15) แนะนำให้ฝึกโจทย์ Telemetry, Distributed Tracing และ Alerting เพิ่มเติมจาก:
+- **Linux Foundation Free Training:** https://training.linuxfoundation.org/ — ค้นหาหลักสูตร **LFS148** (*OpenTelemetry*) และ **LFS144** (*Istio*) เพื่อเสริมความเข้าใจเรื่อง Distributed Tracing และ Service Telemetry
+- **Killercoda:** https://killercoda.com/ — ฝึกโจทย์ **Prometheus & Alerting** (PromQL queries, Alertmanager routing และ Scrape target debugging) สำหรับรับมือเหตุการณ์หน้างานจริง
 
 ---
 
@@ -3558,7 +3762,7 @@ VERIFY_MODE=cluster bash labs/m5-observability-sre/verify_m5.sh
    - **ลักษณะงาน:** ไปป์ไลน์หลังบ้านส่งเอกสารกรมธรรม์และใบแจ้งหนี้เข้ามาสรุปครั้งละหลายร้อยฉบับพร้อมกัน (Prompt ยาวถึง `3,500` โทเคน)
    - **เป้าหมาย SLO:** เน้นปริมาณงานรวม (**Throughput >= 1,000 tokens/sec**) และยอมรับเวลาตอบสนองระดับวินาทีถึงนาทีได้ (`TTFT p95 < 10,000 ms`) หรือยอมรับรหัส `HTTP 429` เพื่อเข้าคิวส่งใหม่ภายหลังได้เมื่อคลัสเตอร์หลักตึงมือ
 3. **ข้อบังคับด้านความปลอดภัยและงบประมาณ (Hard Constraints):**
-   - **PDPA Zero-PII Leakage:** ห้ามมีเลขบัตรประชาชนไทย 13 หลัก หรือหมายเลขโทรศัพท์มือถือหลุดเข้าสู่ Prompt ของ LLM, Redis Cache, หรือฐานข้อมูล Log โดยเด็ดขาด (ต้องแปลงเป็น `<THAI_ID_REDACTED>` และ `<THAI_PHONE_REDACTED>` 100%)
+   - **PDPA Defense-in-Depth (Layer-1 Fast Regex Pre-Filter):** สกัดกั้นเลขบัตรประชาชนไทย 13 หลัก (รวมถึงการพิมพ์ติดอักษรไทย, เลขไทย, และอักขระ Zero-width) และหมายเลขโทรศัพท์มือถือไทยด้วย `<THAI_ID_REDACTED>` และ `<THAI_PHONE_REDACTED>` ทั้งขาเข้าและขาออก Non-streaming ก่อนเข้าสู่ LLM/Cache/Log (และใน Production จริงต้องซ้อน Layer-2 NER + Layer-3 SSE Chunk-Window Buffer + Audit Log)
    - **งบประมาณฮาร์ดแวร์จำกัด:** ทีมได้รับอนุมัติงบประมาณสำหรับการ์ดจอ **NVIDIA L4 (24GB VRAM) เพียง 1–2 ใบ** (ต้นทุน `$0.85/hr` ต่อใบ) และสำหรับสภาพแวดล้อมการพัฒนาบนเครื่องวิศวกรต้องรันทดสอบครบทุกคอมโพเนนต์ได้ภายใน **RAM 16 GB (\$0 Budget)**
 
 ### วัตถุประสงค์การเรียนรู้และ 5 ชิ้นงานพอร์ตโฟลิโอ (5 Program DoDs)
@@ -3585,26 +3789,27 @@ flowchart TB
 
     subgraph ControlPlane["AI Governance & Routing Layer (Namespace: ai-platform)"]
         subgraph Gateway["LiteLLM Proxy Gateway (litellm-gateway-svc:4000)"]
-            Auth["Virtual Key Auth & Tier Shaper\n(Realtime: 120 RPM vs Batch: 10 RPM)"]
+            Auth["Virtual Key Auth & Tier Shaper\n(Model Pool: 120 RPM | Key realtime-team: 100 RPM | batch-team: 10 RPM)"]
             PDPA["Pre-Call PDPA PII Guardrail\n(Mask 13-Digit Thai ID & Phone)"]
             Cache["Redis Exact/Prefix Cache Lookup\n(TTL: 600s, <5ms Hit Latency)"]
             Failover["Resilience Router\n(num_retries: 0, stream_timeout: 3.0s -> Auto-Failover)"]
         end
-        Redis[("Redis 7 (redis-svc:6379)")]
-        Postgres[("PostgreSQL 16 (postgres-svc:5432)")]
-        EPP["K8s Gateway API Inference Extension (EPP v1.0.0)\nInferencePool v1 + llm-d InferenceObjective\nSheds Sheddable Batch (priority < 0) when KV-Cache > 85%"]
+        Redis[("Redis 7 (redis-svc:6379)\nmaxmemory 96mb allkeys-lru")]
+        Postgres[("PostgreSQL 16 StatefulSet (postgres-svc:5432)")]
+        EPP["K8s Gateway API Inference Extension (GAIE v1.0.0)\nInferencePool v1 + InferenceObjective v1alpha2\nSheds Sheddable Batch (priority < 0) when KV-Cache > 85%"]
+        KEDAScaled["KEDA ScaledObject (vllm-keda-scaler)\nNamespace: ai-platform | stabilizationWindowSeconds: 300"]
     end
 
-    subgraph DataPlane["Model Serving & Storage Layer (1-2x NVIDIA L4 24GB / Mock vLLM)"]
-        Primary["Primary Serving Pool (vllm-primary-svc:8000)\nQwen2.5-7B-Instruct-AWQ (awq_marlin, util=0.92)\nAPC=ON, max_num_batched_tokens=2048"]
+    subgraph DataPlane["Model Serving & Storage Layer (1-2x NVIDIA L4 22.5 GiB Usable / Mock vLLM)"]
+        Primary["Primary Serving Pool (vllm-primary-svc:8000)\nQwen2.5-7B-Instruct-AWQ (awq_marlin, util=0.92)\nAPC=ON, Chunked Prefill"]
         Secondary["Secondary / Fallback Pool (vllm-secondary-svc:8000)\nWarm Standby & Batch Spillover Replica"]
-        PVC[("Shared Model Cache Volume (hf-model-cache-pvc)\nHF_HOME=/cache/huggingface -> /tmp/ai-infra-hf-cache")]
+        PVC[("Shared Model Cache Volume (hf-model-cache-pvc)\nHF_HOME=/cache/huggingface")]
     end
 
-    subgraph SREPlane["Observability & KEDA Autoscaling (Namespaces: monitoring & keda)"]
-        Prom["Prometheus + DCGM Exporter (Port 9090 / 9400)\nvllm:kv_cache_usage_perc, vllm:num_requests_waiting"]
-        Grafana["Grafana Dashboard (Port 3000)\n+ Multi-Burn-Rate SLO Alerts"]
-        KEDA["KEDA ScaledObject (vllm-keda-scaler)\nScales Primary 1..3 Pods (Warm PVC Scale-Out)"]
+    subgraph SREPlane["Observability & KEDA Control Plane (Namespaces: monitoring & keda)"]
+        Prom["Prometheus + DCGM Exporter (Port 9090 / 9400)\nvllm:kv_cache_usage_perc, vllm:num_requests_waiting, XID/ECC"]
+        Grafana["Grafana Dashboard (Port 3000)\n+ Multi-Burn-Rate & DCGM Alerts"]
+        KEDAOp["KEDA Operator (Namespace: keda)"]
     end
 
     T1 & T2 -->|"HTTPS POST /v1/chat/completions"| Auth
@@ -3616,10 +3821,11 @@ flowchart TB
     EPP -->|"Route Critical & Healthy Batch"| Primary
     Failover -.->|"Failover on Timeout >3s / 5xx"| Secondary
     PVC -.->|"Zero-Download Mount"| Primary & Secondary
-    Primary & Secondary -.->|"Scrape /metrics"| Prom
+    Primary & Secondary -.->|"Scrape /metrics (15s)"| Prom
     Prom --> Grafana
-    Prom -->|"Trigger: waiting > 5 OR kv > 0.80"| KEDA
-    KEDA ==>|"Horizontal Scale + 60s Graceful Drain"| Primary
+    Prom -->|"Trigger: waiting > 5 OR kv > 0.80"| KEDAOp
+    KEDAOp -.->|"Reconciles Spec"| KEDAScaled
+    KEDAScaled ==>|"Horizontal Scale 1..3 + 60s Graceful Drain"| Primary
 ```
 
 ---
@@ -3635,7 +3841,7 @@ flowchart TB
 | **การป้องกัน Noisy Neighbor** | ดีเยี่ยม (แยกฮาร์ดแวร์ขาดจากกัน) | แย่มาก (Batch ถล่มจน Realtime ค้าง) | **ดีเยี่ยม** (จำกัด RPM/TPM ของ Batch ที่ Gateway + ตัดโหลด Batch เมื่อ KV-Cache `> 85%`) |
 | **ประสิทธิภาพการใช้ GPU เฉลี่ย (Fleet Utilization)** | ต่ำ (`~35%–45%` เพราะการ์ด Realtime ว่างตอนกลางคืน และการ์ด Batch ช่วยรับโหลดพีคไม่ได้) | สูงแต่ละเมิด SLA ตลอดเวลา | **สูงสุด (`~75%–88%`)** เพราะช่วงที่ Realtime ว่าง งาน Batch สามารถเข้ามาใช้ความจุที่เหลือได้อัตโนมัติ |
 | **ความทนทานเมื่อการ์ดจอพัง 1 ใบ (High Availability)** | **ไม่มี HA** (ถ้าการ์ด Realtime พัง ระบบหน้าบ้านล่มทันที) | มี HA แต่ความหน่วงแกว่ง | **มี HA เต็มรูปแบบ** (หากเรพลิกาที่ 1 มีปัญหา Gateway สลับ `tier-realtime` ไปยังเรพลิกาที่ 2 และระงับ `tier-batch` ชั่วคราวทันที!) |
-| **กลไกควบคุมความหน่วงระดับ Kernel** | ไม่ต้องจูนละเอียด | เกิด Head-of-Line Blocking ช่วง Prefill | ใช้ **Unified Chunked Prefill (`--max-num-batched-tokens 2048`)** หั่น Prompt ยาวของ Batch ไม่ให้บล็อก Decode ของ Realtime |
+| **กลไกควบคุมความหน่วงระดับ Kernel** | ไม่ต้องจูนละเอียด | เกิด Head-of-Line Blocking ช่วง Prefill | ใช้ **Unified Chunked Prefill (`--max-num-batched-tokens 256`–`512` เมื่อรับ Mixed Batch หรือ `2048` ช่วง Off-Peak / Disaggregated PD)** หั่น Prompt ยาวของ Batch ไม่ให้บล็อก Decode ของ Realtime |
 
 ### 3.2 คณิตศาสตร์การจัดสรรงบประมาณเวลาแฝง 2 ระดับ (Multi-Tier Latency Budget Breakdown Math)
 
@@ -3653,12 +3859,14 @@ $$\text{TTFT}_{\text{total}} = T_{\text{gateway\_auth\_pii}} + T_{\text{redis\_l
 4. **งบประมาณที่เหลือสำหรับ `vLLM` ($T_{\text{queue\_wait}} + T_{\text{prefill\_compute}}$):**
    $$T_{\text{vllm\_budget}} = 800\text{ ms} - (3.5 + 2.0 + 1.5)\text{ ms} = \mathbf{793.0\text{ ms}}$$
 
-#### ทำไมการจำกัด `--max-num-batched-tokens 2048` จึงปกป้อง `tier-realtime` จาก `tier-batch` ได้?
+#### ขีดจำกัดทางฟิสิกส์ของ Chunked Prefill บน NVIDIA L4 (`--max-num-batched-tokens`) และการปกป้อง `ITL p95 < 30 ms`
 - สมมติว่ามีคำขอของ `tier-batch` ที่แนบเอกสารยาว $3,500$ โทเคนเข้ามาในจังหวะเดียวกับคำขอของ `tier-realtime` (ที่มี Shared System Prompt $2,048$ โทเคนซึ่งติด **Automatic Prefix Cache Hit** อยู่แล้ว เหลือเฉพาะคำถามใหม่เพียง $128$ โทเคนที่ต้องคำนวณ Prefill จริง)
-- บนการ์ด NVIDIA L4 (โมเดล `Qwen2.5-7B-AWQ`) การประมวลผล Forward Pass ขนาด $2,048$ โทเคนใน 1 รอบ (`--max-num-batched-tokens 2048`) ใช้เวลาประมาณ **$T_{\text{step}}(2048) \approx 22\text{ ms}$**
-- ด้วย **Unified Chunked Prefill**:
-  - คำขอ `tier-batch` จะถูกหั่นให้ประมวลผลได้ไม่เกินงบประมาณต่อรอบ โดยเปิดช่องให้โทเคน $128$ ตัวของ `tier-realtime` แทรกเข้าไปในรอบถัดไปได้ภายในเวลาไม่เกิน $1\text{ รอบการรอ} + 1\text{ รอบประมวลผล}$
-  - ส่งผลให้แม้จะมีงาน `tier-batch` รันอยู่ข้างหลัง ค่า TTFT p95 ของ `tier-realtime` ก็ยังคงอยู่ที่ **`~640 ms` (< 793 ms Budget)** และค่า ITL p95 อยู่ที่ **`~23.5 ms` (< 30 ms Budget)**!
+- **ตรวจสอบเพดานคำนวณจริง (NVIDIA L4 `121 TFLOPS` FP16 Dense Roofline):** การรัน Forward Pass ของ `Qwen2.5-7B-AWQ` (~`7.6B` พารามิเตอร์) ขนาด `2,048` โทเคนใน 1 รอบต้องใช้ $\approx 2 \times 7.6\times 10^9 \times 2048 \approx 31.1\text{ TFLOPs}$ ซึ่งบน NVIDIA L4 (`121 TFLOPS` FP16 dense theoretical floor $\approx 221\text{–}235\text{ ms}$ เมื่อรวม dequantize และ attention overhead) จะใช้เวลาจริง **$T_{\text{step}}(2048) \approx 260\text{–}380\text{ ms}$** (ไม่เคยเร็วถึง 22 ms!)
+- **ข้อสรุปเชิงวิศวกรรมสำหรับ Mixed Realtime + Batch:**
+  - ค่า `--max-num-batched-tokens 2048` ช่วยหั่น Prompt ยาวมาก (เช่น 8k–16k) ไม่ให้ TTFT ค้างหลายวินาทีและให้ Throughput สูงสุดในช่วง Off-Peak แต่หากปล่อยให้ Prefill Chunk ขนาด `2,048` โทเคนรันแทรกระหว่างสตรีม Decode ของ `tier-realtime` จะทำให้เกิด ITL Spike สูงถึง `260–380 ms` (ทะลุ SLA `< 30 ms`!)
+  - ดังนั้นเพื่อปกป้อง **`ITL p95 < 30 ms`** ภายใต้ทราฟฟิกผสมจริง ต้องเลือกหนึ่งใน 2 แนวทาง:
+    1. **ลด Chunk Budget ในโหมด Shared Pool เป็น `--max-num-batched-tokens 256`–`512`** (ลด $T_{\text{step}}(256)$ ลงเหลือราว `32–48 ms` และให้ LiteLLM/EPP จำกัด/Shed งาน Batch ระหว่างช่วงพีค) ทำให้ `tier-realtime` คงค่า TTFT p95 **`~640 ms` (< 793 ms Budget)** และ ITL p95 **`~23.8 ms` (< 30 ms Budget)**
+    2. **แยก Dedicated Batch Replica หรือ Disaggregated Prefill-Decode (PD)** เมื่อสเกลคลัสเตอร์เกิน 2 GPUs เพื่อให้ Prefill ของ Batch ไม่รบกวน Decode Iteration ของ Realtime เลยแม้แต่รอบเดียว!
 
 ---
 
@@ -3672,8 +3880,9 @@ $$\text{TTFT}_{\text{total}} = T_{\text{gateway\_auth\_pii}} + T_{\text{redis\_l
 labs/m6-capstone-siamshield/
 ├── Makefile                                    # [DoD #2] คำสั่งจัดการวงจรชีวิตโปรเจกต์จบครบวงจร (รวม create-secrets & verify-workspace)
 ├── k8s/
-│   ├── siamshield-platform.yaml                # [DoD #2] Core Stack Manifest 15 Docs (Service labels ครบ, Non-root, Postgres Probe)
-│   └── siamshield-crds.yaml                    # [DoD #2] CRD Stack 9 Docs (EPP v1.0.0, GAIE v1 InferencePool, llm-d InferenceObjective, KEDA)
+│   ├── siamshield-platform.yaml                # [DoD #2] Pure Gateway/State Stack 10 Docs (Bounded Redis, Postgres StatefulSet, LiteLLM SSOT — ปลอดภัยสำหรับ Cloud GPU Path B)
+│   ├── siamshield-mock-backends.yaml           # [DoD #2] Local Path A Mock Backends 6 Docs (static hostPath PV/PVC + mock vllm-primary/secondary)
+│   └── siamshield-crds.yaml                    # [DoD #2] CRD Stack 9 Docs (GAIE v1.0.0 EPP, InferencePool v1, InferenceObjective v1alpha2, KEDA stabilizationWindowSeconds: 300)
 ├── src/
 │   └── siamshield_simulator.py                 # [DoD #2 & #3] เอ็นจินจำลองและทดสอบ Two-Tier Platform + Multi-Fault Chaos
 ├── docs/
@@ -3690,6 +3899,10 @@ labs/m6-capstone-siamshield/
 │   ├── capstone-optimization-report-sample.md
 │   ├── capstone-runbook-sample.md
 │   └── capstone-postmortem-sample.md
+├── gitops/                                     # Optional GitOps Overlay (Argo CD App-of-Apps สำหรับ 32GB/Prod)
+│   ├── README.md
+│   ├── root-app.yaml
+│   └── apps/
 └── verify_capstone.sh                          # สคริปต์ตรวจประเมิน 5 DoDs (`--target workspace` สำหรับผู้เรียน / `--target examples` สำหรับตัวอย่าง)
 ```
 
@@ -3708,12 +3921,11 @@ cp labs/m4-gateway/.env.example labs/m4-gateway/.env
 docker build -t mock-vllm-server:1.0.0 -f labs/m4-gateway/mock_vllm_server/Dockerfile labs/m4-gateway
 ```
 
-ไฟล์ทั้งสองส่วน ได้แก่ `siamshield-platform.yaml` (**15 Core K8s Documents** ไม่ต้องพึ่ง CRDs) และ `siamshield-crds.yaml` (**9 CRD Documents**: GAIE v1 + `llm-d` + KEDA) รวมทุกองค์ประกอบตั้งแต่บทที่ 1–5 พร้อมสั่ง `kubectl apply -f` หลังสร้าง `Secret litellm-secrets` (สำหรับโหมด Local 16GB–32GB RAM ให้โหลดอิมเมจ `mock-vllm-server:1.0.0` เข้า `kind` ก่อน):
-- `PersistentVolumeClaim` ชื่อ `hf-model-cache-pvc` (`ReadWriteMany`, `storageClassName: standard` บน single-node `kind`; สำหรับ Cloud Multi-node ให้ใช้ RWX CSI เช่น EFS/Filestore) ผูกเข้ากับ `HF_HOME=/cache/huggingface` (+ `VLLM_CACHE_ROOT=/tmp/vllm-cache`)
-- `Deployment` และ `Service` (ติด label `app: vllm-serving` / `app: litellm-gateway` เพื่อให้ `ServiceMonitor` จับติด) ของ `vllm-primary-svc:8000` (`inference-pool: vllm-qwen-pool`) และ `vllm-secondary-svc:8000` (แยกป้ายเป็น `inference-pool: vllm-qwen-pool-secondary` เพื่อกันไม่ให้ EPP ดึง Standby Pool เข้าคิวหลัก) ใช้อิมเมจ `mock-vllm-server:1.0.0` แบบ Non-root `UID 10001`, `readOnlyRootFilesystem: true`, `/tmp` emptyDir, `terminationGracePeriodSeconds: 60` และ `preStop: sleep 5`
-- `ConfigMap` (`litellm-config` ที่มี `pdpa_guardrail.py`, `num_retries: 0`, `qwen2.5-7b-batch`), `PersistentVolumeClaim` (`postgres-data-pvc`), `Job` (`litellm-init-virtual-keys`), และ `Deployment`/`Service` ของ `litellm-gateway-svc:4000`, `redis-svc:6379`, `postgres-svc:5432`
-- ใน `siamshield-crds.yaml`: `ServiceAccount`/`Role`/`RoleBinding` + `Deployment`/`Service` ของ `vllm-qwen-epp:9002` (`epp:v1.0.0`), `InferencePool` (`inference.networking.k8s.io/v1`: `vllm-qwen-pool`), และ `InferenceObjective` (`llm-d.ai/v1`) แยกระหว่าง `siamshield-tier-realtime` (`priority: 100`) และ `siamshield-tier-batch` (`priority: -10`, Sheddable)
-- `KEDA ScaledObject` (`vllm-keda-scaler`) ที่สเกลตาม `vllm:num_requests_waiting > 5` (`metricType: AverageValue`) และ `vllm:kv_cache_usage_perc > 0.80` (`metricType: Value`) โดยกรองด้วย Label จริง `pod=~"vllm-primary-.*"`
+ไฟล์ทั้งสามส่วน ได้แก่ `siamshield-platform.yaml` (**10 Pure Gateway/State Docs** ปลอดภัยสำหรับทั้ง Path A และ Cloud GPU Path B), `siamshield-mock-backends.yaml` (**6 Local Path A Mock Docs** รวม static `hostPath` PV/PVC เพื่อกันปัญหา Kind `local-path` RWX), และ `siamshield-crds.yaml` (**9 CRD Docs**: Upstream GAIE `v1.0.0` + KEDA) รวมทุกองค์ประกอบตั้งแต่บทที่ 1–5 พร้อมสั่ง `kubectl apply -f` หลังสร้าง `Secret litellm-secrets`:
+- ใน `siamshield-mock-backends.yaml` *(ใช้เฉพาะ Path A Local Kind)*: `PersistentVolume` (`hf-model-cache-pv`, static `hostPath`, `storageClassName: manual`) + `PersistentVolumeClaim` (`hf-model-cache-pvc`, `ReadWriteMany`) ผูกเข้ากับ `HF_HOME=/cache/huggingface` (+ `VLLM_CACHE_ROOT=/tmp/vllm-cache`) และ `Deployment`/`Service` (`app: vllm-serving`) ของ `vllm-primary-svc:8000` (`inference-pool: vllm-qwen-pool`) กับ `vllm-secondary-svc:8000` (`inference-pool: vllm-qwen-pool-secondary`) ใช้อิมเมจ `mock-vllm-server:1.0.0` แบบ Non-root `UID 10001`, `readOnlyRootFilesystem: true`, `terminationGracePeriodSeconds: 60`, `preStop: sleep 5`
+- ใน `siamshield-platform.yaml` *(ใช้ทั้ง Path A และ Cloud GPU Path B)*: `ConfigMap` (`litellm-config` ที่มี `litellm_config.yaml` + `pdpa_guardrail.py` ตรงกับ M4 100%), `Deployment` `redis` (`--maxmemory 96mb --maxmemory-policy allkeys-lru`), `PersistentVolumeClaim` (`postgres-data-pvc`), **`StatefulSet`** `postgres` (`serviceName: postgres-svc`, `podManagementPolicy: OrderedReady`), `Job` (`litellm-init-virtual-keys`), และ `Deployment`/`Service` ของ `litellm-gateway-svc:4000`
+- ใน `siamshield-crds.yaml`: `ServiceAccount`/`Role` (`apiGroups: ["inference.networking.x-k8s.io"]`)/`RoleBinding` + `Deployment`/`Service` ของ `vllm-qwen-epp:9002` (`epp:v1.0.0`), `InferencePool` (`inference.networking.k8s.io/v1`: `vllm-qwen-pool`), และ `InferenceObjective` (`inference.networking.x-k8s.io/v1alpha2` ที่ใช้ `spec.poolRef` เอกพจน์) แยกระหว่าง `siamshield-tier-realtime` (`priority: 100`) และ `siamshield-tier-batch` (`priority: -10`, Sheddable)
+- `KEDA ScaledObject` (`vllm-keda-scaler`) ที่สเกลตาม `vllm:num_requests_waiting > 5` (`metricType: AverageValue`) และ `vllm:kv_cache_usage_perc > 0.80` (`metricType: Value`) กรองด้วย `pod=~"vllm-primary-.*"` พร้อม `advanced.horizontalPodAutoscalerConfig.behavior.scaleDown.stabilizationWindowSeconds: 300`
 
 #### ขั้นตอนที่ 2: รันเอ็นจินจำลองและชุดทดสอบโปรเจกต์จบ (`src/siamshield_simulator.py`)
 
@@ -3728,12 +3940,12 @@ python3 labs/m6-capstone-siamshield/src/siamshield_simulator.py
 ========================================================================================
  Project SiamShield AI — End-to-End Two-Tier Platform & Chaos Verification
 ========================================================================================
-[1/5] Verifying VRAM & Unit Economics Sizing (NVIDIA L4 24GB per Primary/Secondary Node)...
-      - Model: Qwen/Qwen2.5-7B-Instruct-AWQ (Weights: 4.42 GB, KV Pool: 16.00 GB / ~299.6k tokens)
-      - Break-even Utilization vs $0.60/1M API: 27.1% (Cost @ 50% util = $0.33/1M tokens)
-[2/5] Testing Pre-Call PDPA Guardrail (Thai 13-Digit National ID & Phone)...
+[1/5] Verifying VRAM & Unit Economics Sizing (NVIDIA L4 22.50 GiB ECC-usable per Primary/Secondary Node)...
+      - Model: Qwen/Qwen2.5-7B-Instruct-AWQ (Weights: 5.22 GiB, KV Pool: 13.82 GiB / 258,773 tokens, 4.41x vs BF16)
+      - Break-even Utilization vs $0.60/1M API: 27.1% (1x L4, -45.7% @ 50% util = $0.33/1M) | 54.3% (2x L4 HA)
+[2/5] Testing Layer-1 Pre-Call & Output PDPA Guardrail (Thai 13-Digit National ID & Phone)...
       - Input : 'ตรวจสอบลูกค้า 1-1007-01234-56-1 โทร 081-234-5678'
-      - Output: 'ตรวจสอบลูกค้า <THAI_ID_REDACTED> โทร <THAI_PHONE_REDACTED>' (0 PII Leaks)
+      - Output: 'ตรวจสอบลูกค้า <THAI_ID_REDACTED> โทร <THAI_PHONE_REDACTED>' (0 Structured ID/Phone Leaks; Layer-1 Defense-in-Depth)
 [3/5] Testing Two-Tier Isolation under Batch Flood (Noisy Neighbor Protection)...
       - tier-batch (sk-batch-team) flooded 15 reqs -> 10 accepted, 5 rejected with HTTP 429
       - tier-realtime (sk-realtime-team) simulated mean TTFT=5.0 ms (< 800 ms SLO), ITL=5.0 ms (< 30 ms SLO)
@@ -3765,7 +3977,16 @@ VERIFY_MODE=static bash labs/m6-capstone-siamshield/verify_capstone.sh --target 
 ### Path B: Cloud L4 GPU Path (รันโปรเจกต์จบจริงบนคลัสเตอร์ NVIDIA L4)
 
 1. ใช้ OpenTofu ใน `labs/m1-foundations/infra/` และ Helm Chart ใน `labs/m2-k8s-gpu/charts/ai-inference-service/` เพื่อดีพลอยเรพลิกาหลัก (`vllm-primary-svc:8000`) และเรพลิกาสำรอง (`vllm-secondary-svc:8000`) ด้วยโมเดล `Qwen/Qwen2.5-7B-Instruct-AWQ`
-2. สร้าง `litellm-secrets` จาก `.env` (`cp labs/m4-gateway/.env.example labs/m4-gateway/.env && make -C labs/m6-capstone-siamshield create-secrets`) จากนั้นสั่ง `kubectl apply -f labs/m6-capstone-siamshield/k8s/siamshield-platform.yaml` *(หมายเหตุ: หากดีพลอยบนโหนด Cloud GPU ที่มีจำนวนการ์ดพอดีและไม่มีโหนดว่างสำหรับ Surge ให้ปรับ `rollingUpdate` ใน `vllm-primary` เป็น `maxSurge: 0, maxUnavailable: 1` ตามบทที่ 2)* (พร้อมแนบ `labs/m4-gateway/k8s/gateway-api-route.yaml` และ `labs/m5-observability-sre/servicemonitor-vllm.yaml` หากติดตั้ง CRDs ครบแล้ว) และรัน `bash labs/m3-vllm/run_benchmark_suite.sh --live --url http://localhost:4000 --backend openai-chat` ผ่าน `kubectl port-forward` ของ `litellm-gateway-svc` เพื่อวัดผลจริงจากต้นน้ำถึงปลายน้ำ (ต้องระบุ `--backend openai-chat` เพราะ LiteLLM รับ OpenAI Chat Completions ที่ `/v1/chat/completions`)
+2. สร้าง `litellm-secrets` จาก `.env` (`cp labs/m4-gateway/.env.example labs/m4-gateway/.env && make -C labs/m6-capstone-siamshield create-secrets`) จากนั้นสั่ง Apply **เฉพาะ** Pure Gateway/State Stack (`kubectl apply -f labs/m6-capstone-siamshield/k8s/siamshield-platform.yaml`) — **ห้าม** Apply `siamshield-mock-backends.yaml` บน Path B เพื่อไม่ให้ทับพอด GPU จริงจาก M2 Helm! (และหากติดตั้ง CRDs ครบแล้ว ให้ Apply `siamshield-crds.yaml`, `labs/m4-gateway/k8s/gateway-api-route.yaml`, แพตช์ `labs/m4-gateway/k8s/litellm-gaie-epp-overlay.yaml`, และ `labs/m5-observability-sre/servicemonitor-vllm.yaml`) จากนั้นเปิด `kubectl port-forward` ทั้ง `litellm-gateway-svc:4000` และ `vllm-primary-svc:8000` แล้วรันคำสั่ง Benchmark จริงให้ครบพารามิเตอร์:
+   ```bash
+   bash labs/m3-vllm/run_benchmark_suite.sh --live \
+     --url http://localhost:4000 \
+     --backend openai-chat \
+     --model qwen2.5-7b \
+     --api-key <VIRTUAL_KEY> \
+     --metrics-url http://localhost:8000
+   ```
+   *(ต้องระบุ `--backend openai-chat`, `--model qwen2.5-7b`, `--api-key <VIRTUAL_KEY>` ของ LiteLLM และ `--metrics-url http://localhost:8000` เพื่อดึง Prometheus V1 metrics ตรงจาก `vllm-primary-svc`)*
 3. **สำคัญมาก (Cost Guardrail):** เมื่อบันทึกผลลงใน `reports/capstone-optimization-report.md` เสร็จแล้ว ให้สั่งปิดเครื่อง Cloud GPU ทันที (`tofu destroy -auto-approve`) เพื่อรักษาค่าใช้จ่ายรวมทั้งคอร์สให้อยู่ในงบประมาณ `< $10`
 
 ---
@@ -3775,7 +3996,7 @@ VERIFY_MODE=static bash labs/m6-capstone-siamshield/verify_capstone.sh --target 
 ### สถานการณ์จำลองระดับ Capstone: Multi-Fault Compound Incident ("The Perfect Storm")
 
 ในโปรเจกต์จบ เราไม่ทดสอบความล้มเหลวทีละอย่างแบบแยกส่วน แต่จำลองเหตุการณ์ที่ความล้มเหลว **3 รูปแบบเกิดขึ้นพร้อมกันในเวลา 14:00 น. ของวันสิ้นเดือน**:
-1. **Fault #1 (Batch Flood + Unmasked PII):** ระบบสรุปเอกสารของ `tier-batch` ส่งคำขอที่มีเลขบัตรประชาชนลูกค้าเข้ามาพร้อมกัน 50 คำขอต่อวินาที
+1. **Fault #1 (Batch Flood + Unmasked PII):** ระบบสรุปเอกสารของ `tier-batch` ส่งคำขอที่มีเลขบัตรประชาชนลูกค้าเข้ามาพร้อมกัน **50 คำขอต่อนาที (50 RPM)** (เกินโควตา `10 RPM` ถึง 5 เท่า)
 2. **Fault #2 (KV-Cache Saturation on Primary Pool):** คำขอที่ผ่านเข้ามาทำให้ `vllm:kv_cache_usage_perc` บนเรพลิกาหลักพุ่งเกิน `88%`
 3. **Fault #3 (Single Pod Hang):** พอดตัวหนึ่งใน `vllm-primary` เกิดอาการค้างไม่ส่งโทเคนแรกกลับมา
 
@@ -3801,25 +4022,28 @@ VERIFY_MODE=static bash labs/m6-capstone-siamshield/verify_capstone.sh --target 
 ### 3. Fix (การลงมือปรับจูนครบทั้ง 4 เลเยอร์)
 1. **Container & K8s Layer (M1–M2):** เมานต์ `hf-model-cache-pvc` ที่ `HF_HOME=/cache/huggingface` (+ `VLLM_CACHE_ROOT=/tmp/vllm-cache`), ตั้ง `terminationGracePeriodSeconds: 60` + `preStop: sleep 5`
 2. **Engine Layer (M3):** ใช้ `Qwen/Qwen2.5-7B-Instruct-AWQ`, `--quantization awq_marlin`, `--gpu-memory-utilization 0.92`, `--max-model-len 4096`, `--enable-prefix-caching`, `--max-num-batched-tokens 2048`
-3. **Gateway & Routing Layer (M4):** ตั้งโควตาแยก `realtime-team` (`100 RPM`) vs `batch-team` (`10 RPM`), เปิด Redis Cache, เปิด PDPA PII Masking, ตั้ง `num_retries: 0` + `stream_timeout: 3.0s` Failover, และตั้ง `InferenceModel` (`Critical` vs `Sheddable`)
+3. **Gateway & Routing Layer (M4):** ตั้งโควตาแยก `realtime-team` (`100 RPM` Virtual Key ภายใต้ `Model Pool 120 RPM`) vs `batch-team` (`10 RPM`), เปิด Redis Cache, เปิด PDPA PII Masking, ตั้ง `num_retries: 0` + `stream_timeout: 3.0s` Failover, และตั้ง `InferenceObjective` (`Critical` vs `Sheddable`)
 4. **SRE & Autoscaling Layer (M5):** ผูก KEDA เข้ากับ `vllm:num_requests_waiting > 5` และ `vllm:kv_cache_usage_perc > 0.80` (ใช้ Selector `pod=~"vllm-primary-.*"`)
 
 ### 4. Measure (ตารางเปรียบเทียบผลลัพธ์ End-to-End ภายใต้โหลดผสม Realtime + Batch Flood)
 
+> [!NOTE]
+> **Modeled L4 Reference:** ตัวเลขในตารางด้านล่างเป็นค่าอ้างอิงจากแบบจำลองระบบบนการ์ด NVIDIA L4 (24GB VRAM) เพื่อใช้ตรวจเทียบ Baseline กับ Optimized Architecture (ผู้เรียนสามารถรันจำลอง Local ด้วย `siamshield_simulator.py` หรือวัดผลจริงบน Cloud L4 GPU)
+
 | ตัวชี้วัด (End-to-End Metric under Mixed Flood) | Baseline: Unisolated BF16 Stack | Optimized: `SiamShield AI` Two-Tier Stack | สถานะเทียบกับเป้าหมาย SLO |
 | :--- | :---: | :---: | :---: |
 | **`tier-realtime` TTFT p95 (ms)** *(SLO < 800 ms)* | `6,420 ms` | **`640 ms`** | **PASS (-90.0% Latency)** |
-| **`tier-realtime` ITL p95 (ms)** *(SLO < 30 ms)* | `96.5 ms` | **`23.5 ms`** | **PASS (-75.6% Latency)** |
+| **`tier-realtime` ITL p95 (ms)** *(SLO < 30 ms)* | `96.0 ms` | **`23.8 ms`** | **PASS (-75.2% Latency)** |
 | **`tier-realtime` Availability (%)** *(SLO >= 99.9%)* | `84.2%` (Timeouts) | **`100.0%` (Auto-Failover)** | **PASS (Zero Outage)** |
-| **`tier-batch` Goodput (tokens/sec)** | `390 tok/s` | **`1,450 tok/s` (Off-peak / Shared)** | **PASS (+271.8% Throughput)** |
-| **PDPA Thai 13-Digit ID Leakage Rate (%)** | `100.0%` | **`0.0%` (`<THAI_ID_REDACTED>`)** | **PASS (100% Compliant)** |
-| **KEDA Scale-Out Ready Time (Warm `HF_HOME` PVC)** | `195.0 s` (Cold Hub) | **`8.5 s`** *(Mock Pod; Cloud L4 GPU ~45–75 s)* | **PASS** |
-| **Blended Unit Cost @ 50% Util (`$/1M tokens`)** | `$1.21 / 1M` | **`$0.33 / 1M` (Break-even 27.1%)** | **PASS (-72.7% Cost)** |
+| **`tier-batch` Goodput (tokens/sec)** | `315 tok/s` | **`1,450 eff tok/s` (Off-peak / Shared)** | **PASS (+360.3% Throughput)** |
+| **Layer-1 PDPA Regex Pre-Filter (Structured Thai ID/Phone)** | `100.0%` | **`0.0%` Structured ID Leaks (`<THAI_ID_REDACTED>`)** | **PASS (Layer-1 Defense-in-Depth)** |
+| **KEDA Scale-Out Ready Time (Warm `HF_HOME` PVC)** | `195.0 s` (Cold Hub) | **`8.5 s`** *(Mock Pod; Cloud L4 GPU ~45–75 s pre-pulled)* | **PASS** |
+| **Blended Unit Cost @ 50% Util (`$/1M tokens`)** | `$1.21 / 1M` | **`$0.33 / 1M` (`-45.7%`, 1× L4 BE `27.1%` / 2× HA `54.3%`)** | **PASS (-72.7% vs BF16)** |
 
 ### 5. Explain (การอธิบายผลลัพธ์เชิงสถาปัตยกรรม)
 ความสำเร็จของ `SiamShield AI` ไม่ได้เกิดจากการพึ่งพาเครื่องมือใดเครื่องมือหนึ่งเพียงอย่างเดียว แต่เกิดจากการทำงานประสานกันข้ามเลเยอร์ (**Cross-Layer Synergy**):
-- การทำ PDPA Redaction ตั้งแต่ชั้น Pre-call นอกจากจะป้องกันข้อมูลรั่วไหลแล้ว ยังทำให้คำขอที่มีโครงสร้างเดียวกันแต่ต่างเลขบัตรประชาชนสามารถแชร์ **Redis Exact Cache** และ **`vLLM` Automatic Prefix Cache** ร่วมกันได้
-- การบีบอัดโมเดลเป็น **AWQ 4-bit** ขยายพื้นที่ KV-Cache Pool บนการ์ด L4 จาก 3.36 GB เป็น 16.00 GB เปิดทางให้ทั้ง `tier-realtime` และ `tier-batch` ทำงานร่วมกันได้โดยไม่เกิด Preemption Thrashing
+- การทำ **Layer-1 PDPA Regex Redaction** ตั้งแต่ชั้น Pre-call (พร้อม Normalization ภาษาไทย/เลขไทย/Zero-width และ Output Hook) นอกจากจะปิดกั้น Structured PII ก่อนถึงโมเดล/แคชแล้ว (โดยซ้อน Layer-2 NER + Layer-3 SSE Buffer + Audit ในระบบองค์กรจริง) ยังทำให้คำขอที่มีโครงสร้างเดียวกันแต่ต่างเลขบัตรประชาชนสามารถแชร์ **Redis Exact Cache** และ **`vLLM` Automatic Prefix Cache** ร่วมกันได้
+- การบีบอัดโมเดลเป็น **AWQ 4-bit** (`5.22 GiB` real untied weights) ขยายพื้นที่ KV-Cache Pool บนการ์ด NVIDIA L4 (`22.50 GiB` ECC-usable) จาก **`3.135 GiB` (`58,700 tokens`)** เป็น **`13.82 GiB` (`258,773 tokens` หรือเพิ่มขึ้น `4.41×`)** เปิดทางให้ทั้ง `tier-realtime` และ `tier-batch` ทำงานร่วมกันได้โดยไม่เกิด Preemption Thrashing
 - และเมื่อโหลดของทั้งสองกลุ่มรวมกันพุ่งเกินขีดจำกัด 85% ของ KV-Cache ตัว **Endpoint Picker (EPP)** จะตัดโหลดเฉพาะ `tier-batch` (`Sheddable`) ทันที ในขณะที่ **KEDA** ขยายพอดใหม่จากแคช `hf-model-cache-pvc` ขึ้นมาช่วยโดยไม่ต้องโหลดน้ำหนักโมเดลซ้ำผ่านอินเทอร์เน็ต (`8.5s` บน Mock Pod หรือ `~45–75s` บน Cloud L4 GPU จริง)
 
 ---
@@ -3831,7 +4055,7 @@ VERIFY_MODE=static bash labs/m6-capstone-siamshield/verify_capstone.sh --target 
 1. **Decision 1 — การจัดการหน่วยความจำโมเดลและเอ็นจินเสิร์ฟ (Serving Engine & Quantization):**
    - เปรียบเทียบระหว่าง `Qwen2.5-7B` BF16 vs `Qwen2.5-7B-Instruct-AWQ` (`awq_marlin`) vs Managed External API พร้อมการคำนวณขนาด KV-Cache Pool และจุดคุ้มทุน `27.1%` Utilization
 2. **Decision 2 — สถาปัตยกรรมการแยกโหลดหลายผู้เช่าและการคุ้มครองข้อมูล PDPA (Multi-Tier Isolation & Governance):**
-   - เปรียบเทียบระหว่างการแยกการ์ดจอแบบตายตัว (Hard Physical Split) vs การใช้ Shared Pool ร่วมกับ `LiteLLM Proxy` Virtual Keys + Pre-call `PDPAPIIMasker` + Kubernetes Gateway API Inference Extension (`InferencePool`/`InferenceModel`/`EPP`)
+   - เปรียบเทียบระหว่างการแยกการ์ดจอแบบตายตัว (Hard Physical Split) vs การใช้ Shared Pool ร่วมกับ `LiteLLM Proxy` Virtual Keys + Pre-call `PDPAPIIMasker` + Kubernetes Gateway API Inference Extension (`InferencePool`/`InferenceObjective`/`EPP`)
 3. **Decision 3 — กลยุทธ์การขยายขนาดอัตโนมัติและความทนทานระดับ SRE (Autoscaling & Zero-Downtime Lifecycle):**
    - เปรียบเทียบระหว่าง Kubernetes CPU/Memory HPA มาตรฐาน vs `KEDA ScaledObject` ที่ผูกกับ `vllm:num_requests_waiting` และ `vllm:kv_cache_usage_perc` ร่วมกับโวลุ่มแคช `hf-model-cache-pvc` (`HF_HOME=/cache/huggingface`) และ `terminationGracePeriodSeconds: 60`
 
@@ -3853,8 +4077,8 @@ VERIFY_MODE=static bash labs/m6-capstone-siamshield/verify_capstone.sh --target 
 - **สถาปัตยกรรมที่เราเลือกใช้ (Priority-Shaped Shared Pool + Warm Standby Failover):**
   - เราเปิดให้ทั้ง 2 การ์ดสามารถรับงานได้ภายใต้การควบคุม 3 ชั้น:
     1. **ที่ชั้น `LiteLLM Proxy`:** จำกัดโควตา RPM/TPM ของ `sk-batch-team` ไม่ให้กินความจุเกิน 30% ในช่วงเวลาทำการ
-    2. **ที่ชั้น `Gateway API Inference Extension (EPP)` + `llm-d`:** กำหนด `InferenceObjective` ของ Realtime เป็น `priority: 100` (Critical) และของ Batch เป็น `priority: -10` (Sheddable) เมื่อค่า `vllm:kv_cache_usage_perc` เกิน `85%` ตัว EPP จะสั่งตัดโหลด (Load Shedding `HTTP 429`) เฉพาะงาน Batch ทันทีเพื่อสงวนพื้นที่ให้ Realtime 100%
-    3. **ที่ชั้น `vLLM` V1 Scheduler:** ตั้งค่า `--max-num-batched-tokens 2048` (Unified Chunked Prefill) เพื่อหั่น Prompt ยาวของงาน Batch ออกเป็นชิ้นย่อย ไม่ให้บล็อกเฟส Decode ของงาน Realtime
+    2. **ที่ชั้น `Gateway API Inference Extension (GAIE v1.0.0)`:** กำหนด `InferenceObjective` (`inference.networking.x-k8s.io/v1alpha2`, `spec.poolRef`) ของ Realtime เป็น `priority: 100` (Critical) และของ Batch เป็น `priority: -10` (Sheddable) เมื่อค่า `vllm:kv_cache_usage_perc` เกิน `85%` ตัว EPP จะสั่งตัดโหลด (Load Shedding `HTTP 429`) เฉพาะงาน Batch ทันทีเพื่อสงวนพื้นที่ให้ Realtime 100%
+    3. **ที่ชั้น `vLLM` V1 Scheduler:** ใช้ **Unified Chunked Prefill** โดยตั้ง `--max-num-batched-tokens 256`–`512` เมื่อรับงาน Batch ผสมกับ Realtime เพื่อไม่ให้ Prefill chunk ขนาดใหญ่ (`T_step(2048) ≈ 260–380 ms` บน L4) ทำให้ ITL พุ่งทะลุ `30 ms` หรือแยก Batch ไปยังเรพลิกาเฉพาะ / Disaggregated PD เมื่อขยายคลัสเตอร์เกิน 2 GPUs
 
 ---
 
@@ -3879,7 +4103,7 @@ VERIFY_MODE=static bash labs/m6-capstone-siamshield/verify_capstone.sh --target 
   - ในระบบบริการลูกค้าของธนาคารหรือประกันภัย พนักงานหรือบอตมักใช้เทมเพลตคำถามมาตรฐานเดียวกัน เช่น `"ช่วยสรุปเงื่อนไขการเคลมสำหรับผู้ถือกรมธรรม์เลขบัตร 1-1007-01234-56-1"` และ `"ช่วยสรุปเงื่อนไขการเคลมสำหรับผู้ถือกรมธรรม์เลขบัตร 3-1005-98765-43-2"`
   - หากไม่ทำ PII Masking ก่อน: ข้อความทั้งสองจะต่างกันที่ตัวเลข 13 หลัก ทำให้เกิด **Cache Miss 100%** บน Redis Exact Cache และทำให้บล็อกของ PagedAttention ตั้งแต่จุดที่มีเลขบัตรประชาชนมีค่า SHA-256 Hash ต่างกัน
   - เมื่อเราวาง `PDPAPIIMasker` ไว้ที่ **Pre-call Hook ก่อนชั้น Cache Lookup**: ข้อความทั้งสองจะถูกแปลงเป็นข้อความเดียวกันทุกตัวอักษรคือ `"ช่วยสรุปเงื่อนไขการเคลมสำหรับผู้ถือกรมธรรม์เลขบัตร <THAI_ID_REDACTED>"`
-  - **ผลลัพธ์ที่ได้ 2 ต่อ:** นอกจากจะปฏิบัติตามกฎหมาย PDPA และมาตรฐาน OWASP LLM02:2025 ได้ 100% แล้ว คำขอของลูกค้ารายที่ 2 เป็นต้นไปยังสามารถดึงคำตอบจาก Redis Cache ได้ทันทีใน `4.2 ms` หรือแชร์บล็อกใน `vLLM` Prefix Cache ร่วมกันได้ทั้งหมด!
+  - **ผลลัพธ์ที่ได้ 2 ต่อ:** นอกจากจะทำหน้าที่เป็น **Layer-1 Fast Regex Pre-Filter** ในสถาปัตยกรรม Defense-in-Depth (ซ้อนกับ Layer-2 NER + Layer-3 SSE Chunk-Window Buffer + Audit Log ในระบบจริงตาม OWASP LLM02:2025) แล้ว คำขอของลูกค้ารายที่ 2 เป็นต้นไปยังสามารถดึงคำตอบจาก Redis Cache ได้ทันทีใน `4.2 ms` หรือแชร์บล็อกใน `vLLM` Prefix Cache ร่วมกันได้ทั้งหมด!
 
 ---
 
@@ -3888,9 +4112,9 @@ VERIFY_MODE=static bash labs/m6-capstone-siamshield/verify_capstone.sh --target 
 
 #### เฉลยแนวทางการตอบระดับ Strong Mid-Level (Model Answer)
 - คำกล่าวนั้นจะเป็นจริงก็ต่อเมื่อออกแบบคอนเทนเนอร์และ Kubernetes Lifecycle แบบเว็บแอปพลิเคชันทั่วไปโดยไม่เข้าใจธรรมชาติของ AI Infrastructure ซึ่งใน `SiamShield AI` เราแก้ปัญหาทั้ง 3 จุดอย่างเป็นระบบ:
-  1. **ลดขนาดอิมเมจและแยกแคชโมเดล (แก้ปัญหา Image Pull & Weight Download):** เราใช้ Multi-stage `uv` Dockerfile ที่มีขนาดอิมเมจเล็ก (`imagePullPolicy: IfNotPresent`) และแยกไฟล์โมเดล `Qwen2.5-7B-Instruct-AWQ` (ขนาดเพียง `4.42 GB` จากการทำ INT4 AWQ) ไปเก็บไว้ในโวลุ่มกลาง `hf-model-cache-pvc` ที่เมานต์เข้าพาธ Non-root **`HF_HOME=/cache/huggingface`** (`VLLM_CACHE_ROOT=/tmp/vllm-cache`) ทำให้พอดใหม่ไม่ต้องดาวน์โหลดโมเดล ~4.4GB ซ้ำผ่านอินเทอร์เน็ต ลดเวลาพร้อมใช้งานจาก `180–240+ วินาที` เหลือ **`< 10 วินาที`** บน Mock Pod (`~35–75 วินาที` สำหรับ Load Weights + Warmup บน Cloud L4 GPU จริง)
+  1. **แยกความเป็นจริงของอิมเมจ GPU (`~10 GB`) และแยกแคชโมเดล (`~5.6 GB` / `5.22 GiB`):** เราต้องแยกให้ออกว่าอิมเมจ FastAPI wrapper ใน M1 มีขนาดเล็กเพียง `~215 MB` แต่อิมเมจ `vllm/vllm-openai` บน Production GPU มีขนาดจริงถึง **`~10 GB`** ดังนั้นการแก้ปัญหา Cold-Start บน Cloud GPU ต้องทำ 2 ชั้นควบคู่กัน คือ (ก) **Pre-baked GPU AMI / Image Pre-pull DaemonSet (หรือ eStargz)** เพื่อตัดเวลาดึงอิมเมจ `10 GB` เป็นศูนย์ และ (ข) แยกไฟล์โมเดล `Qwen2.5-7B-Instruct-AWQ` (`5.22 GiB` / `~5.6 GB` น้ำหนักจริงรวม untied embeddings) ไว้ในโวลุ่มกลาง `hf-model-cache-pvc` (`HF_HOME=/cache/huggingface`, `VLLM_CACHE_ROOT=/tmp/vllm-cache`) หรือ Local NVMe Node Cache (เพื่อกัน RWX EFS Read-Storm) ทำให้พอดใหม่พร้อมรับงานใน **`< 10 วินาที`** บน Mock Pod และ **`~35–75 วินาที`** บนโหนด Cloud L4 GPU ที่ pre-pull แล้ว (เทียบกับ `3–6+ นาที` เมื่อดึงอิมเมจ `10 GB` + น้ำหนักจากศูนย์)
   2. **สเกลล่วงหน้าจากสัญญาณภายในเอ็นจิน (Proactive Scaling):** KEDA ของเราไม่ได้รอให้ CPU เต็ม แต่ตรวจวัด `vllm:kv_cache_usage_perc > 0.80` และ `vllm:num_requests_waiting > 5` ทุก 15 วินาที จึงสั่งขยายพอดตั้งแต่ก่อนที่ KV-Cache จะเต็ม 100%
-  3. **ป้องกันสตรีมหลุดตอน Scale-in 100% (Graceful Drain):** เราตั้งค่า `lifecycle.preStop: ["sh", "-c", "sleep 5"]` เพื่อให้ถอนพอดออกจาก EndpointSlice ก่อนรับ `SIGTERM` และตั้ง `terminationGracePeriodSeconds: 60` เพื่อให้พอดสร้างโทเคนของคำขอที่ค้างอยู่จนจบสมบูรณ์ (`[DONE]`) ก่อนปิดตัวลง
+  3. **ป้องกันสตรีมหลุดและ Scale Flapping ตอน Scale-in (Graceful Drain + HPA Stabilization):** เราตั้งค่า `advanced.horizontalPodAutoscalerConfig.behavior.scaleDown.stabilizationWindowSeconds: 300` เพื่อหน่วงการลดเรพลิกา `3 → 1` (เพราะ `cooldownPeriod: 120` ของ KEDA ใช้เฉพาะ Scale-to-Zero `1 → 0`), ตั้ง `lifecycle.preStop: ["sh", "-c", "sleep 5"]` เพื่อถอนพอดออกจาก EndpointSlice ก่อนรับ `SIGTERM`, และตั้ง `terminationGracePeriodSeconds: 60` เพื่อให้พอดสร้างโทเคนของคำขอที่ค้างอยู่จนจบสมบูรณ์ (`[DONE]`) ก่อนปิดตัวลง
 
 ---
 
@@ -3941,7 +4165,7 @@ VERIFY_MODE=static bash labs/m6-capstone-siamshield/verify_capstone.sh --target 
 
 ### 10.1 รายการไฟล์ส่งมอบใน [`labs/m6-capstone-siamshield/`](../labs/m6-capstone-siamshield/) (Deliverables)
 - `Makefile` — คำสั่งรวมสำหรับการเตรียม Local Environment (`create-secrets`), สร้าง/โหลดอิมเมจ, รัน Simulator, และตรวจประเมิน `verify` / `verify-workspace`
-- `k8s/siamshield-platform.yaml` และ `k8s/siamshield-crds.yaml` — Full-Stack Kubernetes Manifests แยก Core Stack (15 Docs พร้อม `Service` labels `app: vllm-serving`/`app: litellm-gateway` เพื่อให้ `ServiceMonitor` จับติด) และ CRD Stack (9 Docs: `EPP v1.0.0`, `InferencePool` `v1`, `llm-d` `InferenceObjective`, `ScaledObject`) — ไม่มี Hardcoded `Secret`
+- `k8s/siamshield-platform.yaml`, `k8s/siamshield-mock-backends.yaml`, และ `k8s/siamshield-crds.yaml` — Full-Stack Kubernetes Manifests แยก Pure Gateway/State Stack (10 Docs: Bounded Redis, Postgres `StatefulSet`, LiteLLM ConfigMap SSOT), Local Path A Mock Backends (6 Docs: static `hostPath` PV/PVC + Mock Primary/Secondary), และ CRD Stack (9 Docs: Upstream GAIE `v1.0.0` `EPP`, `InferencePool` `v1`, `InferenceObjective` `v1alpha2`, KEDA `ScaledObject` พร้อม `stabilizationWindowSeconds: 300`) — ไม่มี Hardcoded `Secret`
 - `src/siamshield_simulator.py` — โปรแกรมจำลองและชุดทดสอบ `pytest` พิสูจน์ PDPA Redaction, Noisy Neighbor Isolation, Failover, และ KEDA Scaling
 - `docs/design-doc.md`, `docs/interview-defense-guide.md`, `docs/runbooks/capstone-runbook.md`, `docs/postmortems/capstone-postmortem.md` — แม่แบบ Starter Templates & เอกสารหลักฐาน DoD #1, #4 และ #5
 - `reports/capstone-optimization-report.md` — แม่แบบ Starter Template รายงานเปรียบเทียบ Baseline vs Optimized Two-Tier Performance (DoD #3)
@@ -3950,7 +4174,7 @@ VERIFY_MODE=static bash labs/m6-capstone-siamshield/verify_capstone.sh --target 
 
 ### 10.2 เกณฑ์ผ่าน (Pass Criteria Checklist)
 - [ ] คะแนนจาก `verify_capstone.sh --target workspace` ได้ **100 / 100 คะแนน** (เกณฑ์ขั้นต่ำ >= 85 คะแนน) และไม่ติด Mandatory Auto-Fail ทั้ง 3 ข้อ
-- [ ] Manifests `k8s/siamshield-platform.yaml` (15 Core Docs + `Service` labels) และ `k8s/siamshield-crds.yaml` (9 GAIE v1 / `llm-d` / KEDA Docs) ผ่าน `yaml.safe_load_all`, ใช้ `mock-vllm-server:1.0.0`, ตั้ง `runAsUser: 10001` & `readOnlyRootFilesystem: true`, ไม่มี Hardcoded `Secret`, และจับคู่ `ConfigMap litellm-config` ตรงกับ M4 100%
+- [ ] Manifests `k8s/siamshield-platform.yaml` (10 Pure Gateway/State Docs: Postgres `StatefulSet`, Bounded Redis, SSOT ConfigMap), `k8s/siamshield-mock-backends.yaml` (6 Local Mock Docs: static `hostPath` PV/PVC + `mock-vllm-server:1.0.0`, `runAsUser: 10001`, `readOnlyRootFilesystem: true`), และ `k8s/siamshield-crds.yaml` (9 GAIE `v1.0.0` `v1`/`v1alpha2` + KEDA `stabilizationWindowSeconds: 300` Docs) ผ่าน `yaml.safe_load_all`, ไม่มี Hardcoded `Secret`, และจับคู่ `ConfigMap litellm-config` ตรงกับ M4 100%
 - [ ] ทดสอบ Two-Tier Isolation ผ่านจริง: `tier-realtime` รักษา SLO (`TTFT p95 < 800 ms`, `ITL p95 < 30 ms`) ขณะ `tier-batch` ถูกจำกัดด้วย `HTTP 429` และไม่มีเลขบัตร 13 หลักรั่วไหล
 
 ### 10.3 แหล่งเรียนรู้อ้างอิงประจำบทที่ 6 (Curated Verified Resources)
@@ -3964,13 +4188,359 @@ VERIFY_MODE=static bash labs/m6-capstone-siamshield/verify_capstone.sh --target 
    - URL: https://sre.google/sre-book/postmortem-culture/  
    - ส่วนที่ควรอ่าน: *Blameless Postmortem Standards* (ใช้เวลาอ่าน ~1 ชั่วโมง | ฟรี)
 
+### Paired Free External Labs & Unseen Drills
+สำหรับผู้เรียนตามเส้นทาง [24-Week Hybrid Pathway](../PATHWAY_24_WEEKS.md) ก่อนเข้าสู่ Capstone (Block 8: W22–W24) และหลังปิด Project SiamShield AI สามารถฝึกซ้อม Unseen Drills และต่อยอดสู่ GitOps / LLMOps Bridge (W16–W18) และ [บทที่ 7: Cluster Training, Kueue, DRA & Slurm (M7)](../chapters/07-cluster-training-kueue-dra-slurm.md) (W19–W21) ได้จากแหล่งฟรีต่อไปนี้:
+- **Pre-Interview Unseen Drills:** [Killercoda](https://killercoda.com/) และ [SadServers](https://sadservers.com/) สำหรับซ้อมแก้ Incident แบบจับเวลาจริงก่อนสัมภาษณ์
+- **GitOps & LLMOps Bridge (W16–W18):**
+  - CNOE `idpbuilder`: https://github.com/cnoe-io/idpbuilder และ https://cnoe.io/docs/idpbuilder
+  - Made With ML: https://madewithml.com/
+  - DataTalks.Club: https://github.com/DataTalksClub/mlops-zoomcamp และ https://github.com/DataTalksClub/llm-zoomcamp
+  - Linux Foundation (ค้นหา **LFS169** GitOps และ **LFS142** Backstage): https://training.linuxfoundation.org/
+- **M7 Track — Training & Batch GPU Scheduling (W19–W21):**
+  - คู่มือหลักในคลังนี้: [บทที่ 7: Cluster Training, Kueue, DRA & Slurm](../chapters/07-cluster-training-kueue-dra-slurm.md), โฟลเดอร์แล็บ [`labs/m7-cluster-training/`](../labs/m7-cluster-training/), สคริปต์ตรวจผล [`verify_m7.sh`](../labs/m7-cluster-training/verify_m7.sh), และ [`ADR-005`](../labs/m7-cluster-training/docs/adr-005-training-scheduling-kueue-dra-slurm.md)
+  - Stanford CS336: https://github.com/stanford-cs336
+  - Kubernetes Kueue: https://kueue.sigs.k8s.io/docs/
+  - Kubernetes DRA: https://kubernetes.io/docs/concepts/scheduling-eviction/dynamic-resource-allocation/
+  - `slurm-docker-cluster`: https://github.com/giovtorres/slurm-docker-cluster
+
+---
+
+> **ส่วนที่ 7 — Module 7: AI Cluster Scheduling & Training Infrastructure (Kueue, DRA & Slurm)** ([`chapters/07-cluster-training-kueue-dra-slurm.md`](../chapters/07-cluster-training-kueue-dra-slurm.md))
+
+# บทที่ 7: AI Cluster Scheduling & Training Infrastructure — Kubernetes Kueue, Dynamic Resource Allocation (DRA) และ Slurm
+
+> **Module 7 (Block 7 — Weeks 19–21 | 15 ชั่วโมง/สัปดาห์):** ทฤษฎี 4 ชม. + Lab/Optimization 9 ชม. + Documentation/Review 2 ชม.  
+> **เส้นทางหลัก:** [`PATHWAY_24_WEEKS.md`](../PATHWAY_24_WEEKS.md) | **Canonical SSOT:** [`SPEC_AND_STYLE_GUIDE.md`](../SPEC_AND_STYLE_GUIDE.md)  
+> **หมายเหตุสำคัญ:** เนื้อหาและแล็บในบทที่ 7 ออกแบบให้รองรับทั้ง **`No-GPU Local Path ($0 — 16GB RAM Safe)`** บน `kind` (`ai-platform-local`) + Slurm-in-Docker และ **`Cloud L4 GPU Path (~$0.60–$0.80/hr)`** โดยแยก CRD ของ Kueue และ DRA ออกจาก Core Zero-CRD Stack ของบทที่ 4 และบทที่ 6 อย่างเด็ดขาด
+
+---
+
+## สารบัญ (Table of Contents)
+- [1. Executive Summary & Learning Objectives](#1-executive-summary--learning-objectives-4)
+- [2. Architecture Overview](#2-architecture-overview-4)
+- [3. Core Theory & Deep-Dive Engineering Math](#3-core-theory--deep-dive-engineering-math-4)
+- [4. Hands-on Lab (Dual-Path Execution)](#4-hands-on-lab-dual-path-execution-4)
+- [5. Chaos & Troubleshooting Drills](#5-chaos--troubleshooting-drills-4)
+- [6. Optimization Exercise](#6-optimization-exercise-4)
+- [7. Architecture Decision Record (ADR-005)](#7-architecture-decision-record-adr-005)
+- [8. Mid-Level Interview Trade-off Questions & Model Answers](#8-mid-level-interview-trade-off-questions--model-answers-6)
+- [9. ตรวจสอบความสำเร็จของบทที่ 7 (Verification Command)](#9-ตรวจสอบความสำเร็จของบทที่-7-verification-command)
+
+---
+
+## 1. Executive Summary & Learning Objectives
+
+ในบทที่ 1–6 เราสร้างแพลตฟอร์ม **Online Inference** (`vLLM` V1 + `LiteLLM` + `KEDA`) ที่เน้น Latency ระดับมิลลิวินาที (TTFT/ITL) และการขยายขนาดตามคิวคำขอแบบ Real-time แต่เมื่อองค์กรต้องรันงาน **Fine-Tuning, Evaluation Sweeps และ Distributed Training** ปัญหาของ Default Kubernetes Scheduler จะปรากฏขึ้นทันที เพราะ Default Scheduler ถูกออกแบบมาสำหรับ **Stateless Microservices** (จัดตารางทีละ Pod) ไม่ใช่ **All-or-Nothing Batch GPU Workloads**
+
+หากปล่อยให้งาน Training 2–8 Pods แย่งการ์ดจอแบบ FIFO โดยไม่มี Queueing และ Gang Admission จะเกิดภาวะ **Deadlock** (Pod แรกได้ GPU ไปถือรอ แต่ Pod ที่เหลือติด `Pending` ทำให้การ์ดจอว่างค้างโดยไม่ได้เทรน) และเกิด **Quota Starvation** (ทีมหนึ่งยึด GPU ว่างไว้ทั้งหมดจนงาน Production Fine-Tuning เข้าไม่ได้)
+
+บทที่ 7 เชื่อมโยงเข้ากับ **Definition of Done (DoD #1–#5)** และ **Block 7 (Weeks 19–21)** ใน [`PATHWAY_24_WEEKS.md`](../PATHWAY_24_WEEKS.md) โดยมุ่งเน้นระบบจัดตารางคลัสเตอร์ยุค 2026: **Kubernetes Kueue**, **Dynamic Resource Allocation (DRA)** และ **Slurm Cluster Simulation**
+
+### วัตถุประสงค์การเรียนรู้เชิงสมรรถนะ (Competency Objectives)
+1. **Multi-Tenant Queueing & Borrowing:** ออกแบบ `ResourceFlavor`, `ClusterQueue` (พร้อม `cohort`, `borrowingLimit`, `reclaimWithinCohort`) และ `LocalQueue` ใน Namespace `ai-platform` เพื่อแบ่งปัน GPU อย่างยุติธรรมและทวงคืนโควตาด้วย Priority Preemption
+2. **Next-Gen GPU Allocation (DRA vs Device Plugin):** อธิบายข้อจำกัดของ `nvidia-device-plugin` Time-Slicing (`labs/m2-k8s-gpu/gpu-time-slicing-config.yaml`) และเขียน `DeviceClass` + `ResourceClaimTemplate` (`resource.k8s.io/v1` GA บน K8s 1.34+ / `v1beta1` บน K8s 1.31–1.33) ด้วย CEL Selectors ได้ถูกต้อง
+3. **Training Goodput & Checkpoint Math:** คำนวณ Effective Training Goodput ($\eta$), Young-Daly Optimal Checkpoint Interval ($T_{\text{opt}}$) และ Ring-AllReduce Communication Volume ด้วยสมการและตัวเลขจริง
+4. **Slurm HPC Operations & Incident Recovery:** ใช้งานชุดจำลอง Slurm-in-Docker (`sinfo`, `sbatch`, `squeue`, `scontrol`) และทำ Bad GPU Node Drain + Graceful `SIGTERM` Checkpoint Recovery ได้อย่างปลอดภัย
+
+---
+
+## 2. Architecture Overview
+
+### 2.1 สถาปัตยกรรม Kueue Multi-Tenant Admission และ Kubernetes DRA
+
+```mermaid
+flowchart LR
+    UserTrain["Training Team (LocalQueue: training-team-lq)"] -->|"Submit Job (suspend: true)"| CQTrain["ClusterQueue: training-team-cq (Nominal: 4 GPUs)"]
+    UserRes["Research Team (LocalQueue: research-team-lq)"] -->|"Submit Sweep (suspend: true)"| CQRes["ClusterQueue: research-team-cq (Nominal: 2 GPUs)"]
+    CQTrain <-->|"Cohort: gpu-shared-cohort (Borrow / Reclaim)"| CQRes
+    CQTrain -->|"Admit + Unsuspend (Priority 1000)"| K8sSched["Kubernetes Scheduler + DRA Controller"]
+    CQRes -->|"Admit or Preempt (Priority 100)"| K8sSched
+    DC["DeviceClass (gpu.nvidia.com)"] --> RCT["ResourceClaimTemplate (CEL: memory.compareTo 20Gi >= 0)"]
+    RCT --> K8sSched
+    K8sSched -->|"Bind Claim & Schedule Pods"| NodePool["GPU Worker Nodes (Namespace: ai-platform)"]
+```
+
+### 2.2 เปรียบเทียบ Control Plane: Slurm HPC vs Kubernetes + Kueue
+
+```mermaid
+flowchart TD
+    subgraph SlurmPlane["Slurm Control Plane (HPC Native)"]
+        SClient["sbatch / squeue / scontrol"] -->|"Submit & Drain"| Slurmctld["slurmctld (Centralized Controller)"]
+        Slurmctld -->|"Fairshare & Accounting"| Slurmdbd["slurmdbd (Job DB)"]
+        Slurmctld -->|"Dispatch Steps (Munge Auth)"| Slurmd["slurmd Daemons (Compute Nodes c1, c2)"]
+    end
+    subgraph K8sPlane["Kubernetes + Kueue Control Plane (Cloud-Native)"]
+        KClient["kubectl apply (Job / JobSet)"] -->|"Created Suspended"| KueueCtrl["Kueue Manager (Cohort & Preemption)"]
+        KueueCtrl -->|"Unsuspend Admitted Workload"| KubeSched["kube-scheduler + DRA"]
+        KubeSched -->|"Bind Pod + ResourceClaim"| Kubelet["kubelet + CDI / NVIDIA Driver"]
+    end
+```
+
+---
+
+## 3. Core Theory & Deep-Dive Engineering Math
+
+### 3.1 Effective Training Goodput และ Young-Daly Optimal Checkpoint Interval
+
+ในการเทรนโมเดล LLM แบบ Distributed Training การสูญเสียเวลาไม่ได้เกิดจาก GPU ช้าเพียงอย่างเดียว แต่เกิดจาก **3 ปัจจัยหลัก**: (1) เวลาในการบันทึก Checkpoint ($T_{\text{ckpt}}$), (2) ความถี่ที่ฮาร์ดแวร์/โหนดล่มหรือถูก Preempt (**MTBF**: Mean Time Between Failures) และ (3) เวลาที่เสียไปกับการคำนวณซ้ำตั้งแต่ Checkpoint ล่าสุด (Rework)
+
+ความสัมพันธ์ของ **Young-Daly Optimal Checkpoint Interval ($T_{\text{opt}}$)** และ **Effective Training Goodput ($\eta$)** แสดงได้ดังนี้:
+
+$$T_{\text{opt}} = \sqrt{2 \cdot T_{\text{ckpt}} \cdot \text{MTBF}}$$
+
+$$\eta = \frac{T_{\text{opt}}}{T_{\text{opt}} + T_{\text{ckpt}} + \frac{T_{\text{opt}}^2}{2 \cdot \text{MTBF}}}$$
+
+#### ตัวอย่างการคำนวณจริง (Worked Numerical Example)
+สมมติคลัสเตอร์ GPU L4 จำนวน 8 โหนด มีค่าเฉลี่ยการเกิด Node Failure หรือ Preemption $\text{MTBF} = 24\text{ ชั่วโมง} = 1,440\text{ นาที}$ และใช้เวลาบันทึก Checkpoint ลง Shared Storage (`HF_HOME=/cache/huggingface` / S3) เท่ากับ $T_{\text{ckpt}} = 5\text{ นาที}$:
+
+1. **หาระยะห่างการเซฟ Checkpoint ที่ดีที่สุด ($T_{\text{opt}}$):**
+   $$T_{\text{opt}} = \sqrt{2 \times 5 \times 1,440} = \sqrt{14,400} = 120\text{ นาที (ทุก 2 ชั่วโมง)}$$
+2. **คำนวณ Effective Goodput ($\eta$):**
+   $$\eta = \frac{120}{120 + 5 + \frac{120^2}{2 \times 1,440}} = \frac{120}{120 + 5 + 5} = \frac{120}{130} \approx 0.9231 \text{ (92.31\%)}$$
+3. **เปรียบเทียบหากตั้ง Checkpoint ถี่เกินไป ($T = 10\text{ นาที}$):**
+   $$\eta_{\text{bad}} = \frac{10}{10 + 5 + \frac{100}{2,880}} \approx \frac{10}{15.035} \approx 0.6651 \text{ (66.51\%)}$$
+   การเซฟถี่เกินไปทำให้ Goodput ตกจาก **92.31% เหลือ 66.51%** (เสียเงินค่า GPU ทิ้งกว่า 25% ไปกับการเขียน I/O)
+
+### 3.2 Cohort Borrowing, Preemption Headroom และ Gang Scheduling
+
+ใน `labs/m7-cluster-training/kueue/queues.yaml` เราแบ่งคลัสเตอร์ขนาด 6 GPUs ออกเป็น `gpu-shared-cohort` ดังนี้:
+- `training-team-cq`: `nominalQuota = 4`, `borrowingLimit = 2`, `lendingLimit = 4` (Priority `1000`, `borrowWithinCohort: LowerPriority`)
+- `research-team-cq`: `nominalQuota = 2`, `borrowingLimit = 4`, `lendingLimit = 2` (Priority `100`, `borrowWithinCohort: Never`)
+
+กำลังรวมสูงสุดที่ทีมหนึ่งสามารถใช้งานได้คือ:
+
+$$Q_{\text{effective}}(i) = Q_{\text{nominal}}(i) + \min\left(B_{\text{limit}}(i),\; \sum_{j \neq i} \min\left(L_{\text{limit}}(j),\; Q_{\text{idle}}(j)\right)\right)$$
+
+**ตัวอย่างตัวเลขจริง:** เมื่อ `training-team` ว่างงานทั้งหมด ($Q_{\text{idle}} = 4$), `research-team` สามารถยืมได้ $\min(4, \min(4, 4)) = 4\text{ GPUs}$ ทำให้ใช้ได้รวม $2 + 4 = 6/6\text{ GPUs}$ (ดัน Cluster Utilization จาก `33%` เป็น **`100%`**; หรือหาก `training-team` ใช้งานอยู่ 2 GPUs หรือตั้ง `lendingLimit = 2` แบบ Conservative ทีมวิจัยจะยืมได้ 2 GPUs รวมเป็น `4/6 = 67%`) และทันทีที่ `training-team` ส่งงาน Priority `1000` เข้ามา 4 GPUs ระบบ `reclaimWithinCohort: Any` จะสั่ง Preempt Workload ที่ยืมอยู่ทันทีเพื่อให้ `training-team` ได้โควตาครบ 4 GPUs โดยไม่เกิด Starvation
+
+### 3.3 Ring-AllReduce Communication Volume สำหรับ Distributed Training
+
+เมื่อเทรนโมเดลขนาดพารามิเตอร์ $\Psi$ (Bytes) บน GPU จำนวน $N$ ตัวด้วย Data Parallelism (Ring-AllReduce) ปริมาณข้อมูลที่ GPU แต่ละตัวต้องส่งและรับต่อ 1 Step คือ:
+
+$$V_{\text{comm}} = 2 \cdot \frac{N - 1}{N} \cdot \Psi$$
+
+**ตัวอย่างตัวเลขจริง:** โมเดลขนาด $7\text{B}$ พารามิเตอร์ในความแม่นยำ FP16/BF16 ($\Psi_{\text{grad}} = 7 \times 10^9 \times 2\text{ bytes} = 14\text{ GB}$) บน $N = 4\text{ GPUs}$:
+$$V_{\text{comm}} = 2 \times \frac{3}{4} \times 14\text{ GB} = 21\text{ GB per step per GPU}$$
+หากลิงก์เครือข่ายระหว่างโหนดมีแบนด์วิดท์เพียง $10\text{ Gbps}$ ($1.25\text{ GB/s}$) เวลาสื่อสารจะสูงถึง $21 / 1.25 = 16.8\text{ วินาที/step}$ นี่คือเหตุผลที่ Training Scheduler ต้องรองรับ **Topology-Aware Placement** (วาง Pods ให้อยู่ใน Rack/NVLink เดียวกัน)
+
+### 3.4 ตารางเปรียบเทียบทางเลือก (Trade-off Matrices)
+
+#### ตารางที่ 1: Slurm vs Kubernetes + Kueue สำหรับ AI Training
+| มิติการตัดสินใจ | Slurm (HPC Native) | Kubernetes + Kueue (Cloud-Native) |
+| :--- | :--- | :--- |
+| **Gang Scheduling & Topology** | Built-in (`sbatch --nodes`, Topology plugin) แม่นยำสูงสุด | รองรับผ่าน Kueue Admission + JobSet/PodGroup |
+| **Multi-Tenancy & Borrowing** | Fairshare + QOS + Partition Preemption | `ClusterQueue` Cohort + `borrowingLimit` + `reclaimWithinCohort` |
+| **Serving + Training Unification** | ไม่เหมาะกับ Online Serving / KEDA Autoscaling | **รวมทั้ง Serving (M1–M6) และ Training (M7) บนคลัสเตอร์เดียว** |
+| **Cloud Portability & IaC** | ต้องดูแล Munge, `slurmctld`, `slurmdbd` เอง | ใช้ Kubernetes API + Helm + GitOps มาตรฐานเดียวกัน |
+
+#### ตารางที่ 2: NVIDIA Device Plugin Time-Slicing (M2) vs Kubernetes DRA (M7)
+| มิติการเปรียบเทียบ | Device Plugin Time-Slicing (`labs/m2-k8s-gpu/gpu-time-slicing-config.yaml`) | Kubernetes DRA (`labs/m7-cluster-training/dra/gpu-dra-example.yaml`) |
+| :--- | :--- | :--- |
+| **Resource Abstraction** | Extended Resource แบบตัวเลขทื่อๆ (`nvidia.com/gpu: 4`) | **Structured Parameters (`DeviceClass` + `ResourceClaimTemplate`)** |
+| **Per-Job Filtering (CEL)** | ไม่รองรับ (ทุก Pod เห็น `nvidia.com/gpu` เหมือนกันหมด) | **รองรับ CEL Expression (เช่น เลือก VRAM $\ge 20\text{Gi}$ หรือ Arch)** |
+| **Cross-Pod Sharing & Isolation** | ConfigMap ระดับโหนด (`replicas: 4`), ต้องใส่ `--enforce-eager` เอง | จัดการ Driver/MIG/MPS parameters ผ่าน Claim ได้ละเอียดระดับ Workload |
+| **ความเหมาะสมตามช่วงวัยคลัสเตอร์** | เหมาะกับคลัสเตอร์พื้นฐาน K8s <= 1.30 ที่เน้นเรียบง่าย | **มาตรฐานยุคใหม่ของ Kubernetes (v1.34+ `resource.k8s.io/v1` GA / v1.31–1.33 `v1beta1`)** |
+
+---
+
+## 4. Hands-on Lab (Dual-Path Execution)
+
+### Business Scenario & Engineering Constraints
+ทีมแพลตฟอร์มต้องเปิดให้บริการ Training Queue สำหรับ `training-team` (งาน Fine-Tuning ด่วน Priority สูง) และ `research-team` (งาน Evaluation Sweep Priority ต่ำ) บนคลัสเตอร์เดียวกันภายใต้เงื่อนไข:
+- **Security & Cache Guardrails:** ทุก Job ต้องรันด้วย `runAsNonRoot: true`, `runAsUser: 10001`, `readOnlyRootFilesystem: true`, `allowPrivilegeEscalation: false`, ผูก `hf-model-cache-pvc` ที่ `HF_HOME=/cache/huggingface` และ `VLLM_CACHE_ROOT=/tmp/vllm-cache` (ห้ามใช้ unpinned image tag หรือพาธ cache ใต้ `/root/`)
+- **Budget & Hardware:** รองรับการทดสอบบนเครื่อง 16GB RAM ที่ต้นทุน `$0`
+
+### 4.1 โครงสร้างไฟล์ใน `labs/m7-cluster-training/`
+- `kueue/queues.yaml` — `ResourceFlavor`, `WorkloadPriorityClass`, `ClusterQueue`, `LocalQueue`
+- `kueue/sample-jobs.yaml` — ตัวอย่าง High vs Low Priority `Job` (`suspend: true`) ที่รัน `exec python3` เป็น PID 1 พร้อม Atomic Persistent PVC Checkpoint (`/cache/huggingface/checkpoints/...`) และ `sys.exit(143)`
+- `dra/gpu-dra-example.yaml` — `DeviceClass`, `ResourceClaimTemplate` (`resource.k8s.io/v1` GA + CEL `compareTo`), และ `Pod`
+- `slurm-sim/slurm.conf` — คอนฟิก Slurm น้ำหนักเบา (`AccountingStorageType=accounting_storage/none`, โหนด `c1`/`c2` ปลอดภัยบนเครื่อง 16GB RAM)
+- `slurm-sim/docker-compose.slurm.yml` — ชุดจำลอง Slurm-in-Docker (`slurmctld -D`, `c1`, `c2`) พร้อม Shared Volume `hf_cache:/cache/huggingface`
+- `slurm-sim/submit_mock_train.sbatch` — สคริปต์ Slurm Batch ที่รัน Distributed Workers ผ่าน `srun --ntasks=2 --ntasks-per-node=1` พร้อม `--requeue`, `--signal=B:TERM@30`, Atomic `mv` Checkpoint และ `exit 143`
+- `docs/adr-005-training-scheduling-kueue-dra-slurm.md` — เอกสาร ADR-005
+- `verify_m7.sh` — สคริปต์ตรวจสอบอัตโนมัติ (`static` / `cluster`)
+
+### Path A: `No-GPU Local Path ($0 — 16GB RAM Safe)`
+
+#### ขั้นตอนที่ 1: ตรวจสอบ Manifests ด้วย Static Verification
+```bash
+VERIFY_MODE=static bash labs/m7-cluster-training/verify_m7.sh
+```
+
+#### ขั้นตอนที่ 2: ทดลอง Kueue & DRA Manifests บน `kind` (`ai-platform-local`)
+```bash
+# 1. ตรวจสอบหรือสร้าง Namespace & PVC ตามมาตรฐาน M1-M6
+kubectl get namespace ai-platform >/dev/null 2>&1 || kubectl create namespace ai-platform
+
+# 2. (Optional) ติดตั้ง Kueue บน kind หากต้องการทดสอบ Admission จริง
+# ดูเวอร์ชันล่าสุดและคำสั่งติดตั้งได้จาก https://kueue.sigs.k8s.io/docs/
+kubectl apply --dry-run=client -f labs/m7-cluster-training/kueue/sample-jobs.yaml
+```
+
+#### ขั้นตอนที่ 3: จำลอง Slurm Cluster ด้วย Docker Compose (< 1.6GB RAM)
+```bash
+# 1. ตรวจสอบไฟล์ Compose และเปิด Slurm Simulation Cluster (slurmctld + c1 + c2)
+docker compose -f labs/m7-cluster-training/slurm-sim/docker-compose.slurm.yml config >/dev/null
+docker compose -f labs/m7-cluster-training/slurm-sim/docker-compose.slurm.yml up -d
+
+# 2. ตรวจสถานะโหนดและส่งงาน Batch Training
+docker exec m7-slurmctld sinfo
+docker exec m7-slurmctld sbatch /data/submit_mock_train.sbatch
+docker exec m7-slurmctld squeue
+
+# 3. ปิดชุดจำลองเมื่อจบแล็บ
+docker compose -f labs/m7-cluster-training/slurm-sim/docker-compose.slurm.yml down -v
+```
+
+### Path B: `Cloud L4 GPU Path (~$0.60–$0.80/hr)`
+เมื่อต้องการทดสอบ DRA และ Kueue กับ NVIDIA L4 จริงบน Full GPU VM (เช่น `g6.xlarge` Spot):
+1. เปิดใช้ DRA Feature/Driver บนคลัสเตอร์ Kubernetes (K8s `1.34+` ใช้ `resource.k8s.io/v1` GA ได้ทันที หรือปรับเป็น `resource.k8s.io/v1beta1` สำหรับ K8s `1.31–1.33`) และปรับ `sample-jobs.yaml` โดยเปิดคอมเมนต์ `# nvidia.com/gpu: "1"`
+2. Apply `queues.yaml`, `gpu-dra-example.yaml` และสังเกต `kubectl get resourceclaims -n ai-platform`
+3. **สำคัญ:** ปิดทรัพยากรทันทีหลังจบการทดสอบด้วย `tofu destroy -auto-approve` ใน `labs/optional-cloud-aws/infra` เพื่อคุมงบประมาณรวมไม่เกิน `$10`
+
+---
+
+## 5. Chaos & Troubleshooting Drills
+
+### Drill 1: Bad GPU Node Drain (จำลองการ์ดจอพัง `Xid 79` / ECC Error)
+- **สถานการณ์:** โหนด `c1` (หรือ Worker Node ใน `ai-platform-local`) เกิด Error จากฮาร์ดแวร์ ทำให้งาน Training ค้างหรือ Fail ซ้ำ
+- **การกู้คืนบน Slurm Simulation:**
+  ```bash
+  # 1. สั่ง Drain โหนด c1 เพื่อไม่ให้รับงานใหม่และบันทึกเหตุผลชัดเจน
+  docker exec m7-slurmctld scontrol update NodeName=c1 State=DRAIN Reason="GPU Xid 79"
+  docker exec m7-slurmctld sinfo
+
+  # 2. หลังตรวจสอบ/เปลี่ยนเครื่องเสร็จ สั่งคืนสถานะ RESUME
+  docker exec m7-slurmctld scontrol update NodeName=c1 State=RESUME
+  ```
+- **การกู้คืนบน Kubernetes:** ใช้ `kubectl cordon <node>` และ `kubectl drain <node> --ignore-daemonsets --delete-emptydir-data` เพื่อให้ Kueue/Scheduler ย้ายงานไปรันบนโหนดที่สมบูรณ์จาก Checkpoint ล่าสุด
+
+### Drill 2: Cohort Borrowing Reclaim & Priority Preemption
+- **สถานการณ์:** `research-eval-sweep-low` (Priority `100`) ยืม GPU จาก `training-team-cq` ไปใช้งานเต็มโควตา จากนั้น `training-llm-finetune-high` (Priority `1000`) ถูกส่งเข้าคิว
+- **อาการที่สังเกตได้:** Kueue ส่ง `SIGTERM` ให้ Pod ของ `research-eval-sweep-low` (`terminationGracePeriodSeconds: 60`) ซึ่งรัน Python เป็น **PID 1 (`exec python3`)** จึงรับสัญญาณโดยตรงไม่ถูก `/bin/sh` กลืน จากนั้นเขียน Atomic Checkpoint (`tmp` + `os.replace`) ลง **Persistent PVC** (`/cache/huggingface/checkpoints/research-eval-sweep-low/research_preempt.txt`) แล้วออกด้วย exit code **`143`** (`128 + SIGTERM`) เพื่อให้ Kubernetes/Kueue รู้ว่างานถูก Preempt และสั่ง Requeue ต่อจาก Checkpoint เดิมได้ (ไม่ติดสถานะ `Succeeded` หลอกๆ และไม่เสียไฟล์ไปกับ `emptyDir`) ขณะที่ `training-llm-finetune-high` ถูก Unsuspend ทันที
+
+---
+
+## 6. Optimization Exercise
+
+### 1. Baseline
+ส่งงาน Training หลายทีมเข้า `default` Queue แบบ FIFO โดยไม่กำหนด `ClusterQueue` Cohort, ไม่ตั้ง `WorkloadPriorityClass` และไม่มี `SIGTERM` Checkpoint Trap
+
+### 2. Hypothesis
+หากเปิดใช้ **Kueue Cohort Borrowing (`gpu-shared-cohort`) + Priority Preemption (`1000` vs `100`) + Graceful `SIGTERM` Checkpoint Trap (`terminationGracePeriodSeconds: 60`)** อัตราการใช้ GPU ว่าง (Utilization) จะเพิ่มขึ้นเกิน 80%, เวลารอคิวของงานด่วนจะลดลงต่ำกว่า 15 วินาที และความสูญเสียจาก Preemption จะลดลงเกิน 85%
+
+### 3. Fix
+1. Deploy `labs/m7-cluster-training/kueue/queues.yaml` ที่แบ่ง `nominalQuota` (4 vs 2 GPUs) พร้อม `lendingLimit: 4` / `borrowingLimit: 4` และ `reclaimWithinCohort: Any`
+2. บังคับใช้งาน `WorkloadPriorityClass` (`training-high-priority` vs `research-low-priority`) และตั้ง `suspend: true` ใน `sample-jobs.yaml`
+3. รัน `exec python3` (PID 1) พร้อม `SIGTERM` Handler ที่เขียน Atomic Checkpoint ลง Persistent PVC (`os.replace`) และออกด้วย `sys.exit(143)` ใน `sample-jobs.yaml` รวมถึงใช้ `srun` + `#SBATCH --requeue` + `--signal=B:TERM@30` + `exit 143` ใน `submit_mock_train.sbatch`
+
+### 4. Measure (Before vs After)
+
+> [!NOTE]
+> **Modeled / Simulated Reference (Rule 10 Transparency):** ตัวเลขในตารางด้านล่างเป็นค่าอ้างอิงจากการจำลอง Cohort Quota (`6` GPUs ใน `gpu-shared-cohort`) และ Local Preemption Drill เพื่อเปรียบเทียบเชิงโครงสร้างก่อนนำไปวัดจริงบนคลัสเตอร์ GPU Production ของคุณ
+
+| ตัวชี้วัด (Metric) | Baseline (FIFO No-Cohort) | Optimized (Kueue Cohort + Preemption + Trap) | ผลต่าง |
+| :--- | :---: | :---: | :---: |
+| **Idle-Cluster GPU Utilization** | `33%` (2/6 GPUs เมื่อทีมเดียวรัน) | **`67%–100%`** (ยืมโควตาว่างข้ามทีมได้ถึง `6/6` GPUs) | **`+34% ถึง +67%`** |
+| **High-Priority Queue Starvation** | `> 45 นาที` (รอ Sweeps จบ) | **`< 15 วินาที`** (Reclaim + Preempt อัตโนมัติ) | **ลดลง > 99%** |
+| **Wasted Compute on Preemption** | `100%` ของรอบที่กำลังเทรน | **`< 5%`** (Atomic PVC Checkpoint + `exit 143` Requeue ก่อน `SIGKILL`) | **ลดความสูญเสีย > 95%** |
+
+### 5. Explain
+`ClusterQueue` Cohort ช่วยปลดล็อก GPU ที่ว่างอยู่ให้ทีมอื่นยืมไปใช้ได้ทันทีถึง `6/6` (`100%`) โดยไม่เสียสิทธิ์เจ้าของเดิม เพราะ `reclaimWithinCohort: Any` รับประกันว่าเมื่อเจ้าของโควตาส่งงาน Priority สูงเข้ามา ระบบจะส่ง `SIGTERM` ไปทวงคืนทรัพยากรภายใน `terminationGracePeriodSeconds: 60` การรัน `exec python3` เป็น PID 1 ทำให้กระบวนการรับ `SIGTERM` ได้จริง เขียน Atomic Checkpoint (`os.replace`) ลง Persistent PVC (`/cache/huggingface/checkpoints/...`) ไม่สูญหายเมื่อ Pod ถูก Evict และคืน `exit 143` เพื่อให้ Kueue Requeue งานต่อจากจุดเดิมได้อย่างถูกต้อง
+
+---
+
+## 7. Architecture Decision Record (ADR-005)
+
+สรุปการตัดสินใจทางสถาปัตยกรรมสำหรับระบบจัดตารางงาน Training ถูกบันทึกไว้ใน [`labs/m7-cluster-training/docs/adr-005-training-scheduling-kueue-dra-slurm.md`](../labs/m7-cluster-training/docs/adr-005-training-scheduling-kueue-dra-slurm.md) โดยเลือกใช้ **Kubernetes + Kueue + DRA** เป็นแกนหลักเพื่อรวม Serving (M1–M6) และ Batch Training (M7) บน Control Plane เดียวกัน พร้อมคง **Slurm-in-Docker** เป็นชุดฝึกทักษะ HPC Operations
+
+| เกณฑ์การประเมิน (ADR-005) | Option A: Slurm Standalone Cluster Only | Option B (ที่เลือก): Kubernetes + Kueue + DRA | Option C: Hybrid (K8s Inference + Slurm Dedicated Training) |
+| :--- | :--- | :--- | :--- |
+| **Gang Scheduling & Topology** | ดีเยี่ยมในระดับ HPC (`sbatch --nodes`) | **ดีมาก** (Kueue Admission + `PodGroup` / `JobSet`) | ดีเยี่ยมในฝั่ง Training แต่ต้องดูแล Control Plane 2 ชุด |
+| **Multi-Tenant Cohort Borrowing & Preemption** | รองรับผ่าน Fairshare + QOS | **รองรับโดยตรงผ่าน `ClusterQueue` Cohort, `borrowingLimit`, `reclaimWithinCohort: Any`** | แยกคลัสเตอร์จึงแชร์ GPU ว่างระหว่าง Inference/Training ได้ยาก |
+| **Per-Job Hardware Selection** | GRES (`--gres=gpu:l4:1`) | **Kubernetes DRA (`DeviceClass` + CEL `ResourceClaimTemplate`)** | ผสมกัน (GRES + Device Plugin) |
+| **Operational Complexity (16GB Local / Cloud)** | ต้องตั้ง `slurmctld`/`slurmdbd`/Munge แยก | **ใช้ K8s Control Plane เดิม (`ai-platform-local` / Cloud VM)** | สูงสุด (2 Control Planes) |
+
+> **Consequences & Guardrails:** งานทุกชิ้นที่ส่งเข้า Kueue ต้องตั้ง `spec.suspend: true`, มี `SIGTERM` Checkpoint Handler (`terminationGracePeriodSeconds: 60`), และปฏิบัติตาม Security/Cache Guardrails (`runAsNonRoot: true`, `runAsUser: 10001`, `readOnlyRootFilesystem: true`, `HF_HOME=/cache/huggingface`, `VLLM_CACHE_ROOT=/tmp/vllm-cache`)
+
+---
+
+## 8. Mid-Level Interview Trade-off Questions & Model Answers
+
+### คำถามข้อที่ 1: ทำไม Default Kubernetes Scheduler ถึงเกิด Deadlock กับ Multi-Node Training และ Kueue แก้ปัญหานี้อย่างไร?
+#### เฉลยแนวทางการตอบระดับ Strong Mid-Level (Model Answer)
+- **Root Cause:** Default `kube-scheduler` จัดตารางแบบ **Pod-by-Pod** ไม่ใช่ **Gang Scheduling (All-or-Nothing)** หากงาน Distributed Training ต้องการ `4` Pods (`1` GPU/Pod) แต่คลัสเตอร์เหลือ GPU ว่างเพียง `2` ใบ `kube-scheduler` จะ Bind 2 Pods แรก (ถือ GPU `2` ใบโดยเทรนไม่ได้ เพราะ NCCL รอ Rank 2–3) ส่วนอีก `2` Pods ติด `Pending` หากมี `2` งานลักษณะนี้เข้าพร้อมกัน จะเกิด **Resource Deadlock** ทันที
+- **การแก้ด้วย Kueue + JobSet / PodGroup:** งานที่ส่งเข้า Kueue ต้องตั้ง `spec.suspend: true` เพื่อให้ Kueue ประเมินทรัพยากรทั้ง Workload (`JobSet` หรือ `PodGroup` ที่กำหนด `minAvailable`) ในระดับ `ClusterQueue` ก่อน หากโควตาไม่ครบชุด Kueue จะไม่ Unsuspend จึงไม่กั๊ก GPU เปล่าๆ
+- **Timeout, PID-1 PVC Checkpointing & Trade-off:** ต้องตั้ง **`waitForPodsReady.timeout`** (เช่น `5m`) บน Kueue เพื่อป้องกันกรณี Workload ถูก Admit แล้วแต่ Pod บางตัวติด ImagePullBackOff หรือ Node Hardware Failure ไม่ยอม Ready ให้ระบบ Evict/Requeue ทั้งก้อนแทนการถือ GPU ค้าง และในระดับ Container ต้องรัน Training Process เป็น **PID 1 (`exec python3`)** เพื่อรับ `SIGTERM` ตรงจาก Kubelet, เขียน Checkpoint แบบ Atomic Rename (`os.replace`) ลง **Persistent PVC** (ไม่ใช้ `emptyDir` ที่หายทันทีเมื่อถูก Evict) และออกด้วย **`sys.exit(143)`** เพื่อให้ Kueue Requeue งานต่อจาก Checkpoint เดิมได้จริง **Trade-off:** งานใหญ่ต้องรอคิว Admission นานขึ้นเล็กน้อย (Queue Head-of-Line Latency) ซึ่งแลกกับ Cluster Goodput ที่ไม่สูญเสียไปกับ Deadlock และสามารถบรรเทาด้วย Topology-Aware Packing
+
+### คำถามข้อที่ 2: การตั้ง `borrowingLimit` และ `reclaimWithinCohort: Any` มีความสำคัญอย่างไรในคลัสเตอร์หลายทีม?
+#### เฉลยแนวทางการตอบระดับ Strong Mid-Level (Model Answer)
+- **กลไก Cohort Math:** ใน `labs/m7-cluster-training/kueue/queues.yaml` (`6` GPUs) เรากำหนด `training-team-cq` (`nominalQuota: 4`, `borrowingLimit: 2`, `lendingLimit: 4`, Priority `1000`) และ `research-team-cq` (`nominalQuota: 2`, `borrowingLimit: 4`, `lendingLimit: 2`, Priority `100`) เมื่อ `training-team` ว่างทั้งหมด `research-team` สามารถยืมเพิ่มได้สูงสุด `4` GPUs (รวมเป็น `6/6` GPUs = `100%`; หรือหากจำกัด `lendingLimit: 2` จะได้ `4/6` = `67%`) ดัน Utilization จาก `33%` เป็น `67%–100%`
+- **เหตุผลของ `reclaimWithinCohort: Any`:** หากตั้งเป็น `Never` ทีมวิจัยที่ส่ง Sweeps ต่อเนื่องจะยึด GPU ของทีมอื่นถาวรจนเกิด **Starvation** การตั้ง `reclaimWithinCohort: Any` คู่กับ `WorkloadPriorityClass` (`1000` vs `100`) ทำให้เจ้าของโควตาทวงคืน GPU ได้ทันที (`< 15s` queue wait) โดยส่ง `SIGTERM` พร้อม `terminationGracePeriodSeconds: 60` ให้ทีมวิจัยเซฟ Checkpoint ลง PVC และออกด้วย `exit 143` ก่อนถูก Evict
+- **Trade-off:** การ Preempt บ่อยเกินไปทำให้เสียเวลา Checkpoint/Restart (ลด Goodput) จึงควรจำกัด `borrowingLimit` ให้พอดีกับงานที่ทำ Checkpoint ได้เร็ว และตั้ง Grace Period ให้มากกว่า $T_{\text{ckpt}}$ (ลด Wasted Compute จาก `100%` เหลือ `< 5%`)
+
+### คำถามข้อที่ 3: Kubernetes DRA (`resource.k8s.io/v1` GA / `v1beta1`) เหนือกว่า NVIDIA Device Plugin Time-Slicing อย่างไร?
+#### เฉลยแนวทางการตอบระดับ Strong Mid-Level (Model Answer)
+- **ข้อจำกัดของ Device Plugin:** `nvidia-device-plugin` (`labs/m2-k8s-gpu/gpu-time-slicing-config.yaml`) มอง GPU เป็น Extended Resource แบบจำนวนเต็ม (`nvidia.com/gpu: 4`) ไม่สามารถกรองคุณสมบัติระดับ Job (เช่น VRAM ขั้นต่ำ, สถาปัตยกรรม Ada/Hopper) หรือปรับแต่ง MIG/MPS parameters แยกต่อ Pod ได้
+- **Kubernetes DRA (`v1` GA / `v1beta1`) & CDI:** DRA (เปิดตัว `resource.k8s.io/v1beta1` ใน K8s `1.31–1.33` และพัฒนาสู่ `resource.k8s.io/v1` GA ใน K8s `1.34+`) แยกการนิยามออกเป็น `DeviceClass` และ `ResourceClaimTemplate` ที่ใช้ **CEL Expressions** คัดกรอง Spec จริงด้วยเมธอด `compareTo` ของ Kubernetes Quantity (เช่น `device.capacity["gpu.nvidia.com"].memory.compareTo(quantity("20Gi")) >= 0`) จากนั้น Kubelet จะส่งพารามิเตอร์อุปกรณ์เข้า Container Runtime ผ่าน **Container Device Interface (CDI)** อย่างปลอดภัยโดยไม่ต้องใช้ Privileged Container
+- **Trade-off:** DRA ให้ความยืดหยุ่นระดับ Workload และ Cross-Pod Sharing ที่แม่นยำ แต่แลกกับความซับซ้อนในการดูแล DRA Driver และต้องการ Kubernetes เวอร์ชันใหม่ (`>= 1.31` สำหรับ `v1beta1` หรือ `>= 1.34` สำหรับ `v1` GA) ในขณะที่ Device Plugin Time-Slicing เหมาะกับคลัสเตอร์เก่า (`<= 1.30`) ที่ต้องการแค่แบ่ง Dev GPU แบบ Static
+
+### คำถามข้อที่ 4: ทำไมการฝึก Slurm (`sinfo`, `sbatch`, `scontrol`) จึงยังจำเป็นสำหรับ AI Infrastructure Engineer ในยุค Kubernetes?
+#### เฉลยแนวทางการตอบระดับ Strong Mid-Level (Model Answer)
+- **โลกสองใบของ AI Infra:** คลัสเตอร์ Pre-Training ขนาดใหญ่ (`1,000+` GPUs) และ Neocloud Providers ยังคงใช้ **Slurm** เป็นหลักเพราะ Scheduler Overhead ต่ำมาก, รองรับ Topology-aware NVLink/InfiniBand Placement ตั้งแต่ระดับ Kernel/Switch และมีระบบ Fairshare + Accounting (`slurmdbd`) ที่เสถียร ขณะที่ฝั่ง Online Inference นิยม **Kubernetes** (`vLLM` + `KEDA`)
+- **Slurm-on-K8s Hybrid:** ในองค์กรสมัยใหม่เริ่มมีรูปแบบ **Hybrid / Slurm-on-K8s** (เช่น Slinky / Slurm Operator ที่รัน `slurmd` Worker Pods บน K8s หรือเชื่อมผ่าน Kueue MultiKueue) เพื่อให้ทีม Researcher ใช้คำสั่งคุ้นเคย (`sbatch`, `srun`, `squeue`, `#SBATCH --requeue`, `#SBATCH --signal=B:TERM@30`) และทีม SRE ยังจัดการ Node Drain (`scontrol update NodeName=c1 State=DRAIN Reason="GPU Xid 79"`) ได้คล่อง
+- **Trade-off:** การรัน Slurm-on-K8s หรือ Dual Control Plane เพิ่มภาระดูแล Munge Auth, `slurmctld`, และ `slurmdbd` แยกจาก GitOps ของ K8s จึงเหมาะเฉพาะกรณีที่มีทีม ML/HPC เดิมใช้ Slurm Workflow เข้มข้น หากเป็นทีม Cloud-Native ล้วน การใช้ Kubernetes + Kueue + JobSet จะลด Operational Overhead ได้มากกว่า
+
+### คำถามข้อที่ 5: หากคำนวณพบว่า Effective Goodput ตกเหลือ 66% ทั้งที่ GPU ไม่ได้ช้าลง คุณจะตรวจสอบและจูนค่าใดเป็นอันดับแรก?
+#### เฉลยแนวทางการตอบระดับ Strong Mid-Level (Model Answer)
+- **การวินิจฉัยด้วย Young-Daly:** ตรวจสอบ **Checkpoint Overhead ($T_{\text{ckpt}}$)** เทียบกับ **Checkpoint Interval ($T$)** ตามสมการ $T_{\text{opt}} = \sqrt{2 \cdot T_{\text{ckpt}} \cdot \text{MTBF}}$ อาการ Goodput ตกเหลือ `~66.51%` มักเกิดจากการตั้ง Checkpoint ถี่เกินไป (เช่น เซฟทุก `10` นาที ทั้งที่ $T_{\text{ckpt}} = 5$ นาที บนคลัสเตอร์ที่ $\text{MTBF} = 24\text{ ชม.} = 1,440\text{ นาที}$) ทำให้ GPU หยุดรอ I/O กว่า `25%–33%` ของเวลาทั้งหมด เมื่อปรับระยะห่างเป็น $T_{\text{opt}} = \sqrt{2 \times 5 \times 1,440} = \mathbf{120\text{ นาที}}$ Goodput จะฟื้นกลับเป็น **`92.31%`** ทันที
+- **การลด $T_{\text{ckpt}}$ ด้วย Async Checkpoint RAM Double-Buffering:** หากไม่สามารถเพิ่ม Interval ได้ (เช่น Spot Cluster ที่ $\text{MTBF}$ ต่ำ) ให้ใช้ **Asynchronous Checkpointing แบบ Host-RAM Double-Buffering** โดยก๊อปปี้ Tensor/Optimizer State จาก GPU VRAM ลง Pinned Host RAM ผ่าน PCIe/NVLink-C2C ภายในไม่กี่วินาที แล้วปล่อย GPU กลับไปเทรนต่อทันที ขณะที่ Background Thread ทยอยเขียนจาก RAM ลง Shared Storage (`HF_HOME`/S3/Lustre)
+- **Trade-off:** Async RAM Double-Buffering ลด Blocking $T_{\text{ckpt}}$ ให้เกือบเป็น `0` บน GPU แต่ต้องเตรียม **Host RAM Headroom อย่างน้อย `1.5×–2×`** ของ Sharded Model/Optimizer State ต่อโหนด (เช่น `70B` AdamW Persisted Checkpoint ใช้ **`0.84 TB`** รวมทั้งคลัสเตอร์ จาก `12 B/param` = FP32 Master Weights `4 B` + First Moment $m$ `4 B` + Second Moment $v$ `4 B` โดยไม่รวม Gradient ที่ถูก Zero หลังจบ Step) ไม่เช่นนั้นจะเกิด Host OS OOM-Kill ระหว่าง Flush Checkpoint
+
+---
+
+## 9. ตรวจสอบความสำเร็จของบทที่ 7 (Verification Command)
+
+```bash
+# 1. ตรวจสอบความครบถ้วนของบทที่ 7, Kueue/DRA/Slurm Manifests และ Security Guardrails
+VERIFY_MODE=static bash labs/m7-cluster-training/verify_m7.sh
+
+# 2. ตรวจสอบภาพรวมทั้ง Repository
+python3 scripts/make verify-static
+```
+
+### 9.1 รายการไฟล์ส่งมอบใน [`labs/m7-cluster-training/`](../labs/m7-cluster-training/) (Deliverables)
+1. `kueue/queues.yaml` (`ResourceFlavor`, `WorkloadPriorityClass`, `ClusterQueue`, `LocalQueue`)
+2. `kueue/sample-jobs.yaml` (High vs Low Priority `Job` พร้อม `UID 10001`, `readOnlyRootFilesystem: true`, `HF_HOME=/cache/huggingface`)
+3. `dra/gpu-dra-example.yaml` (`DeviceClass`, `ResourceClaimTemplate`, `Pod`)
+4. `slurm-sim/slurm.conf`, `slurm-sim/docker-compose.slurm.yml` และ `slurm-sim/submit_mock_train.sbatch`
+5. `docs/adr-005-training-scheduling-kueue-dra-slurm.md`
+6. `verify_m7.sh`
+
+### 9.2 เกณฑ์ผ่าน (Pass Criteria Checklist)
+- [ ] รัน `VERIFY_MODE=static bash labs/m7-cluster-training/verify_m7.sh` ผ่าน 100%
+- [ ] รัน `python3 scripts/make verify-static` ผ่าน 100%
+- [ ] เข้าใจความแตกต่างของ Slurm vs Kueue และ Device Plugin Time-Slicing vs Kubernetes DRA พร้อมคำนวณ Goodput / Young-Daly Checkpoint ได้
+
+### 9.3 แหล่งเรียนรู้อ้างอิงประจำบทที่ 7 (Curated Verified Resources)
+1. **Kubernetes Kueue Official Documentation** — https://kueue.sigs.k8s.io/docs/
+2. **Kubernetes Dynamic Resource Allocation (DRA) Docs** — https://kubernetes.io/docs/concepts/scheduling-eviction/dynamic-resource-allocation/
+3. **Stanford CS336: Language Modeling from Scratch & Systems** — https://github.com/stanford-cs336
+4. **Slurm Docker Cluster (`giovtorres/slurm-docker-cluster`)** — https://github.com/giovtorres/slurm-docker-cluster
+
+### Paired Free External Labs & Unseen Drills
+- ฝึกแนวคิด **Multi-Tenant Queueing, Cohort Borrowing & Preemption** จากเอกสารทางการของ [Kubernetes Kueue Docs](https://kueue.sigs.k8s.io/docs/) คู่กับ `labs/m7-cluster-training/kueue/`
+- ฝึกเขียน **CEL Device Selectors & ResourceClaimTemplate** ตามสเปกใน [Kubernetes DRA Docs](https://kubernetes.io/docs/concepts/scheduling-eviction/dynamic-resource-allocation/) เปรียบเทียบกับ `labs/m2-k8s-gpu/gpu-time-slicing-config.yaml`
+- ฝึกปฏิบัติการ **HPC Job Scheduling & Node Drain Drills** บนชุดจำลอง [slurm-docker-cluster](https://github.com/giovtorres/slurm-docker-cluster) ผ่าน `labs/m7-cluster-training/slurm-sim/`
+- ศึกษา **Distributed Training Systems, Scaling & Hardware Bottlenecks** เพิ่มเติมฟรีจาก [Stanford CS336](https://github.com/stanford-cs336)
+
 ---
 
 # ภาคผนวก (Appendices)
 
-## ภาคผนวก ก: รวมแหล่งเรียนรู้อ้างอิงฉบับสมบูรณ์ครบทุก Module (Consolidated Curated Verified Resources: M0–M6)
+## ภาคผนวก ก: รวมแหล่งเรียนรู้อ้างอิงฉบับสมบูรณ์ครบทุก Module (Consolidated Curated Verified Resources: M0–M7)
 
-ตารางและรายการด้านล่างรวบรวมเอกสารทางการ (Official Documentation), งานวิจัยต้นฉบับ (Whitepapers), และสเปกมาตรฐานที่ใช้จริงในทุกบทตั้งแต่ Module 0 ถึง Module 6 เพื่อให้ใช้อ้างอิงและทบทวนเชิงลึกหลังเรียนจบ:
+ตารางและรายการด้านล่างรวบรวมเอกสารทางการ (Official Documentation), งานวิจัยต้นฉบับ (Whitepapers), และสเปกมาตรฐานที่ใช้จริงในทุกบทตั้งแต่ Module 0 ถึง Module 7 เพื่อให้ใช้อ้างอิงและทบทวนเชิงลึกหลังเรียนจบ:
 
 ### Module 0: สภาพแวดล้อมวิศวกรรม, 16GB RAM Strategy & มาตรฐานกลาง (`chapters/00`)
 1. **Astral `uv` Installer & Docker Integration Docs**  
@@ -4065,6 +4635,12 @@ VERIFY_MODE=static bash labs/m6-capstone-siamshield/verify_capstone.sh --target 
    - URL: https://sre.google/sre-book/postmortem-culture/
    - ส่วนที่ควรอ่าน: *Blameless Postmortem Standards* (ใช้เวลาอ่าน ~1 ชั่วโมง | ฟรี)
 
+### Module 7: AI Cluster Scheduling — Kueue, DRA & Slurm (`chapters/07`)
+1. **Kubernetes Kueue Official Documentation** — https://kueue.sigs.k8s.io/docs/
+2. **Kubernetes Dynamic Resource Allocation (DRA) Docs** — https://kubernetes.io/docs/concepts/scheduling-eviction/dynamic-resource-allocation/
+3. **Stanford CS336: Language Modeling from Scratch & Systems** — https://github.com/stanford-cs336
+4. **Slurm Docker Cluster (`giovtorres/slurm-docker-cluster`)** — https://github.com/giovtorres/slurm-docker-cluster
+
 ---
 
 ## ภาคผนวก ข: ตารางตรวจสอบเกณฑ์ผ่าน 5 Definitions of Done (5 DoDs Traceability & Verification Matrix)
@@ -4073,12 +4649,12 @@ VERIFY_MODE=static bash labs/m6-capstone-siamshield/verify_capstone.sh --target 
 
 | รหัส DoD | สมรรถนะหลัก (Core Competency) | ไฟล์ผลงานส่งมอบ (Canonical Artifact Paths) | เกณฑ์ตรวจสอบเชิงประจักษ์ (Auditable Criteria) | น้ำหนักคะแนน |
 | :---: | :--- | :--- | :--- | :---: |
-| **DoD #1** | Architecture Design Document & VRAM/FinOps Math | [`labs/m6-capstone-siamshield/docs/design-doc.md`](../labs/m6-capstone-siamshield/docs/design-doc.md)<br>[`labs/m1-foundations/docs/adr-001...`](../labs/m1-foundations/docs/adr-001-container-and-model-cache-strategy.md), [`adr-002`](../labs/m2-k8s-gpu/docs/adr-002-gpu-sharing-and-scheduling.md), [`adr-003`](../labs/m4-gateway/docs/adr-003-ai-gateway-and-inference-routing.md), [`adr-004`](../labs/m5-observability-sre/docs/adr-004-observability-and-keda-autoscaling.md) | คำนวณ GQA KV-Cache (`299,593 tokens`), Break-even (`27.1%` Utilization), และมี Trade-off Matrix $\ge 2$ ทางเลือกครบ 3 การตัดสินใจหลัก | 20 คะแนน |
-| **DoD #2** | Reproducible IaC, K8s Helm, Gateway & Two-Tier Stack | [`labs/m6-capstone-siamshield/Makefile`](../labs/m6-capstone-siamshield/Makefile)<br>[`labs/m6-capstone-siamshield/k8s/siamshield-platform.yaml`](../labs/m6-capstone-siamshield/k8s/siamshield-platform.yaml)<br>[`labs/m6-capstone-siamshield/src/siamshield_simulator.py`](../labs/m6-capstone-siamshield/src/siamshield_simulator.py) | Non-root (`UID 10001`), `readOnlyRootFilesystem: true`, `HF_HOME=/cache/huggingface` PVC, `terminationGracePeriodSeconds: 60`, PDPA `<THAI_ID_REDACTED>`, แยกโควตา Two-Tier (`HTTP 429` บน `tier-batch`) | 25 คะแนน |
-| **DoD #3** | Measurable Latency & Throughput Optimization Report | [`labs/m6-capstone-siamshield/reports/capstone-optimization-report.md`](../labs/m6-capstone-siamshield/reports/capstone-optimization-report.md)<br>[`labs/m3-vllm/optimization-report-template.md`](../labs/m3-vllm/optimization-report-template.md) | แสดง Before vs After (`AWQ 4-bit` + APC + Chunked Prefill + EPP): `tier-realtime` TTFT p95 `< 800 ms`, ITL p95 `< 30 ms`, KV-Cache pool `4.76x` พร้อมอธิบายกลไกฮาร์ดแวร์ | 20 คะแนน |
-| **DoD #4** | SRE Observability, KEDA Autoscaling, Runbook & Blameless Postmortem | [`labs/m6-capstone-siamshield/docs/runbooks/capstone-runbook.md`](../labs/m6-capstone-siamshield/docs/runbooks/capstone-runbook.md)<br>[`labs/m6-capstone-siamshield/docs/postmortems/capstone-postmortem.md`](../labs/m6-capstone-siamshield/docs/postmortems/capstone-postmortem.md)<br>[`labs/m5-observability-sre/grafana-dashboard-vllm-v1.json`](../labs/m5-observability-sre/grafana-dashboard-vllm-v1.json) | ใช้ Canonical `vLLM` V1 Metrics (`prefix_cache_hits_total`, `kv_cache_usage_perc`, `num_requests_waiting`), Dual-Trigger KEDA (`AverageValue` + `Value`), 4-Step Runbook และ 5 Whys Postmortem | 20 คะแนน |
-| **DoD #5** | Mid-Level Architecture Defense & Interview Readiness | [`labs/m6-capstone-siamshield/docs/interview-defense-guide.md`](../labs/m6-capstone-siamshield/docs/interview-defense-guide.md)<br>คำถาม-เฉลย 29 ข้อในบทที่ 1–6 | ตอบคำถามเชิงสถาปัตยกรรม การคำนวณคอขวด (`Prefill` Compute vs `Decode` Memory Bandwidth), FinOps Break-even และการกู้คืนระบบได้อย่างมีเหตุผลเชิงวิศวกรรม | 15 คะแนน |
-| **รวมทั้งหมด** | **End-to-End AI Platform Readiness** | **ครบทั้ง 6 Labs (`labs/m1`–`labs/m6`)** | **รันชุดสคริปต์ตรวจสอบอัตโนมัติครบทุก Module ผ่าน 100%** | **100 คะแนน** |
+| **DoD #1** | Architecture Design Document & VRAM/FinOps Math | [`labs/m6-capstone-siamshield/docs/design-doc.md`](../labs/m6-capstone-siamshield/docs/design-doc.md)<br>[`labs/m1-foundations/docs/adr-001...`](../labs/m1-foundations/docs/adr-001-container-and-model-cache-strategy.md), [`adr-002`](../labs/m2-k8s-gpu/docs/adr-002-gpu-sharing-and-scheduling.md), [`adr-003`](../labs/m4-gateway/docs/adr-003-ai-gateway-and-inference-routing.md), [`adr-004`](../labs/m5-observability-sre/docs/adr-004-observability-and-keda-autoscaling.md) | คำนวณ GQA KV-Cache (`258,773 tokens` ในหน่วย Pure Binary `GiB` บน L4 `22.50 GiB` usable), Break-even (`27.1%` บน 1× L4 / `54.3%` บน 2× L4 HA), และมี Trade-off Matrix $\ge 2$ ทางเลือกครบ 3 การตัดสินใจหลัก | 20 คะแนน |
+| **DoD #2** | Reproducible IaC, K8s Helm, Gateway & Two-Tier Stack | [`labs/m6-capstone-siamshield/Makefile`](../labs/m6-capstone-siamshield/Makefile)<br>[`labs/m6-capstone-siamshield/k8s/siamshield-platform.yaml`](../labs/m6-capstone-siamshield/k8s/siamshield-platform.yaml)<br>[`labs/m6-capstone-siamshield/k8s/siamshield-mock-backends.yaml`](../labs/m6-capstone-siamshield/k8s/siamshield-mock-backends.yaml)<br>[`labs/m6-capstone-siamshield/src/siamshield_simulator.py`](../labs/m6-capstone-siamshield/src/siamshield_simulator.py) | Non-root (`UID 10001`), `readOnlyRootFilesystem: true`, `HF_HOME=/cache/huggingface` PVC, `terminationGracePeriodSeconds: 60`, Layer-1 PDPA Pre-Filter `<THAI_ID_REDACTED>` (Defense-in-Depth), แยกโควตา Two-Tier (`HTTP 429` บน `tier-batch`) | 25 คะแนน |
+| **DoD #3** | Measurable Latency & Throughput Optimization Report | [`labs/m6-capstone-siamshield/reports/capstone-optimization-report.md`](../labs/m6-capstone-siamshield/reports/capstone-optimization-report.md)<br>[`labs/m3-vllm/optimization-report-template.md`](../labs/m3-vllm/optimization-report-template.md) | แสดง Before vs After (`AWQ 4-bit` + APC + Chunked Prefill + EPP): `tier-realtime` TTFT p95 `< 800 ms`, ITL p95 `< 30 ms`, KV-Cache pool `4.41×` (`13.82 GiB` / `258,773 tokens`) พร้อมอธิบายกลไกฮาร์ดแวร์ | 20 คะแนน |
+| **DoD #4** | SRE Observability, KEDA Autoscaling, Runbook & Blameless Postmortem | [`labs/m6-capstone-siamshield/docs/runbooks/capstone-runbook.md`](../labs/m6-capstone-siamshield/docs/runbooks/capstone-runbook.md)<br>[`labs/m6-capstone-siamshield/docs/postmortems/capstone-postmortem.md`](../labs/m6-capstone-siamshield/docs/postmortems/capstone-postmortem.md)<br>[`labs/m5-observability-sre/grafana-dashboard-vllm-v1.json`](../labs/m5-observability-sre/grafana-dashboard-vllm-v1.json) | ใช้ Canonical `vLLM` V1 Metrics (`prefix_cache_hits_total`, `kv_cache_usage_perc`, `num_requests_waiting`), Dual-Trigger KEDA (`AverageValue` + `Value`, `stabilizationWindowSeconds: 300`), 4-Step Runbook และ 5 Whys Postmortem | 20 คะแนน |
+| **DoD #5** | Mid-Level Architecture Defense & Interview Readiness | [`labs/m6-capstone-siamshield/docs/interview-defense-guide.md`](../labs/m6-capstone-siamshield/docs/interview-defense-guide.md)<br>[`docs/system-design-playbooks.md`](../docs/system-design-playbooks.md)<br>คำถาม-เฉลย 34 ข้อในบทที่ 1–7 | ตอบคำถามเชิงสถาปัตยกรรม การคำนวณคอขวด (`Prefill` Compute vs `Decode` Memory Bandwidth), FinOps Break-even (`27.1%` / `54.3%` HA) และการกู้คืนระบบได้อย่างมีเหตุผลเชิงวิศวกรรม | 15 คะแนน |
+| **รวมทั้งหมด** | **End-to-End AI Platform Readiness** | **ครบทั้ง 7 Labs (`labs/m1`–`labs/m7`)** | **รันชุดสคริปต์ตรวจสอบอัตโนมัติครบทุก Module ผ่าน 100%** | **100 คะแนน** |
 
 ### ชุดคำสั่งตรวจสอบอัตโนมัติครบทั้งเล่ม (Complete Verification Suite Commands)
 
@@ -4097,9 +4673,367 @@ bash labs/m4-gateway/verify_m4.sh
 # 3. Milestone Gate 3 (Weeks 9-12): Observability/KEDA SRE + Project SiamShield AI Capstone
 bash labs/m5-observability-sre/verify_m5.sh
 bash labs/m6-capstone-siamshield/verify_capstone.sh
+
+# 4. Module 7 (Weeks 19-21 Track): AI Cluster Scheduling — Kueue, DRA & Slurm
+bash labs/m7-cluster-training/verify_m7.sh
 ```
 
 ### เงื่อนไขตกอัตโนมัติที่ต้องเฝ้าระวังเป็นพิเศษ (Mandatory Auto-Fail Checklist)
-- [ ] **PDPA Leakage Check:** ห้ามมีเลขบัตรประชาชนไทย 13 หลัก หรือเบอร์โทรศัพท์หลุดรอดโดยไม่ถูกแปลงเป็น `<THAI_ID_REDACTED>` และ `<THAI_PHONE_REDACTED>`
+- [ ] **PDPA Layer-1 Pre-Filter Check:** ห้ามมีเลขบัตรประชาชนไทย 13 หลัก หรือเบอร์โทรศัพท์หลุดรอดจาก Layer-1 Pre-Filter โดยไม่ถูกแปลงเป็น `<THAI_ID_REDACTED>` และ `<THAI_PHONE_REDACTED>` (และต้องออกแบบ Defense-in-Depth เสริมด้วย NER + Output/SSE Guardrail ใน Production)
 - [ ] **Model Cache Volume Check:** ทุก Deployment ของโมเดลใน M2, M3, M5, M6 ต้องผูก `HF_HOME=/cache/huggingface` เข้ากับ `hf-model-cache-pvc`
 - [ ] **Canonical `vLLM` V1 Metrics Check:** ห้ามใช้ชื่อ Metric เก่าของ V0 (`vllm:gpu_cache_usage_perc`) หรือทำ KEDA Autoscale จาก CPU/Memory เพียงอย่างเดียว
+
+---
+
+## ภาคผนวก ค: แผนการเรียนรู้แบบผสมผสาน 24 สัปดาห์ (24-Week Hybrid Pathway)
+
+> **ภาคผนวก ค — 24-Week Hybrid Pathway** ([`PATHWAY_24_WEEKS.md`](../PATHWAY_24_WEEKS.md))
+
+# 24-Week Hybrid Pathway: AI Infrastructure & Platform Engineering
+
+> **เส้นทางฝึกปฏิบัติ 24 สัปดาห์ (8 บล็อก × 3 สัปดาห์ | 12–15 ชม./สัปดาห์ = 288–360 ชม.)**  
+> ผสานเนื้อหาและแล็บมาตรฐานใน `ai-infra-handbook` (Core 12-Week Competency Roadmap) เข้ากับ **Free External Simulators & Unseen Incident Drills** จากแหล่งทางการ เพื่อปั้นทักษะจากพื้นฐานสู่ระดับ **Mid-Level-Capable AI Platform / AI Infrastructure Engineer** โดยใช้เส้นทาง **`No-GPU Local Path ($0 — 16GB RAM Safe)`** เป็นหลัก (85–90% ของเวลาเรียน) และเสริม Cloud L4 GPU เฉพาะช่วง Benchmark  
+> **Portfolio & Interview Prep:** [`README.en.md`](../README.en.md) | [`docs/system-design-playbooks.md`](../docs/system-design-playbooks.md)
+
+---
+
+## 1. มาตรฐานกลางและสภาพแวดล้อมที่ใช้ร่วมกัน (Canonical Environment & SSOT)
+
+ทุกบล็อกในเส้นทาง 24 สัปดาห์ยึดตัวแปรกลางจาก [`SPEC_AND_STYLE_GUIDE.md`](../SPEC_AND_STYLE_GUIDE.md) และ [`Makefile`](../Makefile) ตรงกัน 100%:
+- **Cluster & Namespaces:** `ai-platform-local` (`kind`) | `ai-platform`, `monitoring`, `gpu-operator`, `keda`
+- **Model Cache & Security:** `HF_HOME=/cache/huggingface`, `VLLM_CACHE_ROOT=/tmp/vllm-cache`, `runAsUser: 10001`, `readOnlyRootFilesystem: true` (ห้ามใช้ `/root/.cache/huggingface` หรือ image tag `:latest`)
+- **Execution Paths:**
+  - `No-GPU Local Path ($0 — 16GB RAM Safe)`: `kind` + `fake-gpu-operator` + `Qwen/Qwen2.5-0.5B-Instruct` (CPU 1 Pod) หรือ `mock-vllm-server:1.0.0` (`<80MB RAM/Pod`) สำหรับ Multi-Replica / Gateway / KEDA
+  - `Local CUDA Path / Cloud L4 GPU Path`: `Qwen/Qwen2.5-3B-Instruct-AWQ` (RTX 4050 6GB) หรือ `Qwen/Qwen2.5-7B-Instruct` / `AWQ` / `FP8` (NVIDIA L4 24GB)
+
+---
+
+## 2. รูทีนการเรียนรายสัปดาห์ (12–15 ชม./สัปดาห์)
+
+| ช่วงเวลา / กิจกรรม | สัดส่วนเวลา | กิจกรรมหลัก | เป้าหมายเชิงผลลัพธ์ |
+| :--- | :---: | :--- | :--- |
+| **1. Theory & Engineering Math** | 3–4 ชม. | อ่านบทเรียนใน `chapters/00–07` + ทบทวนสมการ VRAM, Little's Law, Roofline, PromQL | เข้าใจ **"Why"** และคำนวณ Sizing ด้วยมือได้ |
+| **2. Repo Hands-On Labs** | 5–6 ชม. | ลงมือทำโค้ดและ Manifests ใน `labs/m1`–`labs/m7` + รัน `Static` / `Cluster` verification | สร้างชิ้นงานจริงใน Git Portfolio |
+| **3. External Unseen Drills** | 2–3 ชม. | ฝึกโจทย์นอกบทเรียนบน Simulator ฟรี (iximiuz, SadServers, Killercoda, MIT EfficientML, NVIDIA Blueprints) | แก้ปัญหาหน้างานที่ไม่เคยเห็นมาก่อน (Unseen Scenarios) |
+| **4. Docs, ADR & Verification** | 2 ชม. | เขียน ADR / Runbook / Postmortem / Optimization Report และรัน `python3 scripts/make verify-static` | ปิดสัปดาห์ด้วยหลักฐานที่ตรวจสอบได้ (Verifiable Artifacts) |
+
+---
+
+## 3. ตารางแผนการเรียนรู้ 24 สัปดาห์ (8 บล็อก)
+
+| บล็อก | สัปดาห์ | บทเรียนและแล็บใน Repo | จุดเน้นหลัก (Core Competency) | Paired Free External Labs (Allowlist) | Gate / เป้าหมายปลายบล็อก |
+| :---: | :---: | :--- | :--- | :--- | :--- |
+| **Block 1** | **W1–W3** | [`chapters/00`](../chapters/00-onboarding-and-setup.md), [`chapters/01`](../chapters/01-foundations-containers-iac.md)<br>[`labs/m1-foundations/`](../labs/m1-foundations/) | Multi-stage Docker (`uv`, Non-root `10001`, `readOnlyRootFilesystem`), FastAPI Bounded Queue (`429`), OpenTofu Local Kind + `HF_HOME`, Trivy CI, Linux Networking | • [iximiuz Labs](https://labs.iximiuz.com/) (Containers & Linux Networking)<br>• [SadServers](https://sadservers.com/) (Easy 8–10 scenarios)<br>• [Linux Foundation](https://training.linuxfoundation.org/) (ค้นหา LFS101) | `verify_m1.sh` ผ่าน + ADR-001 + แก้ Linux/Container drills |
+| **Block 2** | **W4–W6** | [`chapters/02`](../chapters/02-kubernetes-gpu-orchestration.md)<br>[`labs/m2-k8s-gpu/`](../labs/m2-k8s-gpu/) | K8s Probes (`startup`/`readiness`/`liveness`), `preStop`, Helm Chart, `vram_calculator.py` (GQA), Time-Slicing (`--enforce-eager`) vs MIG, `fake-gpu-operator` | • [Linux Foundation LFS158](https://training.linuxfoundation.org/training/introduction-to-kubernetes/)<br>• [Killercoda](https://killercoda.com/) (CKA & CKNE scenarios)<br>• [Kubernetes the Hard Way](https://github.com/kelseyhightower/kubernetes-the-hard-way)<br>• [SadServers](https://sadservers.com/) (Medium 5 scenarios) | **Milestone Gate 1:** `verify_m1` + `verify_m2` ผ่าน 100% + ADR-002 |
+| **Block 3** | **W7–W9** | [`chapters/03`](../chapters/03-vllm-serving-optimization.md)<br>[`labs/m3-vllm/`](../labs/m3-vllm/) | `vLLM` V1 (`v0.11.0`), PagedAttention, Unified Chunked Prefill, APC, Quantization (`AWQ`/`FP8`), Thai Eval Gate, Benchmark (TTFT/ITL/TPS) & Unit Economics | • [MIT 6.5940 EfficientML.ai (Course)](https://hanlab.mit.edu/course)<br>• [EfficientML.ai](https://efficientml.ai) (Quantization & LLM Deployment) | `verify_m3.sh` ผ่าน + Optimization Report (Before vs After) |
+| **Block 4** | **W10–W12** | [`chapters/04`](../chapters/04-ai-gateway-governance.md)<br>[`labs/m4-gateway/`](../labs/m4-gateway/) | LiteLLM Proxy, Virtual Keys & TPM/RPM, Redis Cache, `num_retries: 0` + Fallback, PDPA 13-Digit Masking, Gateway API Inference Extension (`InferencePool` v1 / EPP) | • [Killercoda](https://killercoda.com/) (Gateway API & NetworkPolicies)<br>• [NVIDIA AI Blueprints (GitHub)](https://github.com/NVIDIA-AI-Blueprints)<br>• [NVIDIA Build Blueprints](https://build.nvidia.com/blueprints) | **Milestone Gate 2:** `verify_m4.sh` + `test_gateway_resilience.py` + ADR-003 |
+| **Block 5** | **W13–W15** | [`chapters/05`](../chapters/05-observability-autoscaling-sre.md)<br>[`labs/m5-observability-sre/`](../labs/m5-observability-sre/) | Prometheus, Grafana (9 Panels), DCGM & `vLLM` V1 Metrics, Multi-Window Burn-Rate Alerts, KEDA `ScaledObject`, Chaos Drill, Runbook & Postmortem | • [Linux Foundation](https://training.linuxfoundation.org/) (ค้นหา LFS148 OpenTelemetry & LFS144 Istio)<br>• [Killercoda](https://killercoda.com/) (Prometheus & Alerting) | `verify_m5.sh` + ADR-004 + Runbook + Blameless Postmortem |
+| **Block 6** | **W16–W18** | **GitOps & LLMOps Bridge**<br>*(ต่อยอดจาก M1–M5)* | Local IDP & GitOps Delivery, Production ML/LLM Pipelines, End-to-End Evaluation & Service Catalog Workflows | • [CNOE idpbuilder (GitHub)](https://github.com/cnoe-io/idpbuilder) & [Docs](https://cnoe.io/docs/idpbuilder)<br>• [Made With ML](https://madewithml.com/)<br>• [DataTalks.Club MLOps Zoomcamp](https://github.com/DataTalksClub/mlops-zoomcamp) & [LLM Zoomcamp](https://github.com/DataTalksClub/llm-zoomcamp)<br>• [Linux Foundation](https://training.linuxfoundation.org/) (ค้นหา LFS169 GitOps & LFS142 Backstage) | ทดลอง GitOps/IDP workflow และเชื่อมต่อ LLMOps Eval เข้ากับโมเดลใน M3–M4 |
+| **Block 7** | **W19–W21** | [`chapters/07`](../chapters/07-cluster-training-kueue-dra-slurm.md)<br>[`labs/m7-cluster-training/`](../labs/m7-cluster-training/) | Batch Queueing บน K8s (`Kueue`), Dynamic Resource Allocation (`DRA`), Slurm Cluster Simulation & LLM Scaling Systems | • [Stanford CS336](https://github.com/stanford-cs336)<br>• [Kubernetes Kueue Docs](https://kueue.sigs.k8s.io/docs/)<br>• [Kubernetes DRA Docs](https://kubernetes.io/docs/concepts/scheduling-eviction/dynamic-resource-allocation/)<br>• [slurm-docker-cluster](https://github.com/giovtorres/slurm-docker-cluster) | `verify_m7.sh` ผ่าน + [`ADR-005`](../labs/m7-cluster-training/docs/adr-005-training-scheduling-kueue-dra-slurm.md) + Batch GPU Scheduling & DRA |
+| **Block 8** | **W22–W24** | [`chapters/06`](../chapters/06-capstone-siamshield-ai.md)<br>[`labs/m6-capstone-siamshield/`](../labs/m6-capstone-siamshield/) | Capstone `Project SiamShield AI`: Two-Tier (`tier-realtime` vs `tier-batch`), Design Doc, Two-Tier Optimization, Chaos Defense & 34 Interview Questions (Ch1–7) | • ทบทวน Unseen Drills บน [Killercoda](https://killercoda.com/) & [SadServers](https://sadservers.com/)<br>• ปิดงาน Portfolio ครบ 5 DoDs | **Milestone Gate 3:** `verify_capstone.sh --target workspace` ได้ **100/100** |
+
+---
+
+## 4. เช็กลิสต์ติดตามผลรายบล็อก (Static Pass vs Cluster + Workspace Pass)
+
+> **วิธีใช้:** ทำเครื่องหมาย `- [x]` เมื่อผ่านเกณฑ์ในแต่ละโหมด  
+> - **Static Pass:** รันบนเครื่องทุกสเปกได้ทันที (ไม่ต้องมี Docker/Kind/GPU) เพื่อตรวจโค้ด, YAML/Helm/HCL, Unit Tests และ Simulation  
+> - **Cluster + Workspace Pass:** รันเมื่อมีเครื่องมือครบ (`docker`, `kind`, `kubectl`, `helm`, `tofu`, `trivy`, `promtool`) และกรอกเอกสารใน Workspace เสร็จสมบูรณ์ (ห้ามคัดลอก `examples/` มาส่ง)
+
+### Block 1 (W1–W3): M1 Foundations & Linux Networking
+- **Static Pass:**
+  - [ ] รัน `python3 scripts/make check-env` และ `python3 scripts/make verify-structure` ผ่าน
+  - [ ] รัน `VERIFY_MODE=static bash labs/m1-foundations/verify_m1.sh` ผ่าน 100%
+- **Cluster + Workspace Pass:**
+  - [ ] รัน `VERIFY_MODE=cluster bash labs/m1-foundations/verify_m1.sh` (`tofu` + `trivy` + container build & `kind` deploy) ผ่าน 100%
+  - [ ] กรอก `labs/m1-foundations/docs/adr-001-container-and-model-cache-strategy.md` ครบถ้วน และฝึกจบ Easy scenarios (8–10 ด่าน) บน SadServers / iximiuz Labs
+
+### Block 2 (W4–W6): M2 Kubernetes & GPU Orchestration (Milestone Gate 1)
+- **Static Pass:**
+  - [ ] รัน `VERIFY_MODE=static bash labs/m2-k8s-gpu/verify_m2.sh` ผ่าน (รวม `test_vram_calculator.py`)
+- **Cluster + Workspace Pass:**
+  - [ ] รัน `VERIFY_MODE=cluster bash labs/m2-k8s-gpu/verify_m2.sh` (`helm lint/template` + deploy บน `ai-platform-local`) ผ่าน 100%
+  - [ ] กรอก `labs/m2-k8s-gpu/docs/adr-002-gpu-sharing-and-scheduling.md` และฝึก CKA/CKNE + SadServers Medium (5 ด่าน)
+
+### Block 3 (W7–W9): M3 vLLM V1 Serving & Optimization
+- **Static Pass:**
+  - [ ] รัน `VERIFY_MODE=static bash labs/m3-vllm/verify_m3.sh --target examples` และ `bash labs/m3-vllm/run_benchmark_suite.sh --simulate` ผ่าน
+- **Cluster + Workspace Pass:**
+  - [ ] รัน Benchmark จริง (`--local-cpu`, `--local-rtx4050`, หรือ Cloud L4) + `eval_thai_quality.py`
+  - [ ] กรอก `labs/m3-vllm/optimization-report-template.md` เองจน `bash labs/m3-vllm/verify_m3.sh --target workspace` ผ่าน 100%
+
+### Block 4 (W10–W12): M4 Enterprise AI Gateway & Governance (Milestone Gate 2)
+- **Static Pass:**
+  - [ ] รัน `VERIFY_MODE=static bash labs/m4-gateway/verify_m4.sh` ผ่าน 100% (14 Core docs + PDPA masking + `test_gateway_resilience.py`)
+- **Cluster + Workspace Pass:**
+  - [ ] รัน `VERIFY_MODE=cluster bash labs/m4-gateway/verify_m4.sh` (Deploy `litellm-gateway-svc`, `mock-vllm-server`, `redis-svc`, `postgres-svc` บน `ai-platform`) ผ่าน 100%
+  - [ ] กรอก `labs/m4-gateway/docs/adr-003-ai-gateway-and-inference-routing.md` และซ้อม Gateway API / NetworkPolicies บน Killercoda
+
+### Block 5 (W13–W15): M5 AI Observability, KEDA & SRE
+- **Static Pass:**
+  - [ ] รัน `VERIFY_MODE=static bash labs/m5-observability-sre/verify_m5.sh` ผ่าน 100% (Grafana 9 panels + Multi-window Burn-Rate + KEDA + Chaos sim)
+- **Cluster + Workspace Pass:**
+  - [ ] รัน `VERIFY_MODE=cluster bash labs/m5-observability-sre/verify_m5.sh` (`promtool check rules` + KEDA/ServiceMonitor validation) ผ่าน 100%
+  - [ ] ทบทวน/ปรับแต่ง Runbook, Postmortem และ `adr-004` พร้อมซ้อม Prometheus & Alerting บน Killercoda
+
+### Block 6 (W16–W18): GitOps & LLMOps Bridge
+- **Static Pass:**
+  - [ ] รัน `python3 scripts/make verify-static` ยืนยันว่าโครงสร้าง Repo และโมดูล M1–M5 ยังผ่าน 100% หลังทดลองแนวคิด GitOps/LLMOps
+- **Cluster + Workspace Pass:**
+  - [ ] ทดลอง Local IDP ด้วย CNOE `idpbuilder` และฝึก Pipeline/Eval จาก Made With ML & DataTalks.Club MLOps/LLM Zoomcamp
+
+### Block 7 (W19–W21): M7 AI Cluster Scheduling & Training ([`chapters/07`](../chapters/07-cluster-training-kueue-dra-slurm.md))
+- **Static Pass:**
+  - [ ] รัน `VERIFY_MODE=static bash labs/m7-cluster-training/verify_m7.sh` ผ่าน 100% (Kueue `ClusterQueue`/`LocalQueue`, DRA `DeviceClass`/`ResourceClaimTemplate`, Slurm-in-Docker configs)
+- **Cluster + Workspace Pass:**
+  - [ ] รัน `VERIFY_MODE=cluster bash labs/m7-cluster-training/verify_m7.sh` และทดลองจำลอง Slurm Cluster (`slurm-sim/`) หรือ Queueing & DRA concepts บนคลัสเตอร์ทดสอบ
+  - [ ] ทบทวน/กรอก [`labs/m7-cluster-training/docs/adr-005-training-scheduling-kueue-dra-slurm.md`](../labs/m7-cluster-training/docs/adr-005-training-scheduling-kueue-dra-slurm.md) เปรียบเทียบ Online Serving (`vLLM` + `KEDA`) กับ Batch Queueing (`Kueue` + `DRA` + `Slurm`)
+
+### Block 8 (W22–W24): M6 Capstone — Project SiamShield AI (Milestone Gate 3)
+- **Static Pass:**
+  - [ ] รัน `python3 scripts/make verify-static` ผ่าน 100% (`verify_capstone.sh --target examples` ได้ 100/100)
+- **Cluster + Workspace Pass:**
+  - [ ] กรอกเอกสาร Workspace ครบ 5 ไฟล์ (`design-doc.md`, `capstone-optimization-report.md`, `capstone-runbook.md`, `capstone-postmortem.md`, `interview-defense-guide.md`) โดยไม่เหลือ `<TODO>`
+  - [ ] รัน `VERIFY_MODE=cluster bash labs/m6-capstone-siamshield/verify_capstone.sh --target workspace` ได้คะแนน **100 / 100** (และไม่ติด Auto-Fail ทั้ง 3 ข้อ)
+  - [ ] ซ้อมรอบ Whiteboard System Design 45–60 นาที ด้วย [`docs/system-design-playbooks.md`](../docs/system-design-playbooks.md) และตรวจสอบหน้า Portfolio ภาษาอังกฤษ [`README.en.md`](../README.en.md) ก่อนยื่นสมัครงาน
+
+---
+
+## 5. แหล่งเรียนรู้และ Simulator ฟรีที่ผ่านการคัดกรอง (Verified URL Allowlist)
+
+| หมวดหมู่ / บล็อก | แหล่งเรียนรู้ / Simulator | URL ทางการ | ใช้ฝึกทักษะอะไร |
+| :--- | :--- | :--- | :--- |
+| **M1 (Block 1)** | iximiuz Labs | https://labs.iximiuz.com/ | Containers & Linux Networking |
+| **M1 (Block 1)** | SadServers (Easy) | https://sadservers.com/ | Linux Troubleshooting (Easy 8–10 scenarios) |
+| **M1 (Block 1)** | Linux Foundation (LFS101) | https://training.linuxfoundation.org/ | ค้นหา `LFS101` — Introduction to Linux |
+| **M2 (Block 2)** | Linux Foundation LFS158 | https://training.linuxfoundation.org/training/introduction-to-kubernetes/ | Introduction to Kubernetes |
+| **M2 (Block 2)** | Killercoda | https://killercoda.com/ | CKA & CKNE scenarios |
+| **M2 (Block 2)** | Kubernetes the Hard Way | https://github.com/kelseyhightower/kubernetes-the-hard-way | K8s Control Plane & Networking Internals |
+| **M2 (Block 2)** | SadServers (Medium) | https://sadservers.com/ | Linux/Service Incident Drills (Medium 5 scenarios) |
+| **M3 (Block 3)** | MIT 6.5940 EfficientML.ai | https://hanlab.mit.edu/course และ https://efficientml.ai | Quantization & LLM Deployment |
+| **M4 (Block 4)** | Killercoda | https://killercoda.com/ | Gateway API & NetworkPolicies |
+| **M4 (Block 4)** | NVIDIA AI Blueprints | https://github.com/NVIDIA-AI-Blueprints และ https://build.nvidia.com/blueprints | Enterprise AI Reference Architectures |
+| **M5 (Block 5)** | Linux Foundation (LFS148 / LFS144) | https://training.linuxfoundation.org/ | ค้นหา `LFS148` OpenTelemetry & `LFS144` Istio |
+| **M5 (Block 5)** | Killercoda | https://killercoda.com/ | Prometheus & Alerting |
+| **Bridge (Block 6)** | CNOE idpbuilder | https://github.com/cnoe-io/idpbuilder และ https://cnoe.io/docs/idpbuilder | Local Internal Developer Platform (IDP) & GitOps |
+| **Bridge (Block 6)** | Made With ML | https://madewithml.com/ | Production ML Systems & Engineering |
+| **Bridge (Block 6)** | DataTalks.Club | https://github.com/DataTalksClub/mlops-zoomcamp และ https://github.com/DataTalksClub/llm-zoomcamp | MLOps & LLM Engineering Zoomcamps |
+| **Bridge (Block 6)** | Linux Foundation (LFS169 / LFS142) | https://training.linuxfoundation.org/ | ค้นหา `LFS169` GitOps & `LFS142` Backstage |
+| **M7 (Block 7)** | Stanford CS336 | https://github.com/stanford-cs336 | Language Modeling from Scratch & Systems |
+| **M7 (Block 7)** | Kubernetes Kueue | https://kueue.sigs.k8s.io/docs/ | Job Queueing & Multi-Tenant Batch GPU |
+| **M7 (Block 7)** | Kubernetes DRA | https://kubernetes.io/docs/concepts/scheduling-eviction/dynamic-resource-allocation/ | Dynamic Resource Allocation for GPUs |
+| **M7 (Block 7)** | slurm-docker-cluster | https://github.com/giovtorres/slurm-docker-cluster | Local Slurm Cluster Simulation |
+
+---
+
+## ภาคผนวก ง: คู่มือออกแบบระบบระดับ High-Scale (System Design Playbooks)
+
+> **ภาคผนวก ง — High-Scale AI Infrastructure System Design Playbooks** ([`docs/system-design-playbooks.md`](../docs/system-design-playbooks.md))
+
+# High-Scale AI Infrastructure System Design Playbooks (45–60 Minute Whiteboard Guide)
+
+> **Target Roles & Organizations:** Mid-to-Senior AI Platform / AI Infrastructure Engineer interviews at **Agoda, SCBX / SCB DataX, KBTG, Sertis, LINE MAN Wongnai, True Digital, KTB/TTB, Amity, Grab, Shopee**, and **Remote Cloud-Native AI Teams**.  
+> **Companion Artifacts:** [`README.en.md`](../README.en.md) | [`PATHWAY_24_WEEKS.md`](../PATHWAY_24_WEEKS.md) | [`labs/m6-capstone-siamshield/examples/design-doc-sample.md`](../labs/m6-capstone-siamshield/examples/design-doc-sample.md)
+
+---
+
+## Part 0: 45-Minute Blank-Whiteboard Estimation Framework
+
+When handed a blank whiteboard and a prompt such as *"Design a multi-region LLM serving platform for 5,000 QPS"* or *"Design a PDPA-compliant enterprise RAG & agent platform"*, structure your 45 minutes into **five disciplined phases**:
+
+| Time Window | Phase | Concrete Deliverables on the Whiteboard |
+| :---: | :--- | :--- |
+| **0–5 min** | **1. Requirements & SLOs** | Clarify QPS (peak vs avg), input/output token distribution, `TTFT p95`, `ITL p95`, availability SLA (`99.9%`–`99.95%`), data residency / PDPA constraints, and cost ceiling (`$/1M tokens`). |
+| **5–15 min** | **2. Back-of-the-Envelope Math** | Compute total tokens/sec, Prefill FLOPs vs Decode memory-bandwidth saturation, KV-Cache bytes/token, GPU count + `N+1` failover headroom, and break-even utilization. |
+| **15–30 min** | **3. High-Level Architecture** | Draw Data Plane vs Control Plane: Edge/Anycast, AI Gateway (`LiteLLM` + `InferencePool` EPP), Exact/Semantic Cache, Serving Pool (`vLLM` V1), and Observability/Autoscaling (`DCGM` + `KEDA` / `Kueue`). |
+| **30–40 min** | **4. Deep-Dive Bottlenecks & Failure Modes** | Address KV-Cache preemption thrashing, head-of-line blocking, retry storms (`num_retries: 0`), Spot preemption, NVIDIA XID errors, and cross-region failover. |
+| **40–45 min** | **5. Trade-offs, FinOps & Observability** | Defend model compression (`AWQ`/`FP8`), Reserved + Spot + API spillover layering, and SLO multi-window burn-rate alerts. |
+
+### Hardware & Capacity Cheat-Sheet (Memorize for Whiteboard Math)
+| Accelerator / Interconnect | Memory & Bandwidth | Compute (FP8 / BF16) | Typical Whiteboard Role |
+| :--- | :--- | :--- | :--- |
+| **NVIDIA L4 (24GB)** | `24 GB GDDR6` / `300 GB/s` | `242 TFLOPS` FP8 / `121` BF16 | Cost-efficient 7B–8B AWQ/FP8 serving (`~$0.60–$0.85/hr`) |
+| **NVIDIA H100 SXM (80GB)** | `80 GB HBM3` / `3.35 TB/s` | `1,979 TFLOPS` FP8 / `989` BF16 | High-QPS 70B–405B serving & distributed training |
+| **NVLink (4th Gen, H100)** | `900 GB/s` bidirectional | Intra-node (`8× GPU`) | Tensor Parallelism (`TP=2..8`) AllReduce |
+| **InfiniBand / RoCEv2 (400GbE)** | `50 GB/s` per NIC | Inter-node fabric | Pipeline Parallelism (`PP`), Disaggregated KV transfer, RDMA |
+
+---
+
+## Case 1: Multi-Region High-QPS LLM Gateway & Hybrid FinOps (5,000+ QPS)
+
+### 1.1 Requirements & SLOs
+- **Traffic Profile:** `5,000 QPS` peak (`3,500 QPS` `tier-realtime` chat/copilot + `1,500 QPS` `tier-batch` summarization).
+- **Token Distribution:** Average `800` input tokens, `200` output tokens per request (total `1,000` tokens/req).
+- **Latency & Availability SLOs:** `TTFT p95 < 800 ms`, `ITL p95 < 30 ms`, `99.95%` availability across 2 regions (`ap-southeast-1` + `ap-southeast-2`).
+- **Compliance & Budget:** Thai PDPA PII masking (`<THAI_ID_REDACTED>`, `<THAI_PHONE_REDACTED>`) before caching or external spillover; blended unit cost `< $0.40 / 1M output tokens`.
+
+### 1.2 Back-of-the-Envelope Math (Worked Numerical Example)
+1. **Raw Token Throughput:**
+   $$\text{Total Output Throughput} = 5,000\text{ QPS} \times 200\text{ tokens/req} = \mathbf{1,000,000\text{ output tokens/sec}}$$
+   $$\text{Total Input Throughput} = 5,000\text{ QPS} \times 800\text{ tokens/req} = \mathbf{4,000,000\text{ input tokens/sec}}$$
+2. **Cache Offload (Exact Redis + Semantic Cache = 25% Hit Rate):**
+   $$\text{Origin Output Throughput} = 1,000,000 \times (1 - 0.25) = \mathbf{750,000\text{ output tokens/sec}}$$
+3. **GPU Fleet Sizing (using H100 80GB serving `Qwen2.5-72B-Instruct-FP8` or `Llama-3.1-70B-FP8` at `TP=2`, yielding ~`3,000 output tokens/sec` per 2-GPU replica within ITL `< 30 ms`):**
+   $$\text{Replicas Needed} = \frac{750,000}{3,000} = 250\text{ replicas} = \mathbf{500\text{ H100 GPUs}}$$
+   Adding `15%` N+1 headroom and rounding up to an **even GPU count per region** (required for `TP=2`): $500 \times 1.15 = 575 \rightarrow \mathbf{576\text{ H100 GPUs}}$ total (**`288` GPUs / `144` replicas per region** across 2 regions).
+4. **50% Regional Failover Proof (Surviving Full Loss of 1 Region):**
+   - Total origin demand (`750k` output tok/s) splits into `525,000` output tok/s `tier-realtime` (`3,500 QPS × 200 × 0.75`) and `225,000` output tok/s `tier-batch` (`1,500 QPS × 200 × 0.75`).
+   - If 1 region fails completely, the surviving region supplies $144 \times 3,000 = \mathbf{432,000\text{ output tok/s}}$.
+   - **Mitigation Math:** EPP (`priority: -10`) sheds `225,000` output tok/s of `tier-batch` (`HTTP 429`), leaving a `tier-realtime` deficit of $525,000 - 432,000 = \mathbf{93,000\text{ output tok/s}}$, which is absorbed by **Commercial API spillover + Spot autoscaling** (`93k` fits inside the `112.5k` spillover budget) with zero `tier-realtime` downtime!
+5. **Hybrid FinOps Capacity Layering & Blended Cost (`4:1` Input:Output API Billing):**
+   - **60% Reserved/Committed GPUs** (**`346` even GPUs** = `173` `TP=2` replicas at `\$2.10/hr/GPU` = `\$4.20/hr/replica`): steady baseline load. At `u=75%`: $\text{Cost}_{1\text{M, res}} = \frac{4.20 \times 10^6}{3,000 \times 3,600 \times 0.75} = \mathbf{\$0.519/1\text{M output}}$.
+   - **25% Spot GPUs** (**`144` GPUs** = `72` `TP=2` replicas at `\$1.15/hr/GPU` = `\$2.30/hr/replica`): daytime burst, protected by Checkpoint/Drain. At `u=75%`: $\text{Cost}_{1\text{M, spot}} = \mathbf{\$0.284/1\text{M output}}$.
+   - **15% Commercial API Spillover (`4:1` input:output ratio):** With `800` input + `200` output tokens per request (`4` input tokens per `1` output token), an API priced at `\$0.10/1M input` + `\$0.40/1M output` costs $4 \times \$0.10 + 1 \times \$0.40 = \mathbf{\$0.80 / 1\text{M output-equivalent}}$ (not just output-only!).
+   - **Blended Served Cost (after 25% Cache Offload):** Origin mix = `0.60 × $0.519 + 0.25 × $0.284 + 0.15 × $0.80 = $0.502/1M` origin output-equivalent; after `25%` cache offload, effective served cost = `0.75 × $0.502` = **`$0.377/1M` (`< $0.40/1M` SLO)**.
+
+### 1.3 Architecture Diagram
+
+```mermaid
+flowchart LR
+    Clients["Global Clients (5,000+ QPS)"] -->|"Anycast + GeoDNS"| Edge["Regional Ingress & WAF (TLS Termination)"]
+    Edge -->|"Pre-Call PDPA Masking"| GW["LiteLLM + K8s InferencePool EPP (2 Regions)"]
+    GW -->|"Lookup (Hash / Vector)"| Cache["Redis Exact Cache + Qdrant Semantic Cache (25% Hit)"]
+    Cache -->|"Cache Miss (75%)"| Router["Hybrid Capacity Router (Priority + Spillover)"]
+    Router -->|"60% Baseline"| ResPool["Reserved GPU Pool (vLLM V1 + APC)"]
+    Router -->|"25% Burst"| SpotPool["Spot GPU Pool (KEDA Scaled)"]
+    Router -->|"15% Peak Spillover"| ExtAPI["Commercial LLM API Fallback (Redacted Only)"]
+```
+
+### 1.4 Bottlenecks, Trade-offs & Interview Follow-up Questions
+- **Exact Cache vs Semantic Cache:** Exact cache (`Redis`, `< 5 ms`) has zero false positives once PDPA normalization is applied; Semantic Cache (`cosine >= 0.96`) risks returning wrong answers on subtle entity changes (e.g., different dates/amounts). **Mitigation:** Restrict Semantic Cache to FAQ/static intents and bypass it for transactional/SQL prompts.
+- **Retry Storm Amplification:** Retrying failed streams across 5,000 QPS multiplies traffic by $1 + r$. **Rule:** Set `num_retries: 0` at the gateway for streaming requests and fail over once on `stream_timeout` (`3.0s`) to the secondary pool or regional standby.
+- **Hot-Path Data Plane at `5,000 QPS` (Rust/Envoy vs Python LiteLLM):** Python-based `LiteLLM` proxies are ideal for low-to-medium QPS governance (`< 500–1,000 QPS`) and rapid virtual-key/guardrail prototyping, but become CPU/GIL-bound at `5,000 QPS` SSE streaming (requiring 20–30+ proxy pods and adding `5–15 ms` jitter). At `5,000+ QPS`, put **Envoy Gateway + Rust/Go `InferencePool` EPP** (e.g., Envoy AI Gateway / Rust proxy) directly on the hot data plane and keep Python services off the token-streaming path.
+- **Graceful Degradation Ladder:** (1) Shed `tier-batch` (`HTTP 429`) via EPP priority (`-10`) → (2) Route `tier-realtime` overflow to quantized 7B–8B model → (3) Spillover anonymized prompts to Commercial API.
+
+---
+
+## Case 2: Large Model Serving (70B–405B+) & Disaggregated Prefill/Decode
+
+### 2.1 Requirements & SLOs
+- **Models:** `Llama-3.1-70B-Instruct (FP8)` and `Llama-3.1-405B-Instruct (FP8)` with `32k–128k` context windows.
+- **Core Problem:** Long-prompt Prefill (`32k` tokens) is **Compute-Bound** and monopolizes GPU SMs for hundreds of milliseconds, causing severe **ITL spikes (`> 100 ms`)** for concurrent Decode users in a co-located engine.
+- **SLOs:** `TTFT p95 < 1.5 s` (at 16k prompt), `ITL p95 < 35 ms` (strictly isolated from prefill bursts).
+
+### 2.2 Back-of-the-Envelope Math (Worked Numerical Example)
+1. **Model Weights & Parallelism Sizing (FP8 = 1 Byte/param):**
+   - **70B FP8:** Weights = `70 GB`. A single H100 (`80 GB`) leaves only `~8 GB` for KV-Cache. Using **`TP=2`** on `2× H100` gives `160 GB` total VRAM → `160 - 70 - 6 (CUDA/Act) = 84 GB` KV-Cache pool.
+   - **405B FP8:** Weights = `405 GB`. Using **`TP=8`** on `1× 8-H100` node (`640 GB` total VRAM) leaves `640 - 405 - 25 = 210 GB` KV-Cache pool. (For `BF16` at `810 GB`, use `TP=8 × PP=2` across 2 nodes).
+2. **Why TP Stays Intra-Node (Unidirectional `450 GB/s` NVLink vs `50 GB/s` 400GbE RoCEv2):**
+   - Each Transformer layer in TP executes 2 Ring-`AllReduce` collectives (Attention + MLP) on FP16 (`2 B`) activations for batch $B = 32$ tokens, transferring $2 \cdot \frac{\text{TP}-1}{\text{TP}} \cdot (B \cdot H \cdot 2\text{ B})$ bytes per GPU over **unidirectional** link bandwidth (`450 GB/s` TX / `450 GB/s` RX on H100 NVLink — *never* double-count `900 GB/s` bidirectional):
+   - **`Llama-3.1-70B` at `TP=2` ($H = 8,192, L = 80$, `160` AllReduces/step):**
+     $$\text{Per AllReduce} = 2 \times \frac{1}{2} \times (32 \times 8,192 \times 2) = 0.524\text{ MB} \implies \mathbf{83.89\text{ MB/step}}$$
+     Over `450 GB/s` uni NVLink: **`0.19 ms`** (vs `1.68 ms` over `50 GB/s` 400GbE). *(At `70B TP=8`: `0.918 MB/AR` → `146.80 MB/step` → **`0.33 ms`** on `450 GB/s` uni NVLink vs `2.94 ms` on 400GbE.)*
+   - **`Llama-3.1-405B` at `TP=8` ($H = 16,384, L = 126$, `252` AllReduces/step):**
+     $$\text{Per AllReduce} = 2 \times \frac{7}{8} \times (32 \times 16,384 \times 2) = 1.835\text{ MB} \implies \mathbf{462.42\text{ MB/step}}$$
+     Over `450 GB/s` uni NVLink: **`1.03 ms`** (+ small kernel launch overhead); over `50 GB/s` 400GbE RoCEv2: **`9.25 ms`** + network jitter, consuming >25% of the `ITL < 35 ms` budget on communication alone! Therefore, **keep TP inside NVLink** and use **PP or DP across nodes**.
+3. **Disaggregated Prefill → Decode KV-Cache Transfer Budget:**
+   - For `Llama-3.1-70B` (GQA: $L=80, H_{kv}=8, D_h=128$, FP8 KV = 1B):
+     $$\text{KV}_{\text{bytes/token}} = 2 \times 80 \times 8 \times 128 \times 1\text{ B} = \mathbf{160\text{ KiB/token}}$$
+   - A `16,384`-token prompt produces $16,384 \times 160\text{ KiB} = \mathbf{2.5\text{ GiB}}$ of KV-Cache.
+   - Over `400GbE InfiniBand/RDMA` (`50 GB/s` = `46.5 GiB/s`): $\text{Transfer Time} = \frac{2.5}{46.5} \approx \mathbf{54\text{ ms}}$ (pipelined layer-by-layer via NIXL/RDMA, well within `TTFT < 1.5 s`, while Decode nodes never experience Prefill stalls).
+
+### 2.3 Architecture Diagram
+
+```mermaid
+flowchart LR
+    Client["Long-Context Client (32k Prompt)"] -->|"HTTP/gRPC"| EPP["K8s InferencePool EPP + llm-d Router"]
+    EPP -->|"1. Prefix-Aware Route"| Prefill["Prefill Pool (Compute-Bound H100s)"]
+    Prefill -->|"2. Layer-wise KV-Cache RDMA (NIXL / 400GbE)"| Decode["Decode Pool (Bandwidth-Bound H100s)"]
+    EPP -->|"3. Stream Assignment"| Decode
+    Decode -->|"4. Token Stream (ITL < 35ms)"| Client
+```
+
+### 2.4 Bottlenecks, Trade-offs & Interview Follow-up Questions
+- **When NOT to Disaggregate:** For short prompts (`< 1,000` tokens), co-located `vLLM` V1 **Unified Chunked Prefill** (`--max-num-batched-tokens 2048`) is simpler and avoids RDMA transfer overhead and idle Prefill/Decode pool imbalances.
+- **TP vs PP Trade-off:** `TP` minimizes single-request latency (great for `tier-realtime`) but requires NVLink; `PP` works over slower Ethernet/IB between nodes but introduces pipeline bubbles (`(PP - 1) / (M + PP - 1)`) unless micro-batching $M$ is large.
+- **Prefix Cache Affinity:** `llm-d` EPP (`inference.networking.k8s.io/v1`) routes requests sharing system prompts to the same Prefill worker to maximize APC hit rate before transferring only the delta KV blocks.
+
+---
+
+## Case 3: PDPA-Compliant Enterprise RAG & Secure Agent Platform
+
+### 3.1 Requirements & SLOs
+- **Corpus:** `10M` enterprise documents (Thai + English PDFs, policies, contracts), updated incrementally.
+- **Security & Compliance:** Strict **Row-Level ACL** (user only retrieves chunks they have RBAC/ABAC permission for), **zero PDPA PII leakage** (13-digit Thai National ID & phone masked before LLM/logs), and **isolated execution** for untrusted Agent-generated Python/SQL code.
+- **SLO:** End-to-end RAG first-token latency `p95 < 1.5 s`.
+
+### 3.2 Back-of-the-Envelope Math (Worked Numerical Example)
+1. **Vector Index & RAM Sizing:**
+   - `10M` docs × `5` chunks/doc = `50M` chunks.
+   - `1,024`-dim embeddings in `FP16` (`2 Bytes/dim`) = $1,024 \times 2 = 2\text{ KB/chunk}$.
+   - Raw vector size = $50\text{M} \times 2\text{ KB} = \mathbf{100\text{ GB}}$.
+   - With **HNSW** graph metadata (**`1.5× total`** = `+50%` graph overhead → `150 GB` for vectors + HNSW graph) + BM25 inverted index (`~30 GB`, using **Thai word-segmentation tokenizers** such as `PyThaiNLP`/`newmm` or ICU since Thai lacks whitespace word boundaries): Total RAM = $\mathbf{180\text{ GB}}$ → deploy **3 Vector DB shards × 64 GB RAM** (or `128 GB` each with replica HA).
+2. **End-to-End `1,500 ms` Latency Budget Breakdown:**
+   - Pre-call PDPA Masking (`PDPAPIIMasker` regex/NER): `5 ms`
+   - Query Embedding (batched BGE-M3 / multilingual): `25 ms`
+   - Hybrid Search (Dense HNSW + Sparse BM25 + **Pre-filter ACL**): `80 ms`
+   - Cross-Encoder Reranker (top-50 → top-5): `120 ms`
+   - Prompt Assembly + `vLLM` TTFT (with APC): `350 ms`
+   - **Total TTFT:** `580 ms` (leaves `> 900 ms` headroom inside `1.5 s` SLO).
+3. **Agent Tool Sandbox Density (`500` concurrent Python/SQL sandboxes):**
+   - **Firecracker MicroVM:** `~5 MB` VMM overhead + `128 MB` guest RAM = `133 MB/VM` → `500 × 133 MB = 66.5 GB RAM`, boot time `~125 ms` (hardware-virtualized KVM isolation).
+   - **gVisor (`runsc`):** `~15 MB` overhead + `64 MB` app RAM = `79 MB/pod` → `39.5 GB RAM` (user-space kernel syscall interception, native Kubernetes `runtimeClassName: gvisor`).
+
+### 3.3 Architecture Diagram
+
+```mermaid
+flowchart TD
+    Docs["Enterprise Docs (10M Thai/EN)"] -->|"Async Ingestion"| Ingest["OCR + Semantic Chunker + ACL Tagger"]
+    Ingest -->|"Dense + Sparse + ACL Metadata"| VDB["Sharded Hybrid Vector DB (HNSW + BM25)"]
+    User["Employee Query + JWT Claims"] -->|"Pre-Call Filter"| Masker["PDPA PII Masker (Thai ID / Phone Redacted)"]
+    Masker -->|"Embed + Pre-Filter ACL"| VDB
+    VDB -->|"Top-50 Chunks"| Rerank["Cross-Encoder Reranker (Top-5)"]
+    Rerank -->|"Grounded Prompt"| LLM["vLLM V1 Serving Pool"]
+    LLM -->|"Tool Call (Python / SQL)"| Sandbox["Firecracker MicroVM / gVisor Sandbox (No Egress)"]
+```
+
+### 3.4 Bottlenecks, Trade-offs & Interview Follow-up Questions
+- **Pre-Filtering vs Post-Filtering ACL & Revocation Latency:** Never use **Post-filtering** (fetch top-10, then drop unauthorized docs) because if a user lacks access to the top-10 matches, they get `0` results (recall collapse) and timing side-channels leak existence. Always use **Pre-filtering** (bitmap/inverted-index ACL filter evaluated during HNSW traversal). To prevent stale permissions when an employee leaves or changes roles (**ACL Revocation Latency**), tag chunks with opaque **Group/Role IDs** (not individual user IDs) and resolve active user→group memberships via a live IdP/Redis cache (`< 5 ms` lookup) at query time, paired with CDC metadata sync (`< 60 s`) for document-level re-classification.
+- **Thai BM25 Tokenization:** Standard whitespace BM25 fails on Thai text (`"ประกันสุขภาพคุ้มครองโรคร้ายแรง"` becomes 1 token). Index Thai fields with dictionary/CRF segmentation (`PyThaiNLP` `newmm` or Elasticsearch ICU/Thai analyzer) alongside multilingual dense embeddings (`BGE-M3`).
+- **Firecracker vs gVisor:** Choose **Firecracker MicroVM** when running arbitrary untrusted LLM-generated Python/bash code (strongest hypervisor boundary); choose **gVisor** when you need fast, native Kubernetes Pod semantics (`runtimeClassName: gvisor`) with minimal operational friction.
+- **Prompt Injection Defense:** Separate system instructions from retrieved chunks, disable internet egress (`NetworkPolicy` default-deny) inside the Agent Sandbox, and enforce read-only DB credentials with row limits.
+
+---
+
+## Case 4: Multi-Tenant GPU Cluster for Mixed Training & Inference
+
+### 4.1 Requirements & SLOs
+- **Cluster:** `128× GPU` shared fleet serving daytime **Online Inference** (`tier-realtime`) and 24/7 **Distributed Training / Eval Sweeps** (`training-team`, `research-team`).
+- **Targets:** Fleet GPU utilization `> 80%` (avoiding daytime-only idle waste), zero starvation for `tier-realtime`, and automated recovery from hardware faults (`NVIDIA XID` errors).
+
+### 4.2 Back-of-the-Envelope Math (Worked Numerical Example)
+1. **Kueue Cohort Quota & Borrowing Allocation (`128` GPUs):**
+   - Daytime peak: `80` GPUs pinned to `tier-realtime` (**Kueue-managed** `vLLM` Deployments + `KEDA`, so Kueue tracks both inference and training quota inside one shared `gpu-shared-cohort`), `48` GPUs for training (`training-team-cq` nominal `32` + `research-team-cq` nominal `16`). *(Note: unmanaged KEDA Deployments cannot lend quota back to Kueue; inference workloads must be admitted via Kueue's `Deployment`/`Pod` integration or a dedicated inference `ClusterQueue`.)*
+   - Nighttime off-peak: `tier-realtime` scales down from `80` → `32` GPUs, lending `48` idle GPUs to `gpu-shared-cohort` (`96` GPUs active for Training). When morning traffic rises, `Kueue` `reclaimWithinCohort: Any` preempts low-priority research jobs (`priority: 100`) within `60 s`.
+2. **Checkpoint I/O & Young-Daly Optimal Interval ($T_{\text{opt}}$):**
+   - Training a `70B` model with AdamW persists **`12 Bytes/param`** (`FP32` master weights `4 B` + first moment $m$ `4 B` + second moment $v$ `4 B`; gradients are zeroed at the step boundary and **not** written to disk):
+     $$\text{Checkpoint Size} = 70 \times 10^9 \times 12\text{ B} = \mathbf{0.84\text{ TB}}\text{ (}840\text{ GB)}$$
+   - Writing to **Parallel Lustre / S3 Express One Zone** at `20 GB/s`:
+     $$T_{\text{ckpt}} = \frac{840\text{ GB}}{20\text{ GB/s}} = \mathbf{42\text{ seconds}}$$
+   - With a 128-GPU cluster $\text{MTBF} = 12\text{ hours} = 43,200\text{ seconds}$:
+     $$T_{\text{opt}} = \sqrt{2 \cdot T_{\text{ckpt}} \cdot \text{MTBF}} = \sqrt{2 \times 42 \times 43,200} = \sqrt{3,628,800} = \mathbf{1,904.9\text{ s} \approx 31.8\text{ minutes}}$$
+   - Resulting **Effective Training Goodput ($\eta$)** (under standard Young-Daly `T_restart ≈ 0` approximation):
+     $$\eta = \frac{1,904.9}{1,904.9 + 42 + \frac{1,904.9^2}{2 \times 43,200}} = \frac{1,904.9}{1,904.9 + 42 + 42} = \frac{1,904.9}{1,988.9} = \mathbf{95.78\%}$$
+     *(Sensitivity note: including a realistic `T_restart = 300 s` node-replacement & reload penalty adds $(T_{\text{opt}} / \text{MTBF}) \times 300 \approx 13.2\text{ s}$ per cycle, lowering effective goodput slightly from `95.78%` to **`95.14%`**.)*
+
+### 4.3 Architecture Diagram
+
+```mermaid
+flowchart TD
+    InfReq["Daytime Online Inference"] -->|"KEDA Autoscaler"| InfPool["vLLM Inference Pool (32-80 GPUs)"]
+    TrainReq["Training & Eval Jobs"] -->|"Kueue Cohort + DRA"| TrainPool["Training Pool (48-96 GPUs)"]
+    InfPool --> Fleet["128x GPU Shared Cluster (NVLink + IB)"]
+    TrainPool --> Fleet
+    Fleet -->|"Async Checkpoints (20 GB/s)"| Storage["Lustre / S3 Express One Zone"]
+    Fleet -->|"DCGM + Kernel Logs"| NPD["Node Problem Detector (XID 48 / 79 / 94)"]
+    NPD -->|"Fatal XID Detected"| Drain["Auto Cordon & Drain -> Resume from Checkpoint"]
+```
+
+### 4.4 Bottlenecks, Trade-offs & Interview Follow-up Questions
+- **Handling NVIDIA XID Errors:**
+  - **Fatal XIDs** (`Xid 48`: Double-bit uncorrectable ECC error, `Xid 79`: GPU fallen off the bus, `Xid 94`: Contained ECC): trigger **Node Problem Detector** → `kubectl cordon` + `kubectl drain` (or Slurm `scontrol update NodeName=... State=DRAIN`) → reset/replace GPU node → auto-resume job from last checkpoint.
+  - **Silent Data Corruption (SDC):** Run periodic quick matrix-multiply checksums (DCGM diagnostic level 2/3) before admitting reclaimed nodes back to the pool.
+- **Kueue + DRA vs Slurm:** Use **Kubernetes + Kueue + DRA** (`resource.k8s.io/v1` GA on K8s 1.34+, with `v1beta1` compatibility on K8s 1.31–1.33) when sharing GPUs dynamically between Online Serving and Batch Training on one control plane; use **Slurm** when running dedicated multi-thousand-GPU pre-training clusters where HPC gang scheduling and `slurmdbd` accounting dominate.
+
+---
+

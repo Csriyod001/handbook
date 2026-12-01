@@ -9,6 +9,7 @@
 
 namespace: ai-platform
 replicaCount: 2
+inferencePool: "vllm-qwen-pool"
 
 image:
   repository: ai-inference-service

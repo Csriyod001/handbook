@@ -12,11 +12,15 @@ import zipfile
 from pathlib import Path
 
 REQUIRED_ARCHIVE_FILES = [
+    ".agent/rules/handbook-ssot.md",
     "index.html",
     "README.md",
+    "README.en.md",
     "SPEC_AND_STYLE_GUIDE.md",
+    "PATHWAY_24_WEEKS.md",
     "PORTABILITY_AND_QUICKSTART.md",
     "Makefile",
+    "docs/system-design-playbooks.md",
     "dist/AI_Infra_Interactive_Handbook.html",
     "dist/FULL_MANUSCRIPT.md",
     "dist/assets/tailwindcss.min.js",
@@ -27,6 +31,27 @@ REQUIRED_ARCHIVE_FILES = [
     "chapters/04-ai-gateway-governance.md",
     "chapters/05-observability-autoscaling-sre.md",
     "chapters/06-capstone-siamshield-ai.md",
+    "chapters/07-cluster-training-kueue-dra-slurm.md",
+    "labs/m4-gateway/verify_netpol_live.sh",
+    "labs/m4-gateway/k8s/kyverno-policies.yaml",
+    "labs/m4-gateway/k8s/litellm-ha-patch.yaml",
+    "labs/m5-observability-sre/otel-32gb-overlay/README.md",
+    "labs/m5-observability-sre/otel-32gb-overlay/tempo-lightweight.yaml",
+    "labs/m5-observability-sre/otel-32gb-overlay/otel-collector.yaml",
+    "labs/m5-observability-sre/otel-32gb-overlay/litellm-otel-patch.yaml",
+    "labs/m6-capstone-siamshield/gitops/README.md",
+    "labs/m6-capstone-siamshield/gitops/root-app.yaml",
+    "labs/m6-capstone-siamshield/gitops/apps/siamshield-core.yaml",
+    "labs/m6-capstone-siamshield/gitops/apps/siamshield-crds.yaml",
+    "labs/m6-capstone-siamshield/gitops/apps/siamshield-kyverno.yaml",
+    "labs/m6-capstone-siamshield/gitops/apps/siamshield-netpol.yaml",
+    "labs/m7-cluster-training/verify_m7.sh",
+    "labs/m7-cluster-training/kueue/queues.yaml",
+    "labs/m7-cluster-training/kueue/sample-jobs.yaml",
+    "labs/m7-cluster-training/dra/gpu-dra-example.yaml",
+    "labs/m7-cluster-training/slurm-sim/docker-compose.slurm.yml",
+    "labs/m7-cluster-training/slurm-sim/submit_mock_train.sbatch",
+    "labs/m7-cluster-training/docs/adr-005-training-scheduling-kueue-dra-slurm.md",
 ]
 
 
@@ -113,15 +138,23 @@ def smoke_test(archive_path: Path) -> int:
 
 def main() -> int:
     repo_root = Path(__file__).resolve().parent.parent
-    default_archive = repo_root / "dist" / "ai-infra-handbook-portable.tar.gz"
+    default_archives = [
+        repo_root / "dist" / "ai-infra-handbook-portable.tar.gz",
+        repo_root / "dist" / "ai-infra-handbook-portable.zip",
+    ]
 
     parser = argparse.ArgumentParser(description="Smoke-test portable handbook archive.")
     parser.add_argument("--archive", type=Path, help="Archive path (.tar.gz or .zip)")
     parser.add_argument("positional_archive", nargs="?", type=Path, help="Optional positional archive path")
     args = parser.parse_args()
 
-    target = args.archive or args.positional_archive or default_archive
-    return smoke_test(target)
+    explicit = args.archive or args.positional_archive
+    targets = [explicit] if explicit else default_archives
+    rc = 0
+    for target in targets:
+        if smoke_test(target) != 0:
+            rc = 1
+    return rc
 
 
 if __name__ == "__main__":

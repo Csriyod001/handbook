@@ -39,6 +39,7 @@ fi
 
 CHAPTER_FILE="${REPO_ROOT}/chapters/06-capstone-siamshield-ai.md"
 K8S_STACK="${SCRIPT_DIR}/k8s/siamshield-platform.yaml"
+K8S_MOCK="${SCRIPT_DIR}/k8s/siamshield-mock-backends.yaml"
 K8S_CRDS="${SCRIPT_DIR}/k8s/siamshield-crds.yaml"
 K8S_NETPOL="${REPO_ROOT}/labs/m4-gateway/k8s/network-policies.yaml"
 GITOPS_DIR="${SCRIPT_DIR}/gitops"
@@ -122,7 +123,7 @@ echo "[PASS] Chapter 6 textbook, starter templates, and target deliverables read
 # ------------------------------------------------------------------------------
 # DoD #1: Architecture Design Document (20 Points)
 # ------------------------------------------------------------------------------
-grep -q "299,593" "${DESIGN_DOC}"
+grep -q "258,773" "${DESIGN_DOC}"
 grep -q "27.1%" "${DESIGN_DOC}"
 grep -q "Decision 1:" "${DESIGN_DOC}"
 grep -q "Decision 2:" "${DESIGN_DOC}"
@@ -138,21 +139,21 @@ echo "[DoD #1 PASS] Architecture Design Doc verified (VRAM Math + Break-even 27.
 # ------------------------------------------------------------------------------
 # DoD #2: Reproducible Two-Tier Stack & Security/PDPA Guardrails (25 Points)
 # ------------------------------------------------------------------------------
-grep -q "hf-model-cache-pvc" "${K8S_STACK}"
-grep -q "/cache/huggingface" "${K8S_STACK}"
-grep -q "VLLM_CACHE_ROOT" "${K8S_STACK}"
-grep -q "terminationGracePeriodSeconds: 60" "${K8S_STACK}"
-grep -q "runAsUser: 10001" "${K8S_STACK}"
+grep -q "hf-model-cache-pvc" "${K8S_MOCK}"
+grep -q "/cache/huggingface" "${K8S_MOCK}"
+grep -q "VLLM_CACHE_ROOT" "${K8S_MOCK}"
+grep -q "terminationGracePeriodSeconds: 60" "${K8S_MOCK}"
+grep -q "runAsUser: 10001" "${K8S_MOCK}"
 grep -q "siamshield-tier-realtime" "${K8S_CRDS}"
 grep -q "siamshield-tier-batch" "${K8S_CRDS}"
 grep -q "vllm-keda-scaler" "${K8S_CRDS}"
 grep -q "kind: NetworkPolicy" "${K8S_NETPOL}"
-if grep -q "/root/\.cache/huggingface" "${K8S_STACK}"; then
-  echo "[FAIL] DoD #2: siamshield-platform.yaml must use /cache/huggingface, not /root/.cache/huggingface" >&2
+if grep -q "/root/\.cache/huggingface" "${K8S_STACK}" "${K8S_MOCK}"; then
+  echo "[FAIL] DoD #2: Capstone manifests must use /cache/huggingface, not /root/.cache/huggingface" >&2
   exit 1
 fi
 
-REPO_ROOT="${REPO_ROOT}" SIMULATOR="${SIMULATOR}" K8S_STACK="${K8S_STACK}" K8S_CRDS="${K8S_CRDS}" GITOPS_DIR="${GITOPS_DIR}" python3 - <<'PYEOF'
+REPO_ROOT="${REPO_ROOT}" SIMULATOR="${SIMULATOR}" K8S_STACK="${K8S_STACK}" K8S_MOCK="${K8S_MOCK}" K8S_CRDS="${K8S_CRDS}" GITOPS_DIR="${GITOPS_DIR}" python3 - <<'PYEOF'
 import ast
 import os
 import yaml
@@ -160,6 +161,7 @@ import yaml
 REPO_ROOT = os.environ["REPO_ROOT"]
 SIMULATOR = os.environ["SIMULATOR"]
 K8S_STACK = os.environ["K8S_STACK"]
+K8S_MOCK = os.environ["K8S_MOCK"]
 K8S_CRDS = os.environ["K8S_CRDS"]
 GITOPS_DIR = os.environ["GITOPS_DIR"]
 
@@ -175,26 +177,36 @@ with open(SIMULATOR, "r", encoding="utf-8") as f:
 
 with open(K8S_STACK, "r", encoding="utf-8") as f:
     docs = [d for d in yaml.safe_load_all(f) if d is not None]
-assert len(docs) == 15, f"Expected 15 Core K8s documents in siamshield-platform.yaml, got {len(docs)}"
+assert len(docs) == 10, f"Expected 10 pure Gateway/State K8s documents in siamshield-platform.yaml, got {len(docs)}"
 assert not any(d.get("kind") == "Secret" for d in docs), "Hardcoded Secret objects must NOT appear in siamshield-platform.yaml"
+assert not any(
+    d.get("kind") == "Deployment" and d["metadata"]["name"] in ("vllm-primary", "vllm-secondary")
+    for d in docs
+), "Mock vLLM Deployments must be decoupled into siamshield-mock-backends.yaml"
+
+with open(K8S_MOCK, "r", encoding="utf-8") as f:
+    mock_docs = [d for d in yaml.safe_load_all(f) if d is not None]
+assert len(mock_docs) == 6, f"Expected 6 Local Path A Mock documents in siamshield-mock-backends.yaml, got {len(mock_docs)}"
 
 with open(K8S_CRDS, "r", encoding="utf-8") as f:
     crd_docs = [d for d in yaml.safe_load_all(f) if d is not None]
 assert len(crd_docs) == 9, f"Expected 9 CRD/EPP/KEDA documents in siamshield-crds.yaml, got {len(crd_docs)}"
 
-for svc_name, expected_app in [
-    ("vllm-primary-svc", "vllm-serving"),
-    ("vllm-secondary-svc", "vllm-serving"),
-    ("litellm-gateway-svc", "litellm-gateway"),
-]:
-    svc = next(d for d in docs if d.get("kind") == "Service" and d["metadata"]["name"] == svc_name)
-    assert svc["metadata"].get("labels", {}).get("app") == expected_app, (
-        f"Service {svc_name} must carry label app={expected_app} for ServiceMonitor discovery"
+gw_svc = next(d for d in docs if d.get("kind") == "Service" and d["metadata"]["name"] == "litellm-gateway-svc")
+assert gw_svc["metadata"].get("labels", {}).get("app") == "litellm-gateway"
+
+for svc_name in ("vllm-primary-svc", "vllm-secondary-svc"):
+    svc = next(d for d in mock_docs if d.get("kind") == "Service" and d["metadata"]["name"] == svc_name)
+    assert svc["metadata"].get("labels", {}).get("app") == "vllm-serving", (
+        f"Service {svc_name} must carry label app=vllm-serving for ServiceMonitor discovery"
     )
 
-pvc = next(d for d in docs if d.get("kind") == "PersistentVolumeClaim" and d["metadata"]["name"] == "hf-model-cache-pvc")
+pv = next(d for d in mock_docs if d.get("kind") == "PersistentVolume" and d["metadata"]["name"] == "hf-model-cache-pv")
+assert "ReadWriteMany" in pv["spec"]["accessModes"]
+assert pv["spec"].get("storageClassName") == "manual"
+pvc = next(d for d in mock_docs if d.get("kind") == "PersistentVolumeClaim" and d["metadata"]["name"] == "hf-model-cache-pvc")
 assert "ReadWriteMany" in pvc["spec"]["accessModes"], "PVC must specify ReadWriteMany across Primary & Secondary"
-assert pvc["spec"].get("storageClassName") == "standard"
+assert pvc["spec"].get("storageClassName") == "manual"
 
 pg_pvc = next(d for d in docs if d.get("kind") == "PersistentVolumeClaim" and d["metadata"]["name"] == "postgres-data-pvc")
 assert "ReadWriteOnce" in pg_pvc["spec"]["accessModes"]
@@ -204,8 +216,8 @@ assert yaml.safe_load(cm["data"]["litellm_config.yaml"]) == m4_cfg, "Capstone Co
 assert cm["data"]["pdpa_guardrail.py"].strip() == m4_pdpa.strip(), "Capstone ConfigMap pdpa_guardrail.py drifted from M4"
 ast.parse(cm["data"]["pdpa_guardrail.py"], filename="capstone-configmap:pdpa_guardrail.py")
 
-vllm_primary = next(d for d in docs if d.get("kind") == "Deployment" and d["metadata"]["name"] == "vllm-primary")
-vllm_secondary = next(d for d in docs if d.get("kind") == "Deployment" and d["metadata"]["name"] == "vllm-secondary")
+vllm_primary = next(d for d in mock_docs if d.get("kind") == "Deployment" and d["metadata"]["name"] == "vllm-primary")
+vllm_secondary = next(d for d in mock_docs if d.get("kind") == "Deployment" and d["metadata"]["name"] == "vllm-secondary")
 assert vllm_primary["spec"]["template"]["metadata"]["labels"]["inference-pool"] == "vllm-qwen-pool"
 assert vllm_secondary["spec"]["template"]["metadata"]["labels"]["inference-pool"] == "vllm-qwen-pool-secondary"
 
@@ -225,12 +237,20 @@ for dep in (vllm_primary, vllm_secondary):
     assert c["startupProbe"]["httpGet"]["path"] == "/health"
     assert c["livenessProbe"]["httpGet"]["path"] == "/health"
 
-for req_dep in ["redis", "postgres", "litellm-gateway"]:
-    assert any(d.get("kind") == "Deployment" and d["metadata"]["name"] == req_dep for d in docs), f"Missing Deployment {req_dep}"
+redis_dep = next(d for d in docs if d.get("kind") == "Deployment" and d["metadata"]["name"] == "redis")
+redis_args = redis_dep["spec"]["template"]["spec"]["containers"][0].get("args", [])
+assert "--maxmemory" in redis_args and "96mb" in redis_args and "allkeys-lru" in redis_args
 
+pg_sts = next((d for d in docs if d.get("kind") == "StatefulSet" and d["metadata"]["name"] == "postgres"), None)
+assert pg_sts is not None, "postgres in siamshield-platform.yaml must be a StatefulSet"
+assert pg_sts["spec"]["serviceName"] == "postgres-svc"
+assert pg_sts["spec"]["podManagementPolicy"] == "OrderedReady"
+
+assert any(d.get("kind") == "Deployment" and d["metadata"]["name"] == "litellm-gateway" for d in docs)
 assert any(d.get("kind") == "Job" and d["metadata"]["name"] == "litellm-init-virtual-keys" for d in docs)
 assert any(d.get("kind") == "ServiceAccount" and d["metadata"]["name"] == "vllm-qwen-epp-sa" for d in crd_docs)
-assert any(d.get("kind") == "Role" and d["metadata"]["name"] == "vllm-qwen-epp-role" for d in crd_docs)
+epp_role = next(d for d in crd_docs if d.get("kind") == "Role" and d["metadata"]["name"] == "vllm-qwen-epp-role")
+assert any("inference.networking.x-k8s.io" in r.get("apiGroups", []) for r in epp_role["rules"])
 assert any(d.get("kind") == "RoleBinding" and d["metadata"]["name"] == "vllm-qwen-epp-binding" for d in crd_docs)
 
 epp_dep = next(d for d in crd_docs if d.get("kind") == "Deployment" and d["metadata"]["name"] == "vllm-qwen-epp")
@@ -243,13 +263,25 @@ assert "--pool-name=vllm-qwen-pool" in epp_container["args"]
 pool_doc = next(d for d in crd_docs if d.get("kind") == "InferencePool")
 assert pool_doc["apiVersion"] == "inference.networking.k8s.io/v1"
 obj_docs = [d for d in crd_docs if d.get("kind") == "InferenceObjective"]
-assert len(obj_docs) == 2 and all(d["apiVersion"] == "llm-d.ai/v1" for d in obj_docs)
-assert all("poolRefs" in d["spec"] and "criticality" not in d["spec"] and "modelName" not in d["spec"] for d in obj_docs)
+assert len(obj_docs) == 2 and all(d["apiVersion"] == "inference.networking.x-k8s.io/v1alpha2" for d in obj_docs)
+assert all(
+    "poolRef" in d["spec"] and "poolRefs" not in d["spec"] and "criticality" not in d["spec"] and "modelName" not in d["spec"]
+    for d in obj_docs
+), "Upstream GAIE v1.0.0 InferenceObjective (v1alpha2) must use singular spec.poolRef"
 rt_obj = next(d for d in obj_docs if "realtime" in d["metadata"]["name"])
 bt_obj = next(d for d in obj_docs if "batch" in d["metadata"]["name"])
 assert rt_obj["spec"]["priority"] > 0 and bt_obj["spec"]["priority"] < 0
 
 scaled = next(d for d in crd_docs if d.get("kind") == "ScaledObject")
+stab = (
+    scaled["spec"]
+    .get("advanced", {})
+    .get("horizontalPodAutoscalerConfig", {})
+    .get("behavior", {})
+    .get("scaleDown", {})
+    .get("stabilizationWindowSeconds")
+)
+assert stab == 300, f"Expected KEDA scaleDown.stabilizationWindowSeconds == 300, got {stab}"
 triggers = scaled["spec"]["triggers"]
 q_trig = next(t for t in triggers if "num_requests_waiting" in t["metadata"]["query"])
 kv_trig = next(t for t in triggers if "kv_cache_usage_perc" in t["metadata"]["query"])
@@ -315,7 +347,7 @@ fi
 python3 "${SIMULATOR}" > /dev/null
 pytest "${SIMULATOR}" -v
 SCORE=$((SCORE + 25))
-echo "[DoD #2 PASS] Unified K8s Stack (24 YAML docs + M4 ConfigMap/AST parity), Non-root UID 10001, /cache/huggingface PVC & Simulator verified: +25 pts"
+echo "[DoD #2 PASS] Decoupled K8s Stack (25 YAML docs: 10 Core Gateway/State + 6 Local Mock + 9 CRDs + M4 SSOT parity), Non-root UID 10001, static PV/PVC & Simulator verified: +25 pts"
 
 # ------------------------------------------------------------------------------
 # DoD #3: Measurable Two-Tier Optimization Report (20 Points)
@@ -362,8 +394,8 @@ grep -q "vllm:num_requests_waiting" "${RUNBOOK}"
 grep -q "terminationGracePeriodSeconds: 60" "${RUNBOOK}"
 grep -q "/cache/huggingface" "${RUNBOOK}"
 grep -q 'pod=~"vllm-primary-\.\*"' "${RUNBOOK}"
-if grep -qE "/root/\.cache/huggingface|X-LiteLLM-Fallback-Triggered" "${RUNBOOK}"; then
-  echo "[FAIL] DoD #4 (${RUNBOOK}) contains deprecated /root/.cache/huggingface or non-existent X-LiteLLM-Fallback-Triggered header" >&2
+if grep -qE "/root/\.cache/huggingface|X-LiteLLM-Fallback-Triggered|kubectl exec.*curl" "${RUNBOOK}"; then
+  echo "[FAIL] DoD #4 (${RUNBOOK}) contains deprecated /root/.cache/huggingface, non-existent X-LiteLLM-Fallback-Triggered, or kubectl exec ... curl" >&2
   exit 1
 fi
 grep -q "5 Whys" "${POSTMORTEM}"

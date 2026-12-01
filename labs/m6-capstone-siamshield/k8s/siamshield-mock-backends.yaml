@@ -1,0 +1,265 @@
+# ==============================================================================
+# Module 6 (M6 Capstone): Project SiamShield AI — Local Path A Mock Backends (6 Docs)
+# ==============================================================================
+# Decoupled from `siamshield-platform.yaml` so Cloud GPU (Path B) clusters running
+# real M2 Helm vLLM GPU Deployments NEVER overwrite GPU pods with `mock-vllm-server:1.0.0`
+# or hit single-node `local-path` RWX PVC binding failures.
+#
+# Apply this file ONLY on Path A (Local Kind CPU/Mock clusters):
+#   kubectl apply -f labs/m6-capstone-siamshield/k8s/siamshield-platform.yaml
+#   kubectl apply -f labs/m6-capstone-siamshield/k8s/siamshield-mock-backends.yaml
+#
+# Storage Note:
+#   Bundles a static `hostPath` PV (`hf-model-cache-pv`, `storageClassName: manual`,
+#   `ReadWriteMany`) bound to `hf-model-cache-pvc` so standalone Kind binds cleanly
+#   without hitting `local-path` ReadWriteOnce-only conflicts. On Cloud GPU Path B,
+#   provision `hf-model-cache-pvc` via an RWX CSI driver (AWS EFS / GCP Filestore / CephFS)
+#   or single-node RWO block storage via M2 Helm (`values-cloud-gpu-7b-awq.yaml`).
+# ==============================================================================
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: hf-model-cache-pv
+  labels:
+    app: vllm-serving
+    type: local-hostpath
+spec:
+  storageClassName: manual
+  capacity:
+    storage: 20Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  hostPath:
+    path: /tmp/hf-model-cache
+    type: DirectoryOrCreate
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: hf-model-cache-pvc
+  namespace: ai-platform
+spec:
+  storageClassName: manual
+  volumeName: hf-model-cache-pv
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 20Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm-primary
+  namespace: ai-platform
+  labels:
+    app: vllm-serving
+    role: primary
+    inference-pool: vllm-qwen-pool
+spec:
+  replicas: 1
+  # Cloud GPU note (0 spare GPUs without surge nodes): set maxSurge: 0, maxUnavailable: 1 (matches M2 values-cloud-gpu.yaml)
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  selector:
+    matchLabels:
+      app: vllm-serving
+      role: primary
+  template:
+    metadata:
+      labels:
+        app: vllm-serving
+        role: primary
+        inference-pool: vllm-qwen-pool
+    spec:
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+      containers:
+        - name: vllm-inference
+          image: mock-vllm-server:1.0.0
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          ports:
+            - containerPort: 8000
+              name: http
+          env:
+            - name: SERVER_ID
+              value: "vllm-primary-svc"
+            - name: MODEL_NAME
+              value: "Qwen/Qwen2.5-7B-Instruct-AWQ"
+            - name: HF_HOME
+              value: "/cache/huggingface"
+            - name: VLLM_CACHE_ROOT
+              value: "/tmp/vllm-cache"
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sh", "-c", "sleep 5"]
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8000
+            periodSeconds: 5
+            failureThreshold: 2
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            periodSeconds: 15
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "128Mi"
+          volumeMounts:
+            - name: hf-model-cache
+              mountPath: /cache/huggingface
+            - name: tmp-dir
+              mountPath: /tmp
+      volumes:
+        - name: hf-model-cache
+          persistentVolumeClaim:
+            claimName: hf-model-cache-pvc
+        - name: tmp-dir
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vllm-primary-svc
+  namespace: ai-platform
+  labels:
+    app: vllm-serving
+    role: primary
+spec:
+  selector:
+    app: vllm-serving
+    role: primary
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vllm-secondary
+  namespace: ai-platform
+  labels:
+    app: vllm-serving
+    role: secondary
+    inference-pool: vllm-qwen-pool-secondary
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vllm-serving
+      role: secondary
+  template:
+    metadata:
+      labels:
+        app: vllm-serving
+        role: secondary
+        inference-pool: vllm-qwen-pool-secondary
+    spec:
+      terminationGracePeriodSeconds: 60
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+      containers:
+        - name: vllm-inference
+          image: mock-vllm-server:1.0.0
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+          ports:
+            - containerPort: 8000
+              name: http
+          env:
+            - name: SERVER_ID
+              value: "vllm-secondary-svc"
+            - name: MODEL_NAME
+              value: "Qwen/Qwen2.5-7B-Instruct-AWQ"
+            - name: HF_HOME
+              value: "/cache/huggingface"
+            - name: VLLM_CACHE_ROOT
+              value: "/tmp/vllm-cache"
+          lifecycle:
+            preStop:
+              exec:
+                command: ["sh", "-c", "sleep 5"]
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 8000
+            periodSeconds: 5
+            failureThreshold: 2
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            periodSeconds: 15
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "64Mi"
+            limits:
+              cpu: "500m"
+              memory: "128Mi"
+          volumeMounts:
+            - name: hf-model-cache
+              mountPath: /cache/huggingface
+            - name: tmp-dir
+              mountPath: /tmp
+      volumes:
+        - name: hf-model-cache
+          persistentVolumeClaim:
+            claimName: hf-model-cache-pvc
+        - name: tmp-dir
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vllm-secondary-svc
+  namespace: ai-platform
+  labels:
+    app: vllm-serving
+    role: secondary
+spec:
+  selector:
+    app: vllm-serving
+    role: secondary
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000

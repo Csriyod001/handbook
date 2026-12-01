@@ -112,6 +112,72 @@ def test_pdpa_thai_id_and_phone_redaction() -> None:
     assert sanitized_msgs[1]["content"][1]["image_url"]["url"].endswith("0812345678.png")
 
 
+def test_pdpa_thai_contiguous_normalization_and_output_hook() -> None:
+    """Verifies MF-07: Thai contiguous IDs, Thai digits, zero-width chars, dashes, and output hook."""
+    # 1. Thai contiguous script without spaces (where `\b` previously failed)
+    masked_contig, count_contig = PDPAPIIMasker.mask_text("เลขบัตร1100701234561ครับ")
+    assert count_contig == 1
+    assert masked_contig == "เลขบัตร<THAI_ID_REDACTED>ครับ"
+
+    # 2. Thai numerals (๐-๙)
+    assert PDPAPIIMasker.validate_thai_id_checksum("๑-๑๐๐๗-๐๑๒๓๔-๕๖-๑") is True
+    masked_thai_digits, count_thai = PDPAPIIMasker.mask_text("รหัส ๑-๑๐๐๗-๐๑๒๓๔-๕๖-๑ ของลูกค้า")
+    assert count_thai == 1
+    assert masked_thai_digits == "รหัส <THAI_ID_REDACTED> ของลูกค้า"
+
+    # 3. Zero-width space obfuscation (\u200b)
+    masked_zw, count_zw = PDPAPIIMasker.mask_text("เลขบัตร 11007\u200b01234561 ครับ")
+    assert count_zw == 1
+    assert masked_zw == "เลขบัตร <THAI_ID_REDACTED> ครับ"
+
+    # 4. En-dash / Em-dash obfuscation (– —)
+    masked_dash, count_dash = PDPAPIIMasker.mask_text("ID: 1–1007—01234–56–1")
+    assert count_dash == 1
+    assert masked_dash == "ID: <THAI_ID_REDACTED>"
+
+    # 5. Non-streaming output redaction via async_post_call_success_hook (dict response)
+    req_data = {"metadata": {}}
+    dict_resp = {
+        "choices": [
+            {
+                "message": {
+                    "role": "assistant",
+                    "content": "ยืนยันเลขบัตร1100701234561ครับ และเบอร์ ๐๘๑-๒๓๔-๕๖๗๘",
+                }
+            }
+        ]
+    }
+    sanitized_dict = asyncio.run(
+        proxy_handler_instance.async_post_call_success_hook(req_data, None, dict_resp)
+    )
+    out_text = sanitized_dict["choices"][0]["message"]["content"]
+    assert "1100701234561" not in out_text
+    assert "<THAI_ID_REDACTED>" in out_text
+    assert "<THAI_PHONE_REDACTED>" in out_text
+    assert req_data["metadata"]["pdpa_output_redactions"] == 2
+
+    # 6. Non-streaming output redaction via async_post_call_success_hook (object response)
+    class _DummyMsg:
+        def __init__(self, content: str) -> None:
+            self.content = content
+
+    class _DummyChoice:
+        def __init__(self, content: str) -> None:
+            self.message = _DummyMsg(content)
+
+    class _DummyResponse:
+        def __init__(self, content: str) -> None:
+            self.choices = [_DummyChoice(content)]
+
+    obj_data = {"metadata": {}}
+    obj_resp = _DummyResponse("Citizen ๑-๑๐๐๗-๐๑๒๓๔-๕๖-๑ approved")
+    sanitized_obj = asyncio.run(
+        proxy_handler_instance.async_post_call_success_hook(obj_data, None, obj_resp)
+    )
+    assert sanitized_obj.choices[0].message.content == "Citizen <THAI_ID_REDACTED> approved"
+    assert obj_data["metadata"]["pdpa_output_redactions"] == 1
+
+
 def test_tenant_rate_limiting_http_429() -> None:
     """Verifies that batch-team receives HTTP 429 upon exceeding RPM quota while realtime-team is unaffected."""
     primary = MockVLLMServer(server_id="vllm-primary-svc", base_ttft_ms=1.0)

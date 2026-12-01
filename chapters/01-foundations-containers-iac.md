@@ -243,7 +243,7 @@ tests/test_main.py::test_readiness_probe_and_hf_home PASSED              [100%]
 
 #### ขั้นตอนที่ 3: สร้าง Production Container ด้วย Multi-stage `Dockerfile` + `uv` และทดสอบ Read-Only RootFS
 ในไฟล์ [`labs/m1-foundations/Dockerfile`](../labs/m1-foundations/Dockerfile) เราใช้เทคนิคสำคัญ 4 ข้อ:
-1. ใช้ `ghcr.io/astral-sh/uv:0.5-python3.12-bookworm-slim` ใน Stage แรก (`builder`) พร้อมตั้งค่า `UV_COMPILE_BYTECODE=1` และ `UV_LINK_MODE=copy`
+1. ใช้ `ghcr.io/astral-sh/uv:0.7-python3.12-bookworm-slim` ใน Stage แรก (`builder`) พร้อมตั้งค่า `UV_COMPILE_BYTECODE=1` และ `UV_LINK_MODE=copy`
 2. คัดลอกเฉพาะ `pyproject.toml` มาติดตั้งลง `/opt/venv` ก่อนคัดลอกโฟลเดอร์ `app/` เพื่อให้ Docker แคชเลเยอร์ของไลบรารีไว้ได้ 100% แม้จะแก้ไขโค้ดใน `app/main.py`
 3. ใน Stage ที่สอง (`runtime`) ใช้ Base Image ขนาดเล็ก `python:3.12-slim-bookworm` สร้างผู้ใช้ `appuser` (`UID 10001`), กำหนด `HF_HOME=/cache/huggingface` และ `VLLM_CACHE_ROOT=/tmp/vllm-cache` พร้อม `chown` ให้ `UID 10001` โดยไม่ต้องเปิดสิทธิ์ `/root`
 4. รันบนพอร์ต `8000` และติดแท็กอิมเมจเป็น `ai-inference-service:1.0.0` เพื่อให้เชื่อมต่อกับ Helm Chart ในบทที่ 2 ได้ตรงกัน 100%
@@ -309,7 +309,7 @@ docker rm -f ai-inference-test
 # โดย enable_cilium_cni = true (ค่าเริ่มต้น) จะปิด kindnetd (`disable_default_cni = true`) เพื่อรองรับ NetworkPolicy จริง
 cd labs/m1-foundations/infra
 tofu fmt -check
-tofu init -backend=false
+tofu init           # จำเป็นก่อนรัน tofu plan/apply (ใช้ tofu init -backend=false เฉพาะตอน validate ออฟไลน์ใน CI)
 tofu validate
 tofu plan -var="enable_cloud_gpu_node=false"
 
@@ -321,8 +321,9 @@ bash install-cilium.sh --dry-run
 # ให้สร้าง Namespaces และ hf-model-cache-pvc (หรือส่ง -var="kubeconfig_path=~/.kube/config" หากใช้ kind export kubeconfig)
 cd k8s-bootstrap
 tofu fmt -check
-tofu init -backend=false
+tofu init           # จำเป็นก่อนรัน tofu plan/apply (ใช้ -backend=false เฉพาะ validate ออฟไลน์)
 tofu validate
+# tofu plan -var="kubeconfig_path=../ai-platform-local-config"
 # tofu apply -var="kubeconfig_path=../ai-platform-local-config"
 ```
 
@@ -357,9 +358,19 @@ tofu destroy -auto-approve
 3. **การแก้ไขเชิงวิศวกรรม:** ผูก Volume ที่พาธ `/cache/huggingface` และตั้ง `ENV HF_HOME=/cache/huggingface` ให้ตรงกันทั้งใน `Dockerfile` และ Kubernetes Manifest (Helm `values.yaml`)
 
 ### 5.2 Chaos Drill #2: จำลอง Unbounded Traffic Spike และการป้องกันด้วย Load Shedding (`HTTP 429`)
-1. **วิธีจำลองความล้มเหลว:** สตาร์ทคอนเทนเนอร์ที่จำกัด `MAX_CONCURRENT_REQUESTS=4` แล้วจำลองการยิงคำขอเข้ามาพร้อมกัน **12 คำขอ** ด้วยสคริปต์ Python ด้านล่าง (นอกจากนี้ชุดทดสอบ `test_bounded_queue_load_shedding_429` ใน `tests/test_main.py` ยังตรวจกลไกเดียวกันนี้ด้วย):
+1. **วิธีจำลองความล้มเหลว:** สตาร์ทคอนเทนเนอร์โดยตั้งเวลาจำลองการประมวลผล `-e SIMULATED_INFERENCE_SEC=0.15` และจำกัด `-e MAX_CONCURRENT_REQUESTS=4` เพื่อให้คิวอิ่มตัวชัดเจน แล้วจำลองการยิงคำขอเข้ามาพร้อมกัน **12 คำขอ** ด้วยสคริปต์ Python ด้านล่าง (นอกจากนี้ชุดทดสอบ `test_bounded_queue_load_shedding_429` ใน `tests/test_main.py` ยังตรวจกลไกเดียวกันนี้ด้วย):
    ```bash
-   # จำลองโหลดพร้อมกัน 12 คำขอไปยังคอนเทนเนอร์ที่กำลังรันบน localhost:8000
+   # 1. สตาร์ทคอนเทนเนอร์พร้อมจำลอง latency 150ms และเพดาน concurrency = 4
+   docker run -d --name ai-inference-spike \
+     --user 10001:10001 --read-only \
+     --tmpfs /tmp:rw,noexec,nosuid,size=64m \
+     -v /tmp/ai-infra-hf-cache:/cache/huggingface:rw \
+     -e SIMULATED_INFERENCE_SEC=0.15 \
+     -e MAX_CONCURRENT_REQUESTS=4 \
+     -p 8000:8000 ai-inference-service:1.0.0
+   sleep 2
+
+   # 2. จำลองโหลดพร้อมกัน 12 คำขอไปยังคอนเทนเนอร์ที่กำลังรันบน localhost:8000
    python3 -c '
    import concurrent.futures, json, urllib.request, urllib.error
    def hit(i):
@@ -375,6 +386,9 @@ tofu destroy -auto-approve
        codes = list(ex.map(hit, range(12)))
    print("HTTP Statuses:", codes, "200s:", codes.count(200), "429s:", codes.count(429))
    '
+
+   # 3. ลบคอนเทนเนอร์หลังทดสอบเสร็จ
+   docker rm -f ai-inference-spike
    ```
 2. **อาการและการกู้คืน:**
    - คำขอ 4 รายการแรกเข้าประมวลผลทันทีและตอบกลับ `HTTP 200 OK`
@@ -401,6 +415,9 @@ tofu destroy -auto-approve
 2. เปิดใช้งาน Bounded Semaphore Queue ใน [`labs/m1-foundations/app/main.py`](../labs/m1-foundations/app/main.py)
 
 ### ขั้นที่ 4: Measure (ตารางเปรียบเทียบผลลัพธ์ Before vs After)
+
+> [!NOTE]
+> **Local Docker Reference:** ตัวเลขในตารางด้านล่างเป็นค่าอ้างอิงจากการทดสอบรัน `ai-inference-service` (FastAPI wrapper) บน Local Docker เพื่อเปรียบเทียบผลของ Multi-stage `uv` Build และ Bounded Semaphore Concurrency (ไม่ใช่ผลจาก vLLM GPU บน Cloud)
 
 | ตัวชี้วัดประสิทธิภาพ (Metric) | Baseline (`Dockerfile.baseline` + Unbounded) | Optimized (`Dockerfile` Multi-stage `uv` + Bounded Queue) | ผลการเปลี่ยนแปลง (Improvement) |
 | :--- | :---: | :---: | :---: |

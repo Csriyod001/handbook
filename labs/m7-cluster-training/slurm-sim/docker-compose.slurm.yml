@@ -13,7 +13,9 @@ services:
     image: giovtorres/slurm-docker-cluster:23.02.7
     container_name: m7-slurmctld
     hostname: slurmctld
-    command: ["slurmctld"]
+    # Run slurmctld in foreground with custom slurm.conf (accounting_storage/none)
+    # so local simulation does not hang waiting for slurmdbd/mysql.
+    command: ["slurmctld", "-D"]
     mem_limit: 512m
     environment:
       HF_HOME: /cache/huggingface
@@ -21,7 +23,9 @@ services:
     volumes:
       - etc_munge:/etc/munge
       - etc_slurm:/etc/slurm
+      - ./slurm.conf:/etc/slurm/slurm.conf:ro
       - slurm_jobdir:/data
+      - hf_cache:/cache/huggingface
       - ./submit_mock_train.sbatch:/data/submit_mock_train.sbatch:ro
     networks:
       - slurm-net
@@ -40,7 +44,9 @@ services:
     volumes:
       - etc_munge:/etc/munge
       - etc_slurm:/etc/slurm
+      - ./slurm.conf:/etc/slurm/slurm.conf:ro
       - slurm_jobdir:/data
+      - hf_cache:/cache/huggingface
     networks:
       - slurm-net
 
@@ -58,7 +64,9 @@ services:
     volumes:
       - etc_munge:/etc/munge
       - etc_slurm:/etc/slurm
+      - ./slurm.conf:/etc/slurm/slurm.conf:ro
       - slurm_jobdir:/data
+      - hf_cache:/cache/huggingface
     networks:
       - slurm-net
 
@@ -66,6 +74,7 @@ volumes:
   etc_munge:
   etc_slurm:
   slurm_jobdir:
+  hf_cache:
 
 networks:
   slurm-net:

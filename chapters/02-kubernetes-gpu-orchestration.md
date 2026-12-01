@@ -132,7 +132,7 @@ $$M_{\text{kv\_cache}} = M_{\text{kv\_per\_token}} \times S \times C$$
 ---
 
 #### ตัวอย่างการคำนวณจริงทีละบรรทัด: `meta-llama/Llama-3.1-8B-Instruct` บนการ์ด NVIDIA L4 (24GB VRAM)
-> **โจทย์:** ต้องการรันโมเดล `meta-llama/Llama-3.1-8B-Instruct` เพื่อรองรับผู้ใช้งานพร้อมกัน $C = 32$ คน ที่ความยาวข้อความ $S = 8,192$ tokens บนการ์ดจอ **NVIDIA L4 (24 GB VRAM)** จำนวน 1 ใบ จงคำนวณว่าจะรันด้วยความละเอียดแบบ **FP16** ได้หรือไม่? และถ้าเปลี่ยนเป็น **INT4-AWQ** พร้อมจำกัด $S = 4,096$ จะใช้ VRAM เท่าใด?
+> **โจทย์:** ต้องการรันโมเดล `meta-llama/Llama-3.1-8B-Instruct` เพื่อรองรับผู้ใช้งานพร้อมกัน $C = 32$ คน ที่ความยาวข้อความ $S = 8,192$ tokens บนการ์ดจอ **NVIDIA L4 (24 GB VRAM)** จำนวน 1 ใบ จงคำนวณว่าจะรันด้วยความละเอียดแบบ **FP16** ได้หรือไม่? และถ้าเปลี่ยนเป็น **INT4-AWQ** พร้อมจำกัด $S = 4,096$ และลด $C = 16$ จะใช้ VRAM เท่าใด?
 
 **ข้อมูลสถาปัตยกรรมของ `Llama-3.1-8B-Instruct` (จาก `config.json`):**
 - พารามิเตอร์รวม: $P = 8.03 \times 10^9$ พารามิเตอร์
@@ -169,9 +169,9 @@ $$M_{\text{kv\_cache}} = M_{\text{kv\_per\_token}} \times S \times C$$
 
 $$\text{Theoretical Min ITL (Batch=1)} \approx \frac{M_{\text{weights}}}{\text{Memory Bandwidth (GB/s)}}$$
 
-- **ตัวอย่างเปรียบเทียบการ์ด NVIDIA L4 (Memory Bandwidth $300\text{ GB/s}$) กับโมเดล 7B:**
-  - ถ้ารันแบบ **BF16 ($M_{\text{weights}} \approx 15\text{ GB}$):** เวลาต่ำสุดทางทฤษฎีในการอ่านโมเดล 1 รอบคือ $\frac{15\text{ GB}}{300\text{ GB/s}} = \mathbf{50\text{ ms/token}}$ (ได้สูงสุดไม่เกิน 20 tokens/s ต่อผู้ใช้!)
-  - ถ้าเปลี่ยนเป็น **INT4-AWQ ($M_{\text{weights}} \approx 4.5\text{ GB}$):** ข้อมูลที่ต้องดึงผ่านบัสหน่วยความจำลดลงเหลือ 4.5 GB ทำให้เวลาอ่านลดลงเหลือ $\frac{4.5\text{ GB}}{300\text{ GB/s}} = \mathbf{15\text{ ms/token}}$ (เร็วขึ้นกว่า 3 เท่าตัวทันที!)
+- **ตัวอย่างเปรียบเทียบการ์ด NVIDIA L4 (Memory Bandwidth $300\text{ GB/s}$) กับโมเดล `Qwen2.5-7B`:**
+  - ถ้ารันแบบ **BF16 ($M_{\text{weights}} \approx 15.24\text{ GB} = 14.19\text{ GiB}$):** เวลาต่ำสุดทางทฤษฎีในการอ่านโมเดล 1 รอบคือ $\frac{15.24\text{ GB}}{300\text{ GB/s}} = \mathbf{50.8\text{ ms/token}}$ (ได้สูงสุดไม่เกิน ~19.7 tokens/s ต่อผู้ใช้!)
+  - ถ้าเปลี่ยนเป็น **INT4-AWQ ($M_{\text{weights}} \approx 5.60\text{ GB} = 5.22\text{ GiB}$ รวม untied FP16 `embed_tokens` + `lm_head`):** ข้อมูลที่ต้องดึงผ่านบัสหน่วยความจำลดลงเหลือ 5.60 GB ทำให้เวลาอ่านลดลงเหลือ $\frac{5.60\text{ GB}}{300\text{ GB/s}} = \mathbf{18.67\text{ ms/token}}$ (เร็วขึ้น ~2.7 เท่าตัวทันที!)
 
 ---
 
@@ -232,16 +232,18 @@ test_vram_calculator.py::test_time_slicing_enforce_eager_savings PASSED  [100%]
 
 ============================== 5 passed in 0.01s ===============================
 
-============================================================================================
-  GPU VRAM Sizing & Capacity Report (Target GPU: NVIDIA L4 — 24.0 GB VRAM)
-============================================================================================
-Scenario                                 | Weights | KV-Cache | Overhead | Total VRAM | Fits L4?
---------------------------------------------------------------------------------------------
-Llama-3.1-8B (FP16, S=8192, C=32)        | 16.06GB |  34.36GB |   2.50GB |    52.92GB | NO (OOM)
-Qwen2.5-7B (BF16, S=8192, C=16)          | 15.23GB |   7.52GB |   2.50GB |    25.25GB | NO (OOM)
-Qwen2.5-7B-AWQ (INT4, S=4096, C=32)      |  4.42GB |   7.52GB |   2.50GB |    14.43GB | YES (Max C=64)
-4x Time-Sliced Qwen2.5-0.5B (Eager Mode) |  3.95GB |   0.81GB |   2.80GB |     7.56GB | YES (Max C=135/rep, 542 total)
-============================================================================================
+==================================================================================================
+  GPU VRAM Sizing & Capacity Report (Pure Binary GiB | L4 22.50 GiB ECC-Usable / 24.00 GiB Raw)
+==================================================================================================
+Scenario                                 |  Weights |  KV-Cache | Overhead | Total VRAM | Fits GPU?
+--------------------------------------------------------------------------------------------------
+Llama-3.1-8B (FP16, S=8192, C=32)        | 14.96GiB |  32.00GiB |  2.50GiB |   49.46GiB | NO (OOM)
+Qwen2.5-7B (BF16, S=8192, C=16)          | 14.19GiB |   7.00GiB |  2.50GiB |   23.69GiB | NO (OOM)
+Qwen2.5-7B-AWQ (INT4, S=4096, C=32)      |  5.22GiB |   7.00GiB |  2.50GiB |   14.72GiB | YES (Max C=59)
+Qwen2.5-7B (FP8 W+KV, S=4096, C=32)      |  8.11GiB |   3.50GiB |  2.50GiB |   14.11GiB | YES (Max C=92)
+Qwen2.5-3B-AWQ (RTX4050 6GiB, FP8 KV)    |  1.94GiB |   0.28GiB |  0.70GiB |    2.92GiB | YES (Max C=70)
+4x Time-Sliced Qwen2.5-0.5B (Eager Mode) |  3.68GiB |   0.75GiB |  2.80GiB |    7.23GiB | YES (Max C=122/rep, 488 total)
+==================================================================================================
 ```
 
 #### ขั้นตอนที่ 2: สร้างคลัสเตอร์ `ai-platform-local` และจำลอง GPU ด้วย `fake-gpu-operator`
@@ -362,11 +364,14 @@ vllmArgs:
 
 ### ขั้นที่ 4: Measure (ตารางเปรียบเทียบผลลัพธ์ Before vs After)
 
+> [!NOTE]
+> **Modeled / Simulated Reference (Rule 10 Transparency):** ตัวเลขในตารางนี้เป็นค่าอ้างอิงจากการคำนวณ `vram_calculator.py` (หน่วย Pure Binary `GiB` บน `22.50 GiB` ECC-usable L4) และ Local Kind Rolling Update Drill (`ai-inference-service:1.0.0`); บน Cloud GPU จริงเวลาสตาร์ทพอดจะรวม PyTorch/CUDA Graph initialization (`~35–75 วินาที`)
+
 | ตัวชี้วัดประสิทธิภาพ (Metric) | Baseline (No Sharing, No PVC Cache, No `preStop`) | Optimized (Time-Slicing 4x + `HF_HOME` PVC + `preStop` Hook) | ผลการเปลี่ยนแปลง (Improvement) |
 | :--- | :---: | :---: | :---: |
 | **จำนวนพอดบริการขนาดเล็กที่รันได้ต่อ 1 GPU** | `1 Pod / GPU` (3 พอดติดสถานะ `Pending`) | `4 Pods / GPU` (รันครบ `Running` 100%) | **ความหนาแน่นเพิ่มขึ้น 4 เท่า** |
-| **VRAM Overhead ต่อพอด (เมื่อรัน 4 พอด)** | `~2.4 GB / Pod` (เปิด CUDA Graph จน OOM) | `~0.7 GB / Pod` (ด้วย `--enforce-eager`) | **ประหยัด VRAM Overhead ลง 70.8%** |
-| **เวลาที่พอดใหม่พร้อมรับโหลดตอน Restart/Upgrade** | `68.5 วินาที` (ดาวน์โหลดโมเดลซ้ำ) | `9.2 วินาที` (อ่านจาก `hf-model-cache-pvc`) | **เร็วขึ้น 7.4 เท่า (ลดลง 86.6%)** |
+| **VRAM Overhead ต่อพอด (เมื่อรัน 4 พอด)** | `~2.20 GiB / Pod` (เปิด CUDA Graph จน OOM) | `~0.70 GiB / Pod` (ด้วย `--enforce-eager`) | **ประหยัด VRAM Overhead ลง 68.2%** |
+| **เวลาที่พอดใหม่พร้อมรับโหลดตอน Restart/Upgrade** | `68.5 วินาที` (ดาวน์โหลดโมเดลซ้ำ) | `9.2 วินาที` (อ่านจาก `hf-model-cache-pvc`; Mock/Local Wrapper, Cloud L4 ~35–75s) | **เร็วขึ้น 7.4 เท่า (ลดลง 86.6%)** |
 | **อัตราคำขอที่ล้มเหลว (`HTTP 502`) ระหว่าง Rolling Update** | `6.4%` (128 จาก 2,000 คำขอหลุด) | `0.0%` (0 คำขอหลุดจาก 2,000 คำขอ) | **Zero-Downtime Deployment 100%** |
 
 ### ขั้นที่ 5: Explain (คำอธิบายกลไกภายในว่าทำไมจึงเกิด `502 Bad Gateway` เมื่อไม่มี `preStop`)
@@ -428,23 +433,28 @@ vllmArgs:
 > **คำถาม:** *"ทำไมช่วง Prefill ของ LLM ถึงมักเป็น Compute-bound แต่ช่วง Decode ถึงเป็น Memory-bandwidth-bound? ความเข้าใจนี้ช่วยให้คุณเลือกใช้การ์ดจอระหว่าง L4, A10G และ A100 ได้คุ้มค่าขึ้นอย่างไร?"*
 
 #### เฉลยแนวทางการตอบระดับ Strong Mid-Level (Model Answer)
-- **หลักการทางฟิสิกส์ของชิปประมวลผล:**
-  - ในช่วง **Prefill** ระบบนำ Prompt ทั้งก้อนมาคูณเมทริกซ์พร้อมกัน (`GEMM`) ทำให้การดึงน้ำหนักโมเดลจาก VRAM 1 ครั้งสามารถนำไปคำนวณกับหลายพัน Tokens ได้พร้อมกัน (Arithmetic Intensity สูง) คอขวดจึงอยู่ที่ความเร็วของ Tensor Cores (FLOPS)
-  - ในช่วง **Decode** ระบบสร้างคำตอบทีละ 1 Token ต่อลำดับคำขอ จึงต้องดึงน้ำหนักโมเดลทั้งหมดจาก VRAM ผ่านบัสหน่วยความจำมาคำนวณซ้ำทุกครั้งที่ออก 1 Token (Arithmetic Intensity ต่ำมาก) คอขวดจึงอยู่ที่ **Memory Bandwidth (GB/s)**
+- **หลักการทางฟิสิกส์ของ Roofline Model และ Ridge Point (`403 FLOPs/Byte` บน NVIDIA L4):**
+  - จุดตัดระหว่าง Memory-Bound กับ Compute-Bound (**Arithmetic Intensity Ridge Point**) ของ **NVIDIA L4** คำนวณได้จาก $\frac{\text{FP16 Tensor Peak}}{\text{Memory Bandwidth}} = \frac{121\text{ TFLOPS}}{300\text{ GB/s}} \approx \mathbf{403\text{ FLOPs/Byte}}$
+  - ในช่วง **Prefill** ระบบนำ Prompt ทั้งก้อน (เช่น 2,048 tokens) มาคูณเมทริกซ์พร้อมกัน (`GEMM`) ทำให้การดึงน้ำหนักโมเดลจาก VRAM 1 ครั้งถูกนำไปคูณ-บวกกับหลายพัน Tokens พร้อมกัน (Arithmetic Intensity $\approx 2,048\text{ FLOPs/Byte} \gg 403$) คอขวดจึงอยู่ที่พลังคำนวณของ Tensor Cores (**Compute-Bound**)
+  - ในช่วง **Decode** ระบบสร้างคำตอบทีละ 1 Token ต่อลำดับคำขอ (`GEMV`) ต้องดึงน้ำหนักโมเดลทั้งหมดจาก VRAM มาคำนวณซ้ำทุกครั้งที่ออก 1 Token ที่ Batch=1 ค่า Arithmetic Intensity อยู่ที่เพียง `~1 FLOP/Byte` (FP16) หรือ `~4 FLOPs/Byte` (INT4) ซึ่งต่ำกว่า Ridge Point `403 FLOPs/Byte` มหาศาล คอขวดจึงอยู่ที่ **Memory Bandwidth (GB/s)** จนกว่า Batch Size จะสูงใกล้ระดับ `200–400` tokens/step
 - **การนำไปใช้เลือกการ์ดจอตามลักษณะงาน:**
-  - หากงานเป็น **Chatbot ที่ต้องการความเร็วในการพ่นตัวอักษร (ต่ำสุด ITL) สำหรับโมเดลขนาดกลาง (7B–8B Quantized):** การ์ด **NVIDIA L4 (24GB, Bandwidth 300 GB/s, มี FP8 Tensor Cores)** หรือ **A10G (24GB, Bandwidth 600 GB/s)** มีความคุ้มค่าราคาต่อประสิทธิภาพสูงสุดเมื่อทำ INT4/FP8 Quantization
+  - หากงานเป็น **Chatbot ที่ต้องการความเร็วในการพ่นตัวอักษร (ต่ำสุด ITL) สำหรับโมเดลขนาดกลาง (7B–8B Quantized):** การ์ด **NVIDIA L4 (24GB, `22.50 GiB` ECC-usable, Bandwidth `300 GB/s`, Ridge Point `403 FLOPs/Byte`, มี FP8 Tensor Cores)** หรือ **A10G (24GB, Bandwidth `600 GB/s`)** มีความคุ้มค่าราคาต่อประสิทธิภาพสูงสุดเมื่อทำ INT4-AWQ (`5.22 GiB` / `18.67 ms` floor) หรือ FP8 Quantization
   - หากงานเป็น **Long-Context RAG (Prompt ยาว 32k–128k tokens) หรือโมเดลขนาดใหญ่ (70B) ที่ต้องการ Concurrency สูงมาก:** จำเป็นต้องใช้การ์ดตระกูล **A100 (80GB HBM2e, Bandwidth ~2,000 GB/s)** หรือ **H100 (Bandwidth ~3,350 GB/s)** เพราะหน่วยความจำแบบ HBM มีแบนด์วิดท์สูงกว่า GDDR6 ของ L4 ถึง 6–10 เท่า
 
 ---
 
-### คำถามข้อที่ 3: ปัญหา CUDA Context & CUDA Graph Tax เมื่อทำ GPU Time-Slicing
-> **คำถาม:** *"ทำไมการรัน `vLLM` 4 โปรเซสแยกกันบน GPU ใบเดียวด้วย Time-Slicing ถึงกิน VRAM รวมมากกว่าการรัน 1 โปรเซสใหญ่? แฟล็ก `--enforce-eager` ช่วยประหยัด VRAM ในกรณีนี้ได้อย่างไร และต้องแลกด้วยอะไร?"*
+### คำถามข้อที่ 3: ปัญหา CUDA Context & CUDA Graph Tax เมื่อทำ GPU Time-Slicing และการเทียบกับ MIG / MPS
+> **คำถาม:** *"ทำไมการรัน `vLLM` 4 โปรเซสแยกกันบน GPU ใบเดียวด้วย Time-Slicing ถึงกิน VRAM รวมมากกว่าการรัน 1 โปรเซสใหญ่? แฟล็ก `--enforce-eager` ช่วยประหยัด VRAM ในกรณีนี้ได้อย่างไร และ Time-Slicing แตกต่างจาก MIG กับ CUDA MPS ในมุม Fault/Memory Isolation อย่างไร?"*
 
 #### เฉลยแนวทางการตอบระดับ Strong Mid-Level (Model Answer)
 - **สาเหตุที่กิน VRAM มากกว่า (Per-Process Memory Tax):**
-  เมื่อรัน 4 พอดแยกกันด้วย Time-Slicing ระบบปฏิบัติการและการ์ดจอจะมองเห็นเป็น 4 Linux Processes ที่แยกจากกันโดยสิ้นเชิง แต่ละโปรเซสจะต้องจองพื้นที่สำหรับ **CUDA Context + cuBLAS/cuDNN Kernels (~1.0–1.5 GB)** และในกรณีของ `vLLM` จะมีการจองพื้นที่สำหรับบันทึก **CUDA Graphs (~1.2–1.8 GB ต่อโปรเซส)** คูณ 4 โปรเซสเข้าไปทำให้สูญเสียพื้นที่ VRAM ไปกับการจัดการระบบถึง **8–12 GB** ก่อนที่จะได้เก็บ KV-Cache แม้แต่บล็อกเดียว!
+  เมื่อรัน 4 พอดแยกกันด้วย Time-Slicing ระบบปฏิบัติการและการ์ดจอจะมองเห็นเป็น 4 Linux Processes ที่แยกจากกันโดยสิ้นเชิง แต่ละโปรเซสจะต้องจองพื้นที่สำหรับ **CUDA Context + cuBLAS/cuDNN Kernels + CUDA Graphs** รวมประมาณ **`~2.20 GiB` ต่อโปรเซส** (คูณ 4 โปรเซส = `8.80 GiB` หายไปก่อนเก็บ KV-Cache แม้แต่บล็อกเดียว!)
 - **บทบาทของ `--enforce-eager` และสิ่งที่ต้องแลก (Trade-off):**
-  การใส่แฟล็ก `--enforce-eager` เป็นการสั่งให้ `vLLM` ปิดการสร้างและเก็บ CUDA Graphs แล้วส่งคำสั่ง Kernel ผ่าน CPU ของ PyTorch โดยตรง ช่วยคืนพื้นที่ VRAM ได้ถึง ~1.5 GB ต่อพอด (รวม 4 พอดประหยัดได้ ~6 GB) **สิ่งที่ต้องแลก** คือจะมี CPU Kernel Launch Overhead เพิ่มขึ้นเล็กน้อย ทำให้ความหน่วงต่อ Token (ITL) ช้าลงประมาณ 5–15% เมื่อเทียบกับการเปิด CUDA Graph ซึ่งยอมรับได้ในสภาพแวดล้อมที่มีการแชร์การ์ดจอสำหรับโมเดลขนาดเล็กหรือคลัสเตอร์ทดสอบ
+  การใส่แฟล็ก `--enforce-eager` สั่งให้ `vLLM` ปิดการบันทึก CUDA Graphs แล้วส่งคำสั่ง Kernel ผ่าน CPU ของ PyTorch โดยตรง ลด Overhead จาก `~2.20 GiB/pod` ลงเหลือ **`~0.70 GiB/pod`** (ลดลง `68.2%` รวม 4 พอดคืนพื้นที่กลับมา `6.00 GiB`) **สิ่งที่ต้องแลก** คือ CPU Kernel Launch Overhead เพิ่มขึ้นเล็กน้อย ทำให้ความหน่วงต่อ Token (ITL) ช้าลงราว `5–15%` ซึ่งคุ้มค่ามากในคลัสเตอร์ Dev/Staging หรือการแชร์การ์ด L4
+- **Trade-off เทียบกันทั้ง 3 กลไก (Time-Slicing vs MIG vs CUDA MPS):**
+  1. **Time-Slicing:** สลับคิวระดับ Software Context Switch ใช้ VRAM และ SMs ร่วมกัน — **ไม่มี Memory/Fault Isolation** (พอดหนึ่งใช้เกิน `--gpu-memory-utilization` ทำให้พอดอื่น OOM ได้ และเกิด Tail-Latency Jitter)
+  2. **Hardware MIG (A30/A100/H100/B200 เท่านั้น; ไม่มีบน L4):** แบ่ง SMs, L2 Cache, Memory Controllers และ Fault Domain **แยกขาดระดับซิลิคอน 100%** (1 Slice พังหรือ OOM ไม่กระทบ Slice ข้างเคียง) แต่ขนาด Slice ตายตัวและค่าเช่าการ์ดสูงกว่ามาก
+  3. **CUDA MPS (Multi-Process Service):** แชร์ CUDA Context ผ่าน MPS Daemon ทำให้รัน Kernel พร้อมกันบน SMs ได้โดยลด Context-Switch Latency แต่ทุก Client อยู่ภายใต้ **Shared GPU Fault Domain เดียวกัน** — หากพอดใดเกิด Illegal Memory Access หรือ Fatal GPU Fault จะทำให้ MPS Server ล่มและพอดเพื่อนบ้านทุกตัวบนการ์ดนั้นพังพร้อมกัน จึงไม่เหมาะกับ Untrusted Multi-Tenant Production
 
 ---
 
@@ -488,7 +498,7 @@ vllmArgs:
 - `verify_m2.sh` — สคริปต์ตรวจสอบความถูกต้องของ Module 2 (`VERIFY_MODE=static|cluster`) และ **Milestone Gate 1**
 
 ### 9.2 เกณฑ์ผ่าน (Pass Criteria Checklist)
-- [ ] คำนวณ VRAM sizing ด้วย `vram_calculator.py` และผ่านการทดสอบ `test_vram_calculator.py` ทุกกรณี (รวมถึงการยืนยันว่า `4× Time-Sliced Qwen2.5-0.5B` รองรับ `135 concurrent/rep` หรือ `542 aggregate` บน L4 1 ใบ และ `Qwen2.5-7B-AWQ (S=4096, C=32)` ใช้ `14.43 GB` / `Max C=64` บน L4 1 ใบตามโปรไฟล์ `values-cloud-gpu-7b-awq.yaml`)
+- [ ] คำนวณ VRAM sizing ด้วย `vram_calculator.py` และผ่านการทดสอบ `test_vram_calculator.py` ทุกกรณี (รวมถึงการยืนยันในหน่วย Pure Binary `GiB` บน `22.50 GiB` ECC-usable L4 ว่า `4× Time-Sliced Qwen2.5-0.5B` รองรับ `122 concurrent/rep` หรือ `488 total` บน L4 1 ใบ และ `Qwen2.5-7B-AWQ (S=4096, C=32)` ใช้ `14.72 GiB` (`5.22 GiB` weights) / `Max C=59` บน L4 1 ใบตามโปรไฟล์ `values-cloud-gpu-7b-awq.yaml`)
 - [ ] Helm chart `charts/ai-inference-service/` แยก 3 Probes (`startupProbe`, `readinessProbe`, `livenessProbe`), `preStop` sleep 5s, `PriorityClass`, และแชร์โวลุ่ม `HF_HOME=/cache/huggingface` ตรงกับบทที่ 1 (`createPvc: false` สำหรับ Kind และ `createPvc: true` + `ReadWriteOnce` สำหรับ Cloud VM)
 - [ ] `values-cloud-gpu.yaml` และ `values-cloud-gpu-7b-awq.yaml` ตั้งค่า `updateStrategy` (`maxSurge: 0`, `maxUnavailable: 1`) เพื่อหลีกเลี่ยง Zero-Spare-GPU RollingUpdate Deadlock, ปิด `PDB` อัตโนมัติเมื่อ `replicaCount == 1`, และตั้ง `fsGroup: 10001` อย่างปลอดภัย
 - [ ] ผ่านการตรวจสอบ **Milestone Gate 1 (`verify_m1.sh` + `verify_m2.sh`)** 100%

@@ -2,6 +2,19 @@
 # Module 4 (M4): Kubernetes Gateway API + Inference Extension Route & Monitor
 # Prerequisite: Gateway API CRDs + a Gateway controller supporting InferencePool
 # external processing (e.g., Envoy Gateway / kgateway) and Prometheus Operator CRDs.
+#
+# Routing Modes:
+#   - Local Direct Default (`litellm_config.yaml`): LiteLLM connects directly to
+#     `vllm-primary-svc:8000/v1` (Zero-CRD mode for 16GB local Kind).
+#   - GAIE EPP Overlay (`k8s/litellm-gaie-epp-overlay.yaml`): LiteLLM sends traffic
+#     to `http://ai-inference-gateway.ai-platform.svc.cluster.local:8080/v1` with
+#     `x-gateway-inference-objective` headers so Envoy + EPP enforce priority
+#     (`qwen-tier-realtime` 100 vs `qwen-tier-batch` -10) and KV-cache-aware routing.
+#
+# Double-Proxy Latency/Throughput Trade-off:
+#   Chaining LiteLLM -> Envoy Gateway -> EPP -> vLLM adds ~1-2 ms p95 hop overhead.
+#   For >1,000 QPS production workloads, scale LiteLLM horizontally or move hot-path
+#   auth/rate-limiting to Envoy `ext_authz`/Rust while retaining LiteLLM for control plane.
 # ==============================================================================
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway

@@ -11,7 +11,7 @@
    - `labs/m6-capstone-siamshield/docs/runbooks/capstone-runbook.md`
    - `labs/m6-capstone-siamshield/docs/postmortems/capstone-postmortem.md`
 4. **ห้ามทำ Core Zero-CRD Manifest พัง Parity:**
-   - คงจำนวนเอกสารของ `labs/m4-gateway/k8s/gateway-stack.yaml` (14 docs) และ `labs/m6-capstone-siamshield/k8s/siamshield-platform.yaml` (15 docs) ไว้ตามเดิม
+   - คงจำนวนเอกสารของ `labs/m4-gateway/k8s/gateway-stack.yaml` (14 docs) และชุด decoupled ของ Capstone คือ `labs/m6-capstone-siamshield/k8s/siamshield-platform.yaml` (10 docs: Gateway/State stack) + `labs/m6-capstone-siamshield/k8s/siamshield-mock-backends.yaml` (6 docs: Local Path A Mock vLLM + PV/PVC) ไว้ตามเดิม
    - คอนฟิกที่ต้องใช้ CRD ใหม่ (Kyverno, Argo CD, Kueue, DRA) หรือ Overlay สำหรับเครื่อง 32GB (OTel/Tempo) ต้องแยกเป็นไฟล์/โฟลเดอร์ใหม่เสมอ เพื่อรักษาเส้นทาง `No-GPU Local Path ($0 — 16GB RAM Safe)`
 5. **URL Integrity:** ใช้เฉพาะ Official URLs ที่ระบุใน Prompt ห้ามเดาหรือสร้าง deep-link ขึ้นมาเอง
 6. **Planning & Verification Gate:**

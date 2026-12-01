@@ -1,0 +1,105 @@
+# ==============================================================================
+# Module 4 (M4) Optional GAIE v1.0.0 EPP Routing Overlay (`litellm-gaie-epp-overlay.yaml`)
+# ==============================================================================
+# Switches `qwen2.5-7b` and `qwen2.5-7b-batch` from Zero-CRD Local Direct Mode
+# (`vllm-primary-svc:8000/v1`) to Kubernetes Gateway API Inference Extension (GAIE v1.0.0)
+# via `http://ai-inference-gateway.ai-platform.svc.cluster.local:8080/v1`.
+#
+# Per-tier `x-gateway-inference-objective` headers allow the Endpoint Picker (EPP v1.0.0)
+# to discriminate `InferenceObjective` priorities (`qwen-tier-realtime` priority: 100 vs
+# `qwen-tier-batch` priority: -10), while `qwen2.5-7b-secondary` stays pinned to the
+# isolated warm-standby DR Service (`vllm-secondary-svc:8000/v1`).
+#
+# Usage (preserves `pdpa_guardrail.py` in `ConfigMap/litellm-config`):
+#   kubectl apply -f labs/m4-gateway/k8s/inference-extension-v1.yaml
+#   kubectl apply -f labs/m4-gateway/k8s/gateway-api-route.yaml
+#   kubectl patch configmap litellm-config -n ai-platform \
+#     --patch-file labs/m4-gateway/k8s/litellm-gaie-epp-overlay.yaml
+#   kubectl rollout restart deployment/litellm-gateway -n ai-platform
+#
+# Double-Proxy Trade-off:
+#   LiteLLM (Python/FastAPI) -> Envoy Gateway -> EPP gRPC -> vLLM adds ~1-2 ms p95 hop
+#   latency. Single-replica LiteLLM comfortably handles ~150-400 RPS; for >1,000 QPS
+#   production clusters, scale LiteLLM horizontally behind HPA or offload hot-path auth/
+#   rate-limiting directly to Envoy `ext_authz` / Rust data-plane plugins.
+# ==============================================================================
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: litellm-config
+  namespace: ai-platform
+data:
+  litellm_config.yaml: |
+    model_list:
+      - model_name: qwen2.5-7b
+        litellm_params:
+          model: openai/Qwen/Qwen2.5-7B-Instruct-AWQ
+          api_base: http://ai-inference-gateway.ai-platform.svc.cluster.local:8080/v1
+          api_key: "os.environ/VLLM_API_KEY"
+          extra_headers:
+            x-gateway-inference-objective: "qwen-tier-realtime"
+          rpm: 120
+          tpm: 250000
+          timeout: 10.0
+          stream_timeout: 3.0
+        model_info:
+          id: "primary-vllm-pool"
+          tier: "production-primary"
+      - model_name: qwen2.5-7b-secondary
+        litellm_params:
+          model: openai/Qwen/Qwen2.5-7B-Instruct-AWQ
+          api_base: http://vllm-secondary-svc.ai-platform.svc.cluster.local:8000/v1
+          api_key: "os.environ/VLLM_API_KEY"
+          extra_headers:
+            x-gateway-inference-objective: "qwen-tier-realtime"
+          rpm: 120
+          tpm: 250000
+          timeout: 10.0
+          stream_timeout: 3.0
+        model_info:
+          id: "secondary-vllm-pool"
+          tier: "production-fallback"
+      - model_name: qwen2.5-7b-batch
+        litellm_params:
+          model: openai/Qwen/Qwen2.5-7B-Instruct-AWQ
+          api_base: http://ai-inference-gateway.ai-platform.svc.cluster.local:8080/v1
+          api_key: "os.environ/VLLM_API_KEY"
+          extra_headers:
+            x-gateway-inference-objective: "qwen-tier-batch"
+          rpm: 10
+          tpm: 25000
+          timeout: 10.0
+          stream_timeout: 3.0
+        model_info:
+          id: "batch-vllm-pool"
+          tier: "batch-throttled"
+    router_settings:
+      routing_strategy: "least-busy"
+      num_retries: 0
+      timeout: 10.0
+      stream_timeout: 3.0
+      allowed_fails: 3
+      cooldown_time: 30
+      fallbacks:
+        - {"qwen2.5-7b": ["qwen2.5-7b-secondary"]}
+        - {"qwen2.5-7b-batch": ["qwen2.5-7b-secondary"]}
+      redis_host: "redis-svc.ai-platform.svc.cluster.local"
+      redis_port: 6379
+    litellm_settings:
+      drop_params: true
+      cache: true
+      cache_params:
+        type: "redis"
+        host: "redis-svc.ai-platform.svc.cluster.local"
+        port: 6379
+        ttl: 600
+        socket_timeout: 2.0
+        redis_startup_check: false
+      success_callback: ["prometheus"]
+      failure_callback: ["prometheus"]
+      callbacks: ["pdpa_guardrail.proxy_handler_instance"]
+    general_settings:
+      master_key: "os.environ/LITELLM_MASTER_KEY"
+      database_url: "os.environ/DATABASE_URL"
+      store_model_in_db: true
+      require_auth_for_metrics_endpoint: false

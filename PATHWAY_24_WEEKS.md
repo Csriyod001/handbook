@@ -21,8 +21,8 @@
 
 | ช่วงเวลา / กิจกรรม | สัดส่วนเวลา | กิจกรรมหลัก | เป้าหมายเชิงผลลัพธ์ |
 | :--- | :---: | :--- | :--- |
-| **1. Theory & Engineering Math** | 3–4 ชม. | อ่านบทเรียนใน `chapters/00–06` + ทบทวนสมการ VRAM, Little's Law, Roofline, PromQL | เข้าใจ **"Why"** และคำนวณ Sizing ด้วยมือได้ |
-| **2. Repo Hands-On Labs** | 5–6 ชม. | ลงมือทำโค้ดและ Manifests ใน `labs/m1`–`labs/m6` + รัน `Static` / `Cluster` verification | สร้างชิ้นงานจริงใน Git Portfolio |
+| **1. Theory & Engineering Math** | 3–4 ชม. | อ่านบทเรียนใน `chapters/00–07` + ทบทวนสมการ VRAM, Little's Law, Roofline, PromQL | เข้าใจ **"Why"** และคำนวณ Sizing ด้วยมือได้ |
+| **2. Repo Hands-On Labs** | 5–6 ชม. | ลงมือทำโค้ดและ Manifests ใน `labs/m1`–`labs/m7` + รัน `Static` / `Cluster` verification | สร้างชิ้นงานจริงใน Git Portfolio |
 | **3. External Unseen Drills** | 2–3 ชม. | ฝึกโจทย์นอกบทเรียนบน Simulator ฟรี (iximiuz, SadServers, Killercoda, MIT EfficientML, NVIDIA Blueprints) | แก้ปัญหาหน้างานที่ไม่เคยเห็นมาก่อน (Unseen Scenarios) |
 | **4. Docs, ADR & Verification** | 2 ชม. | เขียน ADR / Runbook / Postmortem / Optimization Report และรัน `python3 scripts/make verify-static` | ปิดสัปดาห์ด้วยหลักฐานที่ตรวจสอบได้ (Verifiable Artifacts) |
 
@@ -38,8 +38,8 @@
 | **Block 4** | **W10–W12** | [`chapters/04`](./chapters/04-ai-gateway-governance.md)<br>[`labs/m4-gateway/`](./labs/m4-gateway/) | LiteLLM Proxy, Virtual Keys & TPM/RPM, Redis Cache, `num_retries: 0` + Fallback, PDPA 13-Digit Masking, Gateway API Inference Extension (`InferencePool` v1 / EPP) | • [Killercoda](https://killercoda.com/) (Gateway API & NetworkPolicies)<br>• [NVIDIA AI Blueprints (GitHub)](https://github.com/NVIDIA-AI-Blueprints)<br>• [NVIDIA Build Blueprints](https://build.nvidia.com/blueprints) | **Milestone Gate 2:** `verify_m4.sh` + `test_gateway_resilience.py` + ADR-003 |
 | **Block 5** | **W13–W15** | [`chapters/05`](./chapters/05-observability-autoscaling-sre.md)<br>[`labs/m5-observability-sre/`](./labs/m5-observability-sre/) | Prometheus, Grafana (9 Panels), DCGM & `vLLM` V1 Metrics, Multi-Window Burn-Rate Alerts, KEDA `ScaledObject`, Chaos Drill, Runbook & Postmortem | • [Linux Foundation](https://training.linuxfoundation.org/) (ค้นหา LFS148 OpenTelemetry & LFS144 Istio)<br>• [Killercoda](https://killercoda.com/) (Prometheus & Alerting) | `verify_m5.sh` + ADR-004 + Runbook + Blameless Postmortem |
 | **Block 6** | **W16–W18** | **GitOps & LLMOps Bridge**<br>*(ต่อยอดจาก M1–M5)* | Local IDP & GitOps Delivery, Production ML/LLM Pipelines, End-to-End Evaluation & Service Catalog Workflows | • [CNOE idpbuilder (GitHub)](https://github.com/cnoe-io/idpbuilder) & [Docs](https://cnoe.io/docs/idpbuilder)<br>• [Made With ML](https://madewithml.com/)<br>• [DataTalks.Club MLOps Zoomcamp](https://github.com/DataTalksClub/mlops-zoomcamp) & [LLM Zoomcamp](https://github.com/DataTalksClub/llm-zoomcamp)<br>• [Linux Foundation](https://training.linuxfoundation.org/) (ค้นหา LFS169 GitOps & LFS142 Backstage) | ทดลอง GitOps/IDP workflow และเชื่อมต่อ LLMOps Eval เข้ากับโมเดลใน M3–M4 |
-| **Block 7** | **W19–W21** | **M7 Track Preview: Training & Batch GPU**<br>*(เตรียมพร้อมระดับ Advanced)* | Batch Queueing บน K8s (`Kueue`), Dynamic Resource Allocation (`DRA`), Slurm Cluster Simulation & LLM Scaling Systems | • [Stanford CS336](https://github.com/stanford-cs336)<br>• [Kubernetes Kueue Docs](https://kueue.sigs.k8s.io/docs/)<br>• [Kubernetes DRA Docs](https://kubernetes.io/docs/concepts/scheduling-eviction/dynamic-resource-allocation/)<br>• [slurm-docker-cluster](https://github.com/giovtorres/slurm-docker-cluster) | เข้าใจสถาปัตยกรรม Batch GPU Scheduling, DRA และ Multi-Node Training |
-| **Block 8** | **W22–W24** | [`chapters/06`](./chapters/06-capstone-siamshield-ai.md)<br>[`labs/m6-capstone-siamshield/`](./labs/m6-capstone-siamshield/) | Capstone `Project SiamShield AI`: Two-Tier (`tier-realtime` vs `tier-batch`), Design Doc, Two-Tier Optimization, Chaos Defense & 29 Interview Questions | • ทบทวน Unseen Drills บน [Killercoda](https://killercoda.com/) & [SadServers](https://sadservers.com/)<br>• ปิดงาน Portfolio ครบ 5 DoDs | **Milestone Gate 3:** `verify_capstone.sh --target workspace` ได้ **100/100** |
+| **Block 7** | **W19–W21** | [`chapters/07`](./chapters/07-cluster-training-kueue-dra-slurm.md)<br>[`labs/m7-cluster-training/`](./labs/m7-cluster-training/) | Batch Queueing บน K8s (`Kueue`), Dynamic Resource Allocation (`DRA`), Slurm Cluster Simulation & LLM Scaling Systems | • [Stanford CS336](https://github.com/stanford-cs336)<br>• [Kubernetes Kueue Docs](https://kueue.sigs.k8s.io/docs/)<br>• [Kubernetes DRA Docs](https://kubernetes.io/docs/concepts/scheduling-eviction/dynamic-resource-allocation/)<br>• [slurm-docker-cluster](https://github.com/giovtorres/slurm-docker-cluster) | `verify_m7.sh` ผ่าน + [`ADR-005`](./labs/m7-cluster-training/docs/adr-005-training-scheduling-kueue-dra-slurm.md) + Batch GPU Scheduling & DRA |
+| **Block 8** | **W22–W24** | [`chapters/06`](./chapters/06-capstone-siamshield-ai.md)<br>[`labs/m6-capstone-siamshield/`](./labs/m6-capstone-siamshield/) | Capstone `Project SiamShield AI`: Two-Tier (`tier-realtime` vs `tier-batch`), Design Doc, Two-Tier Optimization, Chaos Defense & 34 Interview Questions (Ch1–7) | • ทบทวน Unseen Drills บน [Killercoda](https://killercoda.com/) & [SadServers](https://sadservers.com/)<br>• ปิดงาน Portfolio ครบ 5 DoDs | **Milestone Gate 3:** `verify_capstone.sh --target workspace` ได้ **100/100** |
 
 ---
 
@@ -91,11 +91,12 @@
 - **Cluster + Workspace Pass:**
   - [ ] ทดลอง Local IDP ด้วย CNOE `idpbuilder` และฝึก Pipeline/Eval จาก Made With ML & DataTalks.Club MLOps/LLM Zoomcamp
 
-### Block 7 (W19–W21): M7 Track Preview (Training & Batch GPU Scheduling)
+### Block 7 (W19–W21): M7 AI Cluster Scheduling & Training ([`chapters/07`](./chapters/07-cluster-training-kueue-dra-slurm.md))
 - **Static Pass:**
-  - [ ] สรุปบันทึกความเข้าใจความแตกต่างระหว่าง Online Serving (`vLLM` + `KEDA`) กับ Batch Queueing (`Kueue` + `DRA` + `Slurm`)
+  - [ ] รัน `VERIFY_MODE=static bash labs/m7-cluster-training/verify_m7.sh` ผ่าน 100% (Kueue `ClusterQueue`/`LocalQueue`, DRA `DeviceClass`/`ResourceClaimTemplate`, Slurm-in-Docker configs)
 - **Cluster + Workspace Pass:**
-  - [ ] ทดลองจำลอง Slurm Cluster ด้วย `slurm-docker-cluster` หรืออ่าน/ทดลอง Queueing & DRA concepts บนคลัสเตอร์ทดสอบ
+  - [ ] รัน `VERIFY_MODE=cluster bash labs/m7-cluster-training/verify_m7.sh` และทดลองจำลอง Slurm Cluster (`slurm-sim/`) หรือ Queueing & DRA concepts บนคลัสเตอร์ทดสอบ
+  - [ ] ทบทวน/กรอก [`labs/m7-cluster-training/docs/adr-005-training-scheduling-kueue-dra-slurm.md`](./labs/m7-cluster-training/docs/adr-005-training-scheduling-kueue-dra-slurm.md) เปรียบเทียบ Online Serving (`vLLM` + `KEDA`) กับ Batch Queueing (`Kueue` + `DRA` + `Slurm`)
 
 ### Block 8 (W22–W24): M6 Capstone — Project SiamShield AI (Milestone Gate 3)
 - **Static Pass:**

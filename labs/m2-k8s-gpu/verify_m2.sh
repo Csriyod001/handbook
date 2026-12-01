@@ -45,7 +45,7 @@ echo ""
 echo "[3/6] Executing vram_calculator.py sizing report & asserting per-replica capacity..."
 CALC_OUT="$(python3 vram_calculator.py)"
 echo "$CALC_OUT"
-echo "$CALC_OUT" | grep -q "YES (Max C=135/rep, 542 total)" && echo "  [OK] vram_calculator shows per-replica + total concurrency"
+echo "$CALC_OUT" | grep -q "YES (Max C=122/rep, 488 total)" && echo "  [OK] vram_calculator shows per-replica + total concurrency"
 
 echo ""
 echo "[4/6] Validating YAML syntax & Helm Chart templates, Probes, preStop, and HF_HOME PVC..."
@@ -70,6 +70,7 @@ assert "ai-platform" in chart.get("description", ""), "Chart description mismatc
 
 with open("charts/ai-inference-service/values.yaml", "r", encoding="utf-8") as f:
     vals = yaml.safe_load(f)
+assert vals["inferencePool"] == "vllm-qwen-pool", "values.yaml must configure inferencePool: vllm-qwen-pool"
 assert vals["model"]["passVllmCliArgs"] is False, "Local values.yaml must default passVllmCliArgs=false"
 assert vals["modelCache"]["createPvc"] is False, "Local values.yaml must default createPvc=false (owned by M1 OpenTofu)"
 assert vals["modelCache"]["mountPath"] == "/cache/huggingface"
@@ -111,6 +112,8 @@ grep -q "mountPath: /cache/huggingface" charts/ai-inference-service/values.yaml 
 grep -q "createPvc" charts/ai-inference-service/templates/pvc.yaml && echo "  [OK] Conditional PVC guard (.Values.modelCache.createPvc) in templates/pvc.yaml"
 grep -q "gt (.Values.replicaCount | int) 1" charts/ai-inference-service/templates/pdb.yaml && echo "  [OK] PDB guarded to skip single-replica deployments"
 grep -q "app: vllm-serving" charts/ai-inference-service/templates/service.yaml && echo "  [OK] Canonical ServiceMonitor selector label 'app: vllm-serving' in templates/service.yaml"
+grep -q "app: vllm-serving" charts/ai-inference-service/templates/deployment.yaml && echo "  [OK] Pod template label 'app: vllm-serving' in templates/deployment.yaml (M4 NetworkPolicy/Kyverno alignment)"
+grep -q "inference-pool:" charts/ai-inference-service/templates/deployment.yaml && echo "  [OK] Pod template label 'inference-pool' in templates/deployment.yaml (GAIE InferencePool selector alignment)"
 grep -q "if .Values.model.passVllmCliArgs" charts/ai-inference-service/templates/deployment.yaml && echo "  [OK] Conditional vLLM CLI args gate configured in deployment.yaml"
 grep -q "VLLM_CACHE_ROOT" charts/ai-inference-service/templates/deployment.yaml && echo "  [OK] VLLM_CACHE_ROOT=/tmp/vllm-cache configured in deployment.yaml"
 grep -q "VLLM_CONFIG_ROOT" charts/ai-inference-service/templates/deployment.yaml && echo "  [OK] VLLM_CONFIG_ROOT=/tmp/vllm-config configured in deployment.yaml"
@@ -127,6 +130,8 @@ if command -v helm >/dev/null 2>&1; then
   helm template cloud-4x charts/ai-inference-service -f charts/ai-inference-service/values-cloud-gpu.yaml >/dev/null
   RENDER_7B="$(helm template cloud-7b charts/ai-inference-service -f charts/ai-inference-service/values-cloud-gpu-7b-awq.yaml)"
   echo "$RENDER_7B" | grep -q "kind: PersistentVolumeClaim"
+  echo "$RENDER_7B" | grep -q "app: vllm-serving"
+  echo "$RENDER_7B" | grep -q "inference-pool: vllm-qwen-pool"
   echo "$RENDER_7B" | (! grep -q "kind: PodDisruptionBudget")
   echo "$RENDER_7B" | (! grep -q "nodeSelector:")
   RENDER_RTX="$(helm template local-rtx charts/ai-inference-service -f charts/ai-inference-service/values-local-rtx4050.yaml)"

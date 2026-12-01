@@ -1,3 +1,8 @@
+# Argo CD Wave 1 Application: SiamShield Core Gateway/State Stack
+# - Path A (Local Kind CPU/Mock): includes BOTH `siamshield-platform.yaml` (10 pure Gateway/State docs)
+#   and `siamshield-mock-backends.yaml` (6 local mock vLLM + static hostPath PV/PVC docs).
+# - Path B (Cloud GPU with M2 Helm): change `include:` to `siamshield-platform.yaml` only so Argo CD
+#   never overwrites real GPU vLLM Deployments with `mock-vllm-server:1.0.0`.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -12,7 +17,7 @@ spec:
     targetRevision: HEAD
     path: labs/m6-capstone-siamshield/k8s
     directory:
-      include: siamshield-platform.yaml
+      include: "{siamshield-platform.yaml,siamshield-mock-backends.yaml}"
   destination:
     server: https://kubernetes.default.svc
     namespace: ai-platform

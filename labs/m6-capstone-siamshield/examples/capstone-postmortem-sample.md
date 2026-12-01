@@ -7,12 +7,17 @@
 
 ---
 
+> [!NOTE]
+> **Modeled / Simulated Reference (Rule 10 Transparency):** เอกสาร Postmortem ฉบับนี้เป็นตัวอย่างอ้างอิงจาก Compound Chaos Simulation (`siamshield_simulator.py` / Local Kind Mock Drill) ตัวเลข Latency แยกชัดเจนระหว่าง **ช่วง Transient Failover (`~3.1–3.6s`)** กับ **ช่วง Post-Failover Steady-State (`640.0 ms`)**
+
 ## 1. สรุปเหตุการณ์และผลกระทบ (Executive Summary & Impact)
 
 ในระหว่างการประมวลผลสรุปกรมธรรม์สิ้นเดือน ไปป์ไลน์ของ `tier-batch` เกิดการส่งคำขอที่มีเอกสารยาว 3,500 โทเคนพร้อมเลขบัตรประชาชนลูกค้าเข้ามาพร้อมกันเกินโควตา 5 เท่า ประจวบเหมาะกับที่พอดตัวหนึ่งใน `vllm-primary-svc` เกิดอาการหน่วงชั่วขณะ (`> 5,000 ms`)
-- **ผลกระทบต่อ `tier-realtime`:** Availability อยู่ที่ **`100.0%`** และ `TTFT p95 = 640.0 ms` (`< 800 ms` SLO) เนื่องจาก `LiteLLM Proxy` (`num_retries: 0`) สลับทราฟฟิกไปยัง `vllm-secondary-svc` ภายใน `3.0s` และ `KEDA` สเกลพอดเพิ่มเป็น 3 เรพลิกา (Mock Pod พร้อมใช้งานใน `8.5 วินาที`; Cloud L4 GPU ใช้เวลา ~45–75 วินาทีจาก PVC Cache)
+- **ผลกระทบต่อ `tier-realtime`:** Availability อยู่ที่ **`100.0%`** โดยแบ่งพฤติกรรม Latency เป็น 2 ช่วงชัดเจน:
+  1. **ช่วง Transient Failover (คำขอที่กระทบ Primary Hang ช่วง 14:01:20 น.):** มีค่า TTFT ชั่วคราวอยู่ที่ **`~3.1–3.6 วินาที`** (`3.0s` `stream_timeout` ของ LiteLLM + `~0.1–0.6s` Prefill บน `vllm-secondary-svc`) เนื่องจาก `LiteLLM Proxy` (`num_retries: 0`) ตัดสายจากพอดที่ค้างและสลับไปพอดสำรองทันที
+  2. **ช่วง Post-Failover Steady-State (หลังสลับไป `vllm-secondary-svc` และ `KEDA` สเกลพอดเป็น 3 เรพลิกา):** ค่า **`TTFT p95 = 640.0 ms`** (`< 800 ms` SLO) ตามปกติ (Mock Pod พร้อมใช้งานใน `8.5 วินาที`; Cloud L4 GPU ใช้เวลา `~45–75 วินาที` จาก `hf-model-cache-pvc`)
 - **ผลกระทบต่อ `tier-batch`:** คำขอส่วนเกินถูกบล็อกด้วย `HTTP 429` ตามที่ออกแบบไว้ (`10 RPM`) และเข้าคิว Retry ใหม่หลังพอดสเกลเสร็จ
-- **ผลกระทบด้าน PDPA:** **`0 PII Leaks`** (`PDPAPIIMasker` แปลงเลขบัตรประชาชน 13 หลักเป็น `<THAI_ID_REDACTED>` และเบอร์โทรศัพท์เป็น `<THAI_PHONE_REDACTED>` ครบ 100%)
+- **ผลกระทบด้าน PDPA (Layer-1 Fast Regex Pre-Filter):** **`0` Deterministic Thai-ID/Phone Leaks** (`PDPAPIIMasker` ซึ่งทำหน้าที่เป็น Layer-1 Pre-Filter ในสถาปัตยกรรม Defense-in-Depth แปลงเลขบัตรประชาชน 13 หลักเป็น `<THAI_ID_REDACTED>` และเบอร์โทรศัพท์เป็น `<THAI_PHONE_REDACTED>` ครบ 100% ก่อนถึง Redis Cache และ Upstream vLLM)
 
 ---
 

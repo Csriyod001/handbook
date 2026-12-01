@@ -4,7 +4,7 @@
 # Checks:
 #   1. Chapter 4 textbook completeness & all 8 mandatory sections
 #   2. Canonical service names/ports (litellm-gateway-svc:4000, redis-svc:6379, postgres-svc:5432, vllm-primary-svc:8000, vllm-secondary-svc:8000)
-#   3. Gateway API Inference Extension CRDs (InferencePool v1 & llm-d InferenceObjective) in k8s/inference-extension-v1.yaml
+#   3. Gateway API Inference Extension v1.0.0 CRDs (InferencePool v1 & InferenceObjective v1alpha2) in k8s/inference-extension-v1.yaml
 #   4. ADR-003 completeness
 #   5. Execution of pytest on labs/m4-gateway/tests/test_gateway_resilience.py
 # ==============================================================================
@@ -27,6 +27,7 @@ K8S_INF_EXT="${SCRIPT_DIR}/k8s/inference-extension-v1.yaml"
 K8S_NETPOL="${SCRIPT_DIR}/k8s/network-policies.yaml"
 K8S_KYVERNO="${SCRIPT_DIR}/k8s/kyverno-policies.yaml"
 K8S_ROUTE_MANIFEST="${SCRIPT_DIR}/k8s/gateway-api-route.yaml"
+K8S_EPP_OVERLAY="${SCRIPT_DIR}/k8s/litellm-gaie-epp-overlay.yaml"
 ENV_EXAMPLE="${SCRIPT_DIR}/.env.example"
 ADR_FILE="${SCRIPT_DIR}/docs/adr-003-ai-gateway-and-inference-routing.md"
 
@@ -90,6 +91,7 @@ for req_file in \
   "${K8S_NETPOL}" \
   "${K8S_KYVERNO}" \
   "${K8S_ROUTE_MANIFEST}" \
+  "${K8S_EPP_OVERLAY}" \
   "${SCRIPT_DIR}/verify_netpol_live.sh" \
   "${ENV_EXAMPLE}"; do
   if [[ ! -f "${req_file}" ]]; then
@@ -130,6 +132,21 @@ with open("${LITELLM_CFG}", "r", encoding="utf-8") as f:
     lcfg = yaml.safe_load(lcfg_text)
 assert "pdpa_guardrail.proxy_handler_instance" in str(lcfg), "PDPA callback missing in litellm_config.yaml"
 assert lcfg["router_settings"]["num_retries"] == 0, "num_retries must be 0 so stream_timeout triggers immediate fallback"
+assert lcfg["litellm_settings"]["cache_params"]["socket_timeout"] == 2.0, "Redis cache socket_timeout must be 2.0"
+assert lcfg["litellm_settings"]["cache_params"]["redis_startup_check"] is False, "redis_startup_check must be false (fail-open)"
+models_by_name = {m["model_name"]: m for m in lcfg["model_list"]}
+assert models_by_name["qwen2.5-7b"]["litellm_params"]["extra_headers"]["x-gateway-inference-objective"] == "qwen-tier-realtime"
+assert models_by_name["qwen2.5-7b-batch"]["litellm_params"]["extra_headers"]["x-gateway-inference-objective"] == "qwen-tier-batch"
+
+with open("${K8S_EPP_OVERLAY}", "r", encoding="utf-8") as f:
+    epp_overlay = yaml.safe_load(f)
+assert epp_overlay["kind"] == "ConfigMap" and epp_overlay["metadata"]["name"] == "litellm-config"
+epp_lcfg = yaml.safe_load(epp_overlay["data"]["litellm_config.yaml"])
+epp_models = {m["model_name"]: m for m in epp_lcfg["model_list"]}
+assert epp_models["qwen2.5-7b"]["litellm_params"]["api_base"] == "http://ai-inference-gateway.ai-platform.svc.cluster.local:8080/v1"
+assert epp_models["qwen2.5-7b-batch"]["litellm_params"]["api_base"] == "http://ai-inference-gateway.ai-platform.svc.cluster.local:8080/v1"
+assert epp_models["qwen2.5-7b"]["litellm_params"]["extra_headers"]["x-gateway-inference-objective"] == "qwen-tier-realtime"
+assert epp_models["qwen2.5-7b-batch"]["litellm_params"]["extra_headers"]["x-gateway-inference-objective"] == "qwen-tier-batch"
 
 with open("${SCRIPT_DIR}/mock_vllm_server/pdpa_guardrail.py", "r", encoding="utf-8") as f:
     pdpa_text = f.read()
@@ -138,14 +155,32 @@ with open("${K8S_MANIFEST}", "r", encoding="utf-8") as f:
     docs = [d for d in yaml.safe_load_all(f) if d is not None]
 assert len(docs) == 14, f"Expected 14 Core K8s documents in gateway-stack.yaml, got {len(docs)}"
 
+redis_dep = next(d for d in docs if d.get("kind") == "Deployment" and d["metadata"]["name"] == "redis")
+redis_args = redis_dep["spec"]["template"]["spec"]["containers"][0].get("args", [])
+assert "--maxmemory" in redis_args and "96mb" in redis_args and "allkeys-lru" in redis_args, (
+    f"Redis must set --maxmemory 96mb --maxmemory-policy allkeys-lru, got {redis_args}"
+)
+
+pg_sts = next((d for d in docs if d.get("kind") == "StatefulSet" and d["metadata"]["name"] == "postgres"), None)
+assert pg_sts is not None, "postgres in gateway-stack.yaml must be a StatefulSet"
+assert pg_sts["spec"]["serviceName"] == "postgres-svc"
+assert pg_sts["spec"]["podManagementPolicy"] == "OrderedReady"
+
 with open("${K8S_INF_EXT}", "r", encoding="utf-8") as f:
     ext_docs = [d for d in yaml.safe_load_all(f) if d is not None]
-assert len(ext_docs) == 8, f"Expected 8 GAIE v1/llm-d documents in inference-extension-v1.yaml, got {len(ext_docs)}"
+assert len(ext_docs) == 8, f"Expected 8 GAIE v1.0.0 documents in inference-extension-v1.yaml, got {len(ext_docs)}"
 pool_doc = next(d for d in ext_docs if d.get("kind") == "InferencePool")
 assert pool_doc["apiVersion"] == "inference.networking.k8s.io/v1"
+epp_role = next(d for d in ext_docs if d.get("kind") == "Role" and d["metadata"]["name"] == "vllm-qwen-epp-role")
+assert any("inference.networking.x-k8s.io" in r.get("apiGroups", []) for r in epp_role["rules"]), (
+    "vllm-qwen-epp-role must grant RBAC on inference.networking.x-k8s.io"
+)
 obj_docs = [d for d in ext_docs if d.get("kind") == "InferenceObjective"]
-assert len(obj_docs) == 2 and all(d["apiVersion"] == "llm-d.ai/v1" for d in obj_docs)
-assert all("poolRefs" in d["spec"] and "criticality" not in d["spec"] and "modelName" not in d["spec"] for d in obj_docs)
+assert len(obj_docs) == 2 and all(d["apiVersion"] == "inference.networking.x-k8s.io/v1alpha2" for d in obj_docs)
+assert all(
+    "poolRef" in d["spec"] and "poolRefs" not in d["spec"] and "criticality" not in d["spec"] and "modelName" not in d["spec"]
+    for d in obj_docs
+), "Upstream GAIE v1.0.0 InferenceObjective (v1alpha2) must use singular spec.poolRef"
 rt_obj = next(d for d in obj_docs if "realtime" in d["metadata"]["name"])
 bt_obj = next(d for d in obj_docs if "batch" in d["metadata"]["name"])
 assert rt_obj["spec"]["priority"] > 0 and bt_obj["spec"]["priority"] < 0
@@ -175,11 +210,17 @@ assert nonroot_pat["securityContext"]["runAsUser"] == 10001
 assert nonroot_pat["containers"][0]["securityContext"]["allowPrivilegeEscalation"] is False
 assert nonroot_pat["containers"][0]["securityContext"]["readOnlyRootFilesystem"] is True
 
+rev_precond = kyv_by_name["require-vllm-revision-pinning"]["spec"]["rules"][0]["validate"]["foreach"][0]["preconditions"]["all"][0]
+assert rev_precond["key"] == "{{ contains(element.image, 'vllm/vllm-openai') }}", (
+    f"Kyverno precondition must use contains(element.image, 'vllm/vllm-openai'), got {rev_precond}"
+)
+assert rev_precond["operator"] == "Equals" and rev_precond["value"] is True
 rev_str = yaml.safe_dump(kyv_by_name["require-vllm-revision-pinning"])
 assert "vllm/vllm-openai" in rev_str and "--revision" in rev_str, "Revision pinning policy must check vllm/vllm-openai and --revision"
 
 latest_pat = kyv_by_name["disallow-latest-image-tag"]["spec"]["rules"][0]["validate"]["pattern"]["spec"]
-assert latest_pat["containers"][0]["image"] == "!*:latest"
+assert latest_pat["containers"][0]["image"] == "!*:latest & *:*"
+assert latest_pat["=(initContainers)"][0]["image"] == "!*:latest & *:*"
 
 with open("${K8S_ROUTE_MANIFEST}", "r", encoding="utf-8") as f:
     route_docs = [d for d in yaml.safe_load_all(f) if d is not None]

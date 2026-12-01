@@ -23,6 +23,8 @@ spec:
       labels:
         app.kubernetes.io/name: {{ .Chart.Name }}
         app.kubernetes.io/instance: {{ .Release.Name }}
+        app: vllm-serving
+        inference-pool: {{ .Values.inferencePool | default "vllm-qwen-pool" }}
     spec:
       priorityClassName: {{ .Values.priorityClass.productionName }}
       terminationGracePeriodSeconds: {{ .Values.terminationGracePeriodSeconds }}

@@ -36,36 +36,48 @@ def run_capstone_verification() -> int:
     print(" Project SiamShield AI — End-to-End Two-Tier Platform & Chaos Verification")
     print("========================================================================================")
 
-    # 1. VRAM & Unit Economics Verification
-    vram_total_gb = 24.0
+    # 1. VRAM & Unit Economics Verification (Pure Binary GiB on 22.50 GiB ECC-usable L4)
+    vram_usable_gib = 22.50
     gpu_util = 0.92
-    weights_awq_gb = 4.42
-    overhead_gb = 1.66
-    kv_pool_gb = (vram_total_gb * gpu_util) - weights_awq_gb - overhead_gb
-    kv_tokens = int((kv_pool_gb * (1024**3)) / 57344)
+    weights_awq_gib = 5.22  # Real untied FP16 embed_tokens+lm_head + INT4-AWQ (~5.60 GB)
+    overhead_gib = 1.66
+    kv_pool_gib = (vram_usable_gib * gpu_util) - weights_awq_gib - overhead_gib
+    kv_tokens = int((kv_pool_gib * (1024**3)) / 57344)
+    kv_pool_bf16_gib = (vram_usable_gib * 0.85) - 14.19 - 1.80
+    kv_expansion = kv_pool_gib / kv_pool_bf16_gib
+
     hourly_cost = 0.85
-    peak_tput = 1450.0
+    ha_hourly_cost = 1.70
+    peak_tput = 1450.0  # Effective/Blended tok/s (~1320 decode + ~130 suffix prefill)
     api_price = 0.60
     breakeven_pct = (hourly_cost * 1_000_000) / (peak_tput * 3600.0 * api_price) * 100.0
+    ha_breakeven_pct = (ha_hourly_cost * 1_000_000) / (peak_tput * 3600.0 * api_price) * 100.0
     cost_50pct = (hourly_cost * 1_000_000) / (peak_tput * 3600.0 * 0.50)
+    savings_50pct = (1.0 - cost_50pct / api_price) * 100.0
+    ha_cost_80pct = (ha_hourly_cost * 1_000_000) / (peak_tput * 3600.0 * 0.80)
+    ha_savings_80pct = (1.0 - ha_cost_80pct / api_price) * 100.0
 
-    assert round(kv_pool_gb, 2) == 16.00
-    assert kv_tokens >= 299000
+    assert round(kv_pool_gib, 2) == 13.82
+    assert 258500 <= kv_tokens <= 259000
+    assert 4.38 <= kv_expansion <= 4.44
     assert 27.0 <= breakeven_pct <= 27.2
-    print("[1/5] Verifying VRAM & Unit Economics Sizing (NVIDIA L4 24GB per Primary/Secondary Node)...")
-    print(f"      - Model: Qwen/Qwen2.5-7B-Instruct-AWQ (Weights: {weights_awq_gb:.2f} GB, KV Pool: {kv_pool_gb:.2f} GB / ~{kv_tokens/1000:.1f}k tokens)")
-    print(f"      - Break-even Utilization vs ${api_price:.2f}/1M API: {breakeven_pct:.1f}% (Cost @ 50% util = ${cost_50pct:.2f}/1M tokens)")
+    assert 54.2 <= ha_breakeven_pct <= 54.4
+    assert 45.6 <= savings_50pct <= 45.8
+    print("[1/5] Verifying Pure-Binary GiB VRAM & Unit Economics (NVIDIA L4 22.50 GiB ECC-usable / 24.00 GiB raw)...")
+    print(f"      - Model: Qwen/Qwen2.5-7B-Instruct-AWQ (Weights: {weights_awq_gib:.2f} GiB, KV Pool: {kv_pool_gib:.2f} GiB / {kv_tokens:,} tokens, {kv_expansion:.2f}x vs BF16)")
+    print(f"      - 1x L4 ($0.85/hr) Break-even vs ${api_price:.2f}/1M API: {breakeven_pct:.1f}% (Cost @ 50% = ${cost_50pct:.2f}/1M, -{savings_50pct:.1f}%)")
+    print(f"      - 2x L4 HA ($1.70/hr) Break-even: {ha_breakeven_pct:.1f}% (Cost @ 80% = ${ha_cost_80pct:.2f}/1M, -{ha_savings_80pct:.1f}%; +15-25% Platform TCO)")
 
-    # 2. Pre-Call PDPA Guardrail Verification
+    # 2. Pre-Call PDPA Guardrail Verification (Layer-1 Fast Regex Pre-Filter)
     raw_input = "ตรวจสอบลูกค้า 1-1007-01234-56-1 โทร 081-234-5678"
     masked_output, redactions = PDPAPIIMasker.mask_text(raw_input)
     assert redactions == 2
     assert "<THAI_ID_REDACTED>" in masked_output
     assert "<THAI_PHONE_REDACTED>" in masked_output
     assert "1-1007-01234-56-1" not in masked_output
-    print("[2/5] Testing Pre-Call PDPA Guardrail (Thai 13-Digit National ID & Phone)...")
+    print("[2/5] Testing Pre-Call PDPA Layer-1 Fast Regex Pre-Filter (Thai 13-Digit National ID & Phone)...")
     print(f"      - Input : '{raw_input}'")
-    print(f"      - Output: '{masked_output}' (0 PII Leaks)")
+    print(f"      - Output: '{masked_output}' (Layer-1 Regex Redacted; Defense-in-Depth NER+Output in Prod)")
 
     # 3. Two-Tier Isolation under Batch Flood
     primary = MockVLLMServer(server_id="vllm-primary-svc", base_ttft_ms=5.0)

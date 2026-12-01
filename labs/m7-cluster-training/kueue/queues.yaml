@@ -61,7 +61,8 @@ spec:
     reclaimWithinCohort: Any
     withinClusterQueue: LowerPriority
     borrowWithinCohort:
-      policy: Never
+      policy: LowerPriority
+      maxPriorityThreshold: 500
   resourceGroups:
     - coveredResources: ["cpu", "memory", "nvidia.com/gpu"]
       flavors:
@@ -70,27 +71,31 @@ spec:
             - name: "cpu"
               nominalQuota: "16"
               borrowingLimit: "8"
-              lendingLimit: "8"
+              lendingLimit: "16"
             - name: "memory"
               nominalQuota: "64Gi"
               borrowingLimit: "32Gi"
-              lendingLimit: "32Gi"
+              lendingLimit: "64Gi"
             - name: "nvidia.com/gpu"
               nominalQuota: "4"
               borrowingLimit: "2"
-              lendingLimit: "2"
-    - coveredResources: ["cpu", "memory"]
-      flavors:
+              # lendingLimit: "4" lets research-team burst to 6/6 GPUs (100% idle-cluster utilization);
+              # lower to "2" if you want a conservative 67% (4/6) lending cap.
+              lendingLimit: "4"
         - name: cpu-local-flavor
           resources:
             - name: "cpu"
               nominalQuota: "4"
               borrowingLimit: "2"
-              lendingLimit: "2"
+              lendingLimit: "4"
             - name: "memory"
               nominalQuota: "8Gi"
               borrowingLimit: "4Gi"
-              lendingLimit: "4Gi"
+              lendingLimit: "8Gi"
+            - name: "nvidia.com/gpu"
+              nominalQuota: "0"
+              borrowingLimit: "0"
+              lendingLimit: "0"
 ---
 apiVersion: kueue.x-k8s.io/v1beta1
 kind: ClusterQueue
@@ -106,8 +111,7 @@ spec:
     reclaimWithinCohort: Any
     withinClusterQueue: LowerPriority
     borrowWithinCohort:
-      policy: LowerPriority
-      maxPriorityThreshold: 500
+      policy: Never
   resourceGroups:
     - coveredResources: ["cpu", "memory", "nvidia.com/gpu"]
       flavors:
@@ -125,8 +129,6 @@ spec:
               nominalQuota: "2"
               borrowingLimit: "4"
               lendingLimit: "2"
-    - coveredResources: ["cpu", "memory"]
-      flavors:
         - name: cpu-local-flavor
           resources:
             - name: "cpu"
@@ -137,6 +139,10 @@ spec:
               nominalQuota: "4Gi"
               borrowingLimit: "8Gi"
               lendingLimit: "4Gi"
+            - name: "nvidia.com/gpu"
+              nominalQuota: "0"
+              borrowingLimit: "0"
+              lendingLimit: "0"
 ---
 apiVersion: kueue.x-k8s.io/v1beta1
 kind: LocalQueue

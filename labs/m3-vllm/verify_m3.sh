@@ -134,9 +134,41 @@ grep -q -- "--api-key" "${SCRIPT_DIR}/run_benchmark_suite.sh"
 grep -q -- "--metrics-url" "${SCRIPT_DIR}/run_benchmark_suite.sh"
 BENCH_OUT="$(bash "${SCRIPT_DIR}/run_benchmark_suite.sh" --simulate)"
 echo "${BENCH_OUT}" | grep -q "C: AWQ+APC+Tune"
-echo "${BENCH_OUT}" | grep -q "56.0"
+echo "${BENCH_OUT}" | grep -q "D: FP8+FP8KV"
+echo "${BENCH_OUT}" | grep -q "44.5"
 echo "${BENCH_OUT}" | grep -q "27.1% utilization required"
-echo "[PASS] run_benchmark_suite.sh simulation, L4 bandwidth-bounded C=1 decode, and Unit Economics math verified."
+echo "${BENCH_OUT}" | grep -q "54.3% utilization required"
+BENCH_OUT="${BENCH_OUT}" python3 - <<'PYEOF'
+import os, re
+
+text = os.environ["BENCH_OUT"]
+parsed = {}
+for line in text.splitlines():
+    if "|" not in line or line.startswith("Config"):
+        continue
+    parts = [p.strip() for p in line.split("|")]
+    if len(parts) >= 7 and parts[1].isdigit():
+        cfg, conc = parts[0], int(parts[1])
+        ttft, itl, tput = float(parts[2]), float(parts[3]), float(parts[4])
+        parsed[(cfg, conc)] = (ttft, itl, tput)
+
+# Verify NVIDIA L4 300 GB/s decode rooflines:
+# - BF16 Config B: ITL >= 55.0 ms (floor 50.8 ms) and C=32 output <= 520 tok/s
+b16 = parsed[("B: BF16+APC", 16)]
+b32 = parsed[("B: BF16+APC", 32)]
+assert b16[1] >= 55.0 and b32[1] >= 55.0, f"BF16 Config B ITL violates L4 50.8ms floor: {b16}, {b32}"
+assert b32[2] <= 520.0, f"BF16 Config B C=32 throughput violates L4 roofline: {b32[2]}"
+
+# - AWQ Config C C=1: ITL >= 21.0 ms (floor 18.67 ms) and output <= 53.5 tok/s
+c1 = parsed[("C: AWQ+APC+Tune", 1)]
+assert c1[1] >= 21.0, f"AWQ Config C C=1 ITL violates L4 18.67ms floor: {c1[1]}"
+assert c1[2] <= 53.5, f"AWQ Config C C=1 throughput violates L4 roofline: {c1[2]}"
+
+# - Config D FP8+FP8KV present and within L4 FP8 roofline
+d32 = parsed[("D: FP8+FP8KV", 32)]
+assert d32[0] < 800.0 and d32[1] < 30.0 and d32[2] >= 900.0, f"Config D metrics out of range: {d32}"
+PYEOF
+echo "[PASS] run_benchmark_suite.sh simulation, L4 300 GB/s decode rooflines, Config D FP8, and 1x/2x HA Unit Economics verified."
 
 if command -v vllm >/dev/null 2>&1; then
   vllm --version >/dev/null 2>&1 && echo "[OK] vllm CLI detected"
@@ -163,9 +195,20 @@ if [[ "${TARGET}" == "workspace" ]]; then
   fi
   echo "[PASS] Learner optimization-report-template.md validated (workspace target)."
 else
-  grep -q "299,593 tokens" "${SAMPLE_FILE}"
+  grep -q "258,773 tokens" "${SAMPLE_FILE}"
   grep -q "27.1%" "${SAMPLE_FILE}"
-  grep -q "56.0" "${SAMPLE_FILE}"
+  grep -q "54.3%" "${SAMPLE_FILE}"
+  grep -q "45.7%" "${SAMPLE_FILE}"
+  grep -q "44.5" "${SAMPLE_FILE}"
+  grep -q "Config D: FP8+FP8KV" "${SAMPLE_FILE}"
+  SAMPLE_FILE="${SAMPLE_FILE}" python3 - <<'PYEOF'
+import os
+with open(os.environ["SAMPLE_FILE"], "r", encoding="utf-8") as f:
+    lines = f.readlines()
+c1_lines = [l for l in lines if "Config A (BF16, No APC)" in l and "| 1 |" in l]
+assert c1_lines, "Missing Config A C=1 row in optimization-report-sample.md"
+assert "FAIL" in c1_lines[0] and "PASS" not in c1_lines[0], f"Config A C=1 must be FAIL (ITL > 30ms), got: {c1_lines[0]}"
+PYEOF
   echo "[PASS] Starter template structure & worked sample arithmetic (examples/) verified."
 fi
 

@@ -1,6 +1,8 @@
 # ==============================================================================
 # Module 7 (M7): Kubernetes Dynamic Resource Allocation (DRA) Example
-# API: resource.k8s.io/v1beta1 (DeviceClass + ResourceClaimTemplate + Pod)
+# API: resource.k8s.io/v1 (K8s 1.34+ GA) — DeviceClass + ResourceClaimTemplate + Pod
+# Compatibility Note: For Kubernetes 1.31–1.33 clusters, change apiVersion on
+#   DeviceClass and ResourceClaimTemplate to `resource.k8s.io/v1beta1`.
 #
 # Comparison vs M2 Device Plugin Time-Slicing (labs/m2-k8s-gpu/gpu-time-slicing-config.yaml):
 #   - M2 Device Plugin: Exposes opaque integer count `nvidia.com/gpu: 4` per node;
@@ -9,7 +11,7 @@
 #     `ResourceClaimTemplate`) so workloads can select exact GPU attributes (driver,
 #     VRAM capacity, architecture, or MIG/MPS slice config) cleanly per claim.
 # ==============================================================================
-apiVersion: resource.k8s.io/v1beta1
+apiVersion: resource.k8s.io/v1
 kind: DeviceClass
 metadata:
   name: gpu.nvidia.com
@@ -21,7 +23,7 @@ spec:
     - cel:
         expression: 'device.driver == "gpu.nvidia.com"'
 ---
-apiVersion: resource.k8s.io/v1beta1
+apiVersion: resource.k8s.io/v1
 kind: ResourceClaimTemplate
 metadata:
   name: l4-gpu-claim-template
@@ -39,7 +41,7 @@ spec:
           count: 1
           selectors:
             - cel:
-                expression: 'device.attributes["gpu.nvidia.com"].memory >= quantity("20Gi")'
+                expression: 'device.capacity["gpu.nvidia.com"].memory.compareTo(quantity("20Gi")) >= 0'
 ---
 apiVersion: v1
 kind: Pod

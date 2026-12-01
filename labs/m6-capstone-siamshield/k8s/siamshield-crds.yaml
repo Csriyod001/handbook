@@ -1,7 +1,18 @@
 # ==============================================================================
-# Module 6 (M6 Capstone): Project SiamShield AI — CRD Extensions (GAIE v1 + KEDA)
-# Prerequisite: Install Gateway API Inference Extension v1, llm-d, and KEDA CRDs
-# before applying this file (after `k8s/siamshield-platform.yaml`).
+# Module 6 (M6 Capstone): Project SiamShield AI — CRD Extensions (GAIE v1.0.0 + KEDA)
+# ==============================================================================
+# Prerequisite: Install upstream Kubernetes SIGs GAIE v1.0.0 Core + Experimental CRDs
+# and KEDA CRDs before applying this file (after `k8s/siamshield-platform.yaml`):
+#   kubectl apply -f https://github.com/kubernetes-sigs/gateway-api-inference-extension/releases/download/v1.0.0/manifests.yaml
+#   kubectl apply -f https://github.com/kubernetes-sigs/gateway-api-inference-extension/releases/download/v1.0.0/manifests-experimental.yaml
+#
+# Note on `llm-d`:
+#   Red Hat / llm-d distributions use `llm-d.ai/v1` `InferenceObjective` with plural
+#   `spec.poolRefs` and `llm-d/llm-d-router`. This manifest aligns 100% with upstream
+#   Kubernetes SIGs GAIE v1.0.0 (`epp:v1.0.0`, `inference.networking.x-k8s.io/v1alpha2`,
+#   singular `spec.poolRef`). When enabling GAIE EPP via `litellm-gaie-epp-overlay.yaml`,
+#   ensure `x-gateway-inference-objective` matches these objective names (`siamshield-tier-*`
+#   or `qwen-tier-*`).
 # ==============================================================================
 apiVersion: v1
 kind: ServiceAccount
@@ -24,7 +35,7 @@ rules:
   - apiGroups: ["inference.networking.k8s.io"]
     resources: ["inferencepools"]
     verbs: ["get", "list", "watch"]
-  - apiGroups: ["llm-d.ai"]
+  - apiGroups: ["inference.networking.x-k8s.io"]
     resources: ["inferenceobjectives"]
     verbs: ["get", "list", "watch"]
 ---
@@ -118,7 +129,7 @@ spec:
     port:
       number: 9002
 ---
-apiVersion: llm-d.ai/v1
+apiVersion: inference.networking.x-k8s.io/v1alpha2
 kind: InferenceObjective
 metadata:
   name: siamshield-tier-realtime
@@ -128,10 +139,10 @@ metadata:
     ai.platform/model-name: "qwen2.5-7b"
 spec:
   priority: 100
-  poolRefs:
-    - name: vllm-qwen-pool
+  poolRef:
+    name: vllm-qwen-pool
 ---
-apiVersion: llm-d.ai/v1
+apiVersion: inference.networking.x-k8s.io/v1alpha2
 kind: InferenceObjective
 metadata:
   name: siamshield-tier-batch
@@ -141,8 +152,8 @@ metadata:
     ai.platform/model-name: "qwen2.5-7b-batch"
 spec:
   priority: -10
-  poolRefs:
-    - name: vllm-qwen-pool
+  poolRef:
+    name: vllm-qwen-pool
 ---
 apiVersion: keda.sh/v1alpha1
 kind: ScaledObject
@@ -158,6 +169,15 @@ spec:
   cooldownPeriod: 120
   minReplicaCount: 1
   maxReplicaCount: 3
+  advanced:
+    horizontalPodAutoscalerConfig:
+      behavior:
+        scaleDown:
+          stabilizationWindowSeconds: 300
+          policies:
+            - type: Pods
+              value: 1
+              periodSeconds: 60
   triggers:
     - type: prometheus
       name: vllm-waiting-requests-queue

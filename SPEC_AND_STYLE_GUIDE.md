@@ -84,7 +84,7 @@ ai-infra-handbook/
 - บันทึกเหตุผลการตัดสินใจทางสถาปัตยกรรม (ADRs), สัญญาการส่งมอบข้ามบท (Handoff Contract), หรือเอกสาร SRE / Design Doc ของโมดูลนั้นๆ
 
 ### หัวข้อที่ 8: Mid-Level Interview Trade-Off Questions & Model Answers (คำถามสัมภาษณ์พร้อมเฉลยละเอียด)
-- มีคำถามสัมภาษณ์เชิงลึก **4–5 ข้อต่อบท** (รวม **28 ข้อ** ทั้งเล่ม)
+- มีคำถามสัมภาษณ์เชิงลึก **4–5 ข้อต่อบท** (รวม **34 ข้อ** ทั้งเล่ม: 29 ข้อในบทที่ 1–6 และ 5 ข้อในบทที่ 7)
 - **บังคับ:** ทุกข้อต้องใช้หัวข้อ `#### เฉลยแนวทางการตอบระดับ Strong Mid-Level (Model Answer)` ที่อธิบายทั้งหลักการ เหตุผลเชิงตัวเลข ข้อดี-ข้อเสีย และตัวอย่างการแก้ปัญหาหน้างานจริง (ไม่ใช่มีแต่คำถามทิ้งไว้)
 
 ### ส่วนปิดท้ายบท: Automated Verification, Deliverables, Pass Criteria & Curated Resources
@@ -114,7 +114,7 @@ ai-infra-handbook/
 ### 3.2 มาตรฐานพอร์ตและชื่อ Service (Ports & Service Names)
 | บริการ (Component) | Kubernetes Service Name | Container Port | Local Host Port-Forward | Health / Metrics Endpoints |
 | :--- | :--- | :--- | :--- | :--- |
-| **AI Inference Wrapper (M1–M2)** | `ai-inference-svc` (`ai-inference-service:1.0.0`) | `8000` | `localhost:8000` | `/healthz`, `/readyz`, `/health`, `/metrics` |
+| **AI Inference Wrapper (M1–M2)** | `vllm-primary-svc` (`ai-inference-service:1.0.0` ผ่าน Helm Chart M2) | `8000` | `localhost:8000` | `/healthz`, `/readyz`, `/health`, `/metrics` |
 | **vLLM / Mock vLLM Primary (M3–M6)** | `vllm-primary-svc` (`mock-vllm-server:1.0.0` สำหรับ Local) | `8000` | `localhost:8000` | `/health`, `/healthz`, `/readyz`, `/v1/models`, `/v1/chat/completions`, `/metrics` |
 | **vLLM / Mock vLLM Secondary (M4, M6)** | `vllm-secondary-svc` (`mock-vllm-server:1.0.0` สำหรับ Local) | `8000` | `localhost:8001` | `/health`, `/healthz`, `/readyz`, `/v1/models`, `/v1/chat/completions`, `/metrics` |
 | **LiteLLM AI Gateway** | `litellm-gateway-svc` | `4000` | `localhost:4000` | `/health/liveliness`, `/health/readiness`, `/v1/chat/completions`, `/metrics` |
@@ -130,8 +130,8 @@ ai-infra-handbook/
 | **Local CPU Path (Single Pod)** | `Qwen/Qwen2.5-0.5B-Instruct` | `VLLM_CPU_KVCACHE_SPACE=1`, `--max-model-len 2048`, `--dtype bfloat16` | กิน RAM < 2.5 GB ต่อ Pod ป้องกันเครื่องผู้เรียนที่มี RAM 16GB ค้าง (OOM) |
 | **Local CUDA Path (RTX 4050 6GB)** | `Qwen/Qwen2.5-3B-Instruct-AWQ` *(เทียบ `Qwen/Qwen2.5-1.5B-Instruct`)* | `--quantization awq_marlin`, `--kv-cache-dtype fp8`, `--gpu-memory-utilization 0.85`, `--max-model-len 2048`, `--enforce-eager` | ใช้การ์ดจอ Local 6GB VRAM (Ada Lovelace) รัน `vLLM` V1 (`v0.11.0`) บน CUDA จริงที่ต้นทุน \$0 |
 | **Local Multi-Pod / Chaos Path** | `mock-qwen2.5-7b` (ผ่าน `mock_vllm_server`) | ใช้ RAM < 80 MB ต่อ Pod | จำลอง Streaming TTFT/ITL และ `/metrics` ของ vLLM V1 สำหรับซ้อม Gateway/KEDA บนเครื่อง 16–32GB |
-| **Cloud GPU Baseline (L4 24GB)** | `Qwen/Qwen2.5-7B-Instruct` | `--dtype bfloat16`, `--gpu-memory-utilization 0.85`, `--max-model-len 8192`, `--no-enable-prefix-caching` | ใช้เป็น Baseline (Weights ~15.2 GB) เพื่อแสดงอาการ KV-Cache ตึงเมื่อ Concurrency สูง |
-| **Cloud GPU Optimized (L4 24GB)** | `Qwen/Qwen2.5-7B-Instruct-AWQ` *(หรือ FP8 `--quantization fp8 --kv-cache-dtype fp8`)* | `--quantization awq_marlin` (หรือ `fp8`), `--gpu-memory-utilization 0.92`, `--max-model-len 4096`, `--max-num-batched-tokens 2048` | ลด Weights เหลือ ~4.5 GB (AWQ) หรือ ~8 GB (FP8) ขยายกองกลาง KV-Cache >3 เท่า เปิด APC (ค่าเริ่มต้น V1) |
+| **Cloud GPU Baseline (L4 24GB / 22.50 GiB ECC-Usable)** | `Qwen/Qwen2.5-7B-Instruct` | `--dtype bfloat16`, `--gpu-memory-utilization 0.85`, `--max-model-len 8192`, `--no-enable-prefix-caching` | ใช้เป็น Baseline (Weights `14.19 GiB` / `15.24 GB`, KV Pool `3.135 GiB` / `58,700 tok`) เพื่อแสดงอาการ KV-Cache ตึงเมื่อ Concurrency สูง |
+| **Cloud GPU Optimized (L4 24GB / 22.50 GiB ECC-Usable)** | `Qwen/Qwen2.5-7B-Instruct-AWQ` *(หรือ FP8 `--quantization fp8 --kv-cache-dtype fp8`)* | `--quantization awq_marlin` (หรือ `fp8`), `--gpu-memory-utilization 0.92`, `--max-model-len 4096`, `--max-num-batched-tokens 2048` | ลด Weights เหลือ `~5.22 GiB` (`5.60 GB` AWQ รวม untied FP16 `embed_tokens`/`lm_head`) หรือ `~8.11 GiB` (FP8) ขยายกองกลาง KV-Cache `4.41×` (`13.82 GiB` / `258,773 tok`) เปิด APC (ค่าเริ่มต้น V1) |
 | **Cloud GPU Time-Slicing (4 Pods)** | `Qwen/Qwen2.5-0.5B-Instruct` | `--gpu-memory-utilization 0.20 --enforce-eager` | ปิด CUDA Graph (`--enforce-eager`) เพื่อประหยัด VRAM overhead ต่อโปรเซสเมื่อรัน 4 Pods บนการ์ดใบเดียว |
 | **VRAM Math Worked Example** | `meta-llama/Llama-3.1-8B-Instruct` | $P=8\text{B}, L=32, H_{\text{kv}}=8, d_{\text{head}}=128$ (128 KiB/token ใน FP16) | ใช้เป็นโจทย์มาตรฐานสำหรับคำนวณ GQA KV-Cache ด้วยมือและใน `vram_calculator.py` |
 
@@ -140,7 +140,7 @@ ai-infra-handbook/
 | :--- | :--- | :--- |
 | **`vllm/vllm-openai`** | `v0.11.0` | รองรับ `vllm bench serve`, V1 Unified Scheduler, `awq_marlin` และ Native FP8 (`--kv-cache-dtype fp8`) |
 | **`ghcr.io/berriai/litellm`** | `main-v1.72.0-stable` | ปิดช่องโหว่ CVE เก่าและรองรับ Custom Guardrail Pre-call Hook + OpenTelemetry GenAI |
-| **Gateway API Inference Extension** | `inference.networking.k8s.io/v1` (`InferencePool`) + `llm-d.ai/v1` (`InferenceObjective`) + `epp:v1.0.0` | อัปเกรดจาก `v1alpha2`/`InferenceModel` เดิม โดย `InferenceObjective` ใช้ `poolRefs` + signed `priority` (`+100` Critical / `-10` Sheddable) และแยก CRD Manifests ออกจาก Core Stack |
+| **Gateway API Inference Extension** | `inference.networking.k8s.io/v1` (`InferencePool`) + `inference.networking.x-k8s.io/v1alpha2` (`InferenceObjective`) + `epp:v1.0.0` | อ้างอิง Upstream Kubernetes SIGs GAIE `v1.0.0` โดย `InferenceObjective` ใช้ `spec.poolRef` (singular) + signed `priority` (`+100` Critical / `-10` Sheddable; ต่างจาก `llm-d.ai/v1` ที่ใช้ `poolRefs`) และแยก CRD Manifests ออกจาก Core Stack |
 
 ### 3.4 มาตรฐานชื่อ Prometheus Metrics (vLLM V1 Engine & NVIDIA DCGM)
 > **ข้อควรระวังสูงสุด:** ห้ามใช้ชื่อ Metric เก่าของ vLLM V0 ที่เลิกใช้แล้ว หรือเขียนชื่อ Counter โดยตกคำว่า `_total`
@@ -151,7 +151,7 @@ ai-infra-handbook/
 | `vllm:num_requests_running` | `Gauge` | จำนวนคำขอที่กำลังประมวลผลอยู่ใน Batch ปัจจุบัน |
 | `vllm:num_requests_waiting` | `Gauge` | จำนวนคำขอที่ติดคิวรอ (Waiting queue depth) ใช้ผูกกับ KEDA Autoscaler |
 | `vllm:prefix_cache_hits_total` | `Counter` (Tokens) | จำนวน Tokens สะสมที่ได้ใช้ซ้ำจาก Automatic Prefix Cache (APC) |
-| `vllm:prefix_cache_queries_total` | `Counter` (Tokens) | จำนวน Tokens สะสมทั้งหมดที่ตรวจสอบผ่าน APC<br>**PromQL Hit Rate:** `rate(vllm:prefix_cache_hits_total[5m]) / rate(vllm:prefix_cache_queries_total[5m])` |
+| `vllm:prefix_cache_queries_total` | `Counter` (Tokens) | จำนวน Tokens สะสมทั้งหมดที่ตรวจสอบผ่าน APC<br>**PromQL Hit Rate:** `sum(rate(vllm:prefix_cache_hits_total[5m])) / clamp_min(sum(rate(vllm:prefix_cache_queries_total[5m])), 1e-9)` |
 | `vllm:num_preemptions_total` | `Counter` | จำนวนครั้งสะสมที่คำขอถูกถอดออกจาก Batch (`RECOMPUTE`) เพราะ KV-Cache เต็ม |
 | `vllm:time_to_first_token_seconds_bucket` | `Histogram` | ใช้คำนวณ **p95 TTFT:** `histogram_quantile(0.95, sum(rate(vllm:time_to_first_token_seconds_bucket[5m])) by (le))` |
 | `vllm:inter_token_latency_seconds_bucket` | `Histogram` | ใช้คำนวณ **p95 ITL:** `histogram_quantile(0.95, sum(rate(vllm:inter_token_latency_seconds_bucket[5m])) by (le)) or histogram_quantile(0.95, sum(rate(vllm:time_per_output_token_seconds_bucket[5m])) by (le))` *(Metric หลักของ `vLLM` V1 `>= v0.8`; คงชื่อ V0 `time_per_output_token_seconds_bucket` เป็น `or` fallback)* |
@@ -165,11 +165,11 @@ ai-infra-handbook/
 
 ## 4. กฎเหล็กความถูกต้องทางเทคนิค 12 ข้อจาก Independent Review (Mandatory Engineering Guardrails)
 
-ในการเขียนเนื้อหาบทที่ 1–6 และโค้ดแล็บทุกไฟล์ ผู้เขียนต้องตรวจสอบให้ผ่านกฎเหล็ก 12 ข้อต่อไปนี้เสมอ:
+ในการเขียนเนื้อหาบทที่ 1–7 และโค้ดแล็บทุกไฟล์ ผู้เขียนต้องตรวจสอบให้ผ่านกฎเหล็ก 12 ข้อต่อไปนี้เสมอ:
 
 1. **พฤติกรรมเริ่มต้นของ `vLLM` V1 Engine & สาเหตุของการขยาย KV-Cache:**
    - ใน `vLLM` V1 ทั้ง **Automatic Prefix Caching (`--enable-prefix-caching`)** และ **Unified Chunked Prefill** ถูกเปิดใช้งานเป็นค่าเริ่มต้น (Enabled by default) ดังนั้นการทดสอบ Baseline ที่ต้องการจำลองระบบไร้แคชต้องใส่แฟล็ก `--no-enable-prefix-caching` อย่างชัดเจน
-   - ห้ามเขียนว่าการลด `--max-model-len` หรือการเปิด Chunked Prefill ทำให้กองกลาง KV-Cache ใหญ่ขึ้น 3 เท่า! สิ่งที่ทำให้กองกลาง KV-Cache บนการ์ด 24GB ขยายตัว >3 เท่าคือ **Quantization (ลดขนาด Model Weights จาก ~15.2 GB ใน BF16 ลงเหลือ ~4.5 GB ใน AWQ หรือ ~8 GB ใน FP8) ร่วมกับการเพิ่ม `--gpu-memory-utilization` (0.85 → 0.92)** ส่วนการลด `--max-model-len 4096` มีหน้าที่ช่วยให้ผ่าน Startup validation บน VRAM จำกัด และป้องกันคำขอยาวเดี่ยวๆ ผูกขาด KV-Cache
+   - ห้ามเขียนว่าการลด `--max-model-len` หรือการเปิด Chunked Prefill ทำให้กองกลาง KV-Cache ใหญ่ขึ้น 3–4 เท่า! สิ่งที่ทำให้กองกลาง KV-Cache บนการ์ด NVIDIA L4 (`22.50 GiB` ECC-usable / `24.00 GiB` raw, หน่วย Pure Binary `GiB`) ขยายตัว **`4.41×`** (จาก `3.135 GiB` เป็น `13.82 GiB`) คือ **Quantization (ลดขนาด Model Weights จาก `14.19 GiB` / `15.24 GB` ใน BF16 ลงเหลือ `~5.22 GiB` / `5.60 GB` ใน AWQ หรือ `~8.11 GiB` ใน FP8) ร่วมกับการเพิ่ม `--gpu-memory-utilization` (0.85 → 0.92)** ส่วนการลด `--max-model-len 4096` มีหน้าที่ช่วยให้ผ่าน Startup validation บน VRAM จำกัด และป้องกันคำขอยาวเดี่ยวๆ ผูกขาด KV-Cache
 2. **ชื่อ Metric ของ `vLLM` V1 และการยกเลิก `SWAP` Preemption Mode:**
    - ต้องใช้ชื่อ Counter `vllm:prefix_cache_hits_total` และ `vllm:prefix_cache_queries_total` เสมอ
    - ต้องอธิบายให้ชัดเจนว่า `vLLM` V1 ยกเลิกโหมด `SWAP` (การย้ายบล็อก KV-Cache ข้ามสาย PCIe ลง CPU RAM) แล้วใช้โหมด `RECOMPUTE` เป็นหลัก เพราะการส่งข้อมูลข้ามคอขวด PCIe ช้ากว่าการคำนวณ Prefill ใหม่ด้วย Chunked Prefill + Prefix Cache

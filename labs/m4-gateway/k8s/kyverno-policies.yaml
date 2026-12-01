@@ -4,7 +4,8 @@
 # Enforces in namespace `ai-platform`:
 #   1. Non-root (UID 10001), allowPrivilegeEscalation: false, readOnlyRootFilesystem: true
 #   2. Model Supply Chain Pinning (--revision) on `vllm/vllm-openai` containers
-#   3. Disallow `:latest` image tags
+#      (Note: When deploying M2 Helm values on GPU, pass `--set model.revision=<hf-commit-sha>`)
+#   3. Disallow `:latest` and untagged container images (`!*:latest & *:*`)
 # ==============================================================================
 apiVersion: kyverno.io/v1
 kind: ClusterPolicy
@@ -67,9 +68,9 @@ spec:
           - list: "request.object.spec.containers"
             preconditions:
               all:
-                - key: "{{ element.image }}"
+                - key: "{{ contains(element.image, 'vllm/vllm-openai') }}"
                   operator: Equals
-                  value: "*vllm/vllm-openai*"
+                  value: true
             deny:
               conditions:
                 all:
@@ -101,10 +102,10 @@ spec:
               namespaces:
                 - ai-platform
       validate:
-        message: "Using the ':latest' image tag is forbidden in ai-platform. Pin an explicit version or digest."
+        message: "Using ':latest' or untagged images is forbidden in ai-platform. Pin an explicit version tag or digest."
         pattern:
           spec:
             containers:
-              - image: "!*:latest"
+              - image: "!*:latest & *:*"
             =(initContainers):
-              - image: "!*:latest"
+              - image: "!*:latest & *:*"

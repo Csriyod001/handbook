@@ -104,7 +104,7 @@ verify-cluster: check-env ## ตรวจ Runtime, OpenTofu, Helm, Container แ
 	@VERIFY_MODE=cluster bash labs/m2-k8s-gpu/verify_m2.sh
 	@VERIFY_MODE=cluster bash labs/m4-gateway/verify_m4.sh
 	@VERIFY_MODE=cluster bash labs/m5-observability-sre/verify_m5.sh
-	@VERIFY_MODE=cluster bash labs/m6-capstone-siamshield/verify_capstone.sh
+	@VERIFY_MODE=cluster bash labs/m6-capstone-siamshield/verify_capstone.sh --target examples
 	@VERIFY_MODE=cluster bash labs/m7-cluster-training/verify_m7.sh
 
 verify-all: verify-static ## รันชุดตรวจสอบอัตโนมัติทุกโมดูล (Alias ของ verify-static)

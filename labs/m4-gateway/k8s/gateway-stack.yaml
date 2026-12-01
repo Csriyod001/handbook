@@ -5,7 +5,7 @@
 #   - vllm-primary-svc:8000 & vllm-secondary-svc:8000 (mock_vllm_server <80MB RAM)
 #   - redis-svc:6379 & postgres-svc:5432
 #   - litellm-gateway-svc:4000 (LiteLLM Proxy + PDPA Guardrail ConfigMap + Init Job)
-# Note: Gateway API Inference Extension v1 (InferencePool + llm-d InferenceObjective)
+# Note: Gateway API Inference Extension v1.0.0 (InferencePool v1 + InferenceObjective v1alpha2)
 #       and NetworkPolicies are separated into `inference-extension-v1.yaml` and
 #       `network-policies.yaml` so core deployment never fails on clusters without CRDs.
 # ==============================================================================
@@ -211,6 +211,11 @@ spec:
       containers:
         - name: redis
           image: redis:7.2-alpine
+          args:
+            - "--maxmemory"
+            - "96mb"
+            - "--maxmemory-policy"
+            - "allkeys-lru"
           securityContext:
             allowPrivilegeEscalation: false
             capabilities:
@@ -250,12 +255,16 @@ spec:
     requests:
       storage: 1Gi
 ---
+# Single-replica StatefulSet prevents RWO PVC multi-attach deadlocks during rollouts.
+# Production HA recommendation: replace with CloudNativePG / Managed RDS + PgBouncer pooling.
 apiVersion: apps/v1
-kind: Deployment
+kind: StatefulSet
 metadata:
   name: postgres
   namespace: ai-platform
 spec:
+  serviceName: postgres-svc
+  podManagementPolicy: OrderedReady
   replicas: 1
   selector:
     matchLabels:
@@ -335,12 +344,23 @@ metadata:
   namespace: ai-platform
 data:
   litellm_config.yaml: |
+    # ==============================================================================
+    # Module 4 (M4): LiteLLM Proxy Multi-Tenant Governance & Failover Configuration
+    # Mode: Zero-CRD Local Direct Default (routes directly to vllm-primary-svc:8000/v1)
+    #       For GAIE v1.0.0 EPP KV-Cache-Aware routing, patch `ConfigMap/litellm-config`
+    #       with `k8s/litellm-gaie-epp-overlay.yaml` (routes via ai-inference-gateway:8080/v1).
+    # Service Endpoint: http://litellm-gateway-svc.ai-platform.svc.cluster.local:4000
+    # ==============================================================================
+
     model_list:
+      # Primary Serving Backend (vllm-primary-svc:8000 — Zero-CRD Local Direct Default)
       - model_name: qwen2.5-7b
         litellm_params:
           model: openai/Qwen/Qwen2.5-7B-Instruct-AWQ
           api_base: http://vllm-primary-svc.ai-platform.svc.cluster.local:8000/v1
           api_key: "os.environ/VLLM_API_KEY"
+          extra_headers:
+            x-gateway-inference-objective: "qwen-tier-realtime"
           rpm: 120
           tpm: 250000
           timeout: 10.0
@@ -348,11 +368,15 @@ data:
         model_info:
           id: "primary-vllm-pool"
           tier: "production-primary"
+
+      # Secondary Warm-Standby / Failover Backend (vllm-secondary-svc:8000 — isolated from active EPP pool)
       - model_name: qwen2.5-7b-secondary
         litellm_params:
           model: openai/Qwen/Qwen2.5-7B-Instruct-AWQ
           api_base: http://vllm-secondary-svc.ai-platform.svc.cluster.local:8000/v1
           api_key: "os.environ/VLLM_API_KEY"
+          extra_headers:
+            x-gateway-inference-objective: "qwen-tier-realtime"
           rpm: 120
           tpm: 250000
           timeout: 10.0
@@ -360,11 +384,15 @@ data:
         model_info:
           id: "secondary-vllm-pool"
           tier: "production-fallback"
+
+      # Batch Governance Alias (stricter quota tier + Sheddable EPP InferenceObjective header)
       - model_name: qwen2.5-7b-batch
         litellm_params:
           model: openai/Qwen/Qwen2.5-7B-Instruct-AWQ
           api_base: http://vllm-primary-svc.ai-platform.svc.cluster.local:8000/v1
           api_key: "os.environ/VLLM_API_KEY"
+          extra_headers:
+            x-gateway-inference-objective: "qwen-tier-batch"
           rpm: 10
           tpm: 25000
           timeout: 10.0
@@ -372,6 +400,7 @@ data:
         model_info:
           id: "batch-vllm-pool"
           tier: "batch-throttled"
+
     router_settings:
       routing_strategy: "least-busy"
       num_retries: 0
@@ -384,6 +413,7 @@ data:
         - {"qwen2.5-7b-batch": ["qwen2.5-7b-secondary"]}
       redis_host: "redis-svc.ai-platform.svc.cluster.local"
       redis_port: 6379
+
     litellm_settings:
       drop_params: true
       cache: true
@@ -392,22 +422,48 @@ data:
         host: "redis-svc.ai-platform.svc.cluster.local"
         port: 6379
         ttl: 600
+        # Bounded socket timeout + fail-open startup so a transient Redis restart never stalls inference
+        socket_timeout: 2.0
+        redis_startup_check: false
       success_callback: ["prometheus"]
       failure_callback: ["prometheus"]
+      # Layer-1 Fast Regex PDPA Pre-Filter & Non-Streaming Output Redactor (Defense-in-Depth)
+      # Mounted via ConfigMap `litellm-config` into `/app/pdpa_guardrail.py`.
+      # Pair with Layer-2 multilingual NER (e.g., Presidio/WangchanBERTa) + Layer-3 audit logging in production.
       callbacks: ["pdpa_guardrail.proxy_handler_instance"]
+
     general_settings:
       master_key: "os.environ/LITELLM_MASTER_KEY"
       database_url: "os.environ/DATABASE_URL"
       store_model_in_db: true
       require_auth_for_metrics_endpoint: false
+      # Pre-configured Multi-Tenant Virtual Key Quotas
+      # 1. realtime-team: High priority interactive chat (100 RPM, 150,000 TPM)
+      # 2. batch-team: Background document summarization (10 RPM, 25,000 TPM)
   pdpa_guardrail.py: |
     """
-    LiteLLM Proxy Pre-Call PDPA Guardrail Callback (`pdpa_guardrail.py`)
-    =====================================================================
-    Single Source of Truth for Thai PDPA PII masking:
-      - 13-digit Thai National IDs (formatted or contiguous) -> <THAI_ID_REDACTED>
-      - 10-digit Thai mobile phone numbers (06x/08x/09x) -> <THAI_PHONE_REDACTED>
+    LiteLLM Proxy PDPA Guardrail Callback (`pdpa_guardrail.py`)
+    ===========================================================
+    Single Source of Truth for **Layer-1 Fast Regex Pre-Filter & Non-Streaming Output Redactor**
+    inside a Defense-in-Depth Thai PDPA architecture:
+      - Normalizes Unicode NFKC, strips zero-width characters (`\\u200b\\u200c\\u200d\\ufeff`),
+        folds Thai numerals (`๐-๙` -> `0-9`), and standardizes en/em-dashes (`–—−` -> `-`)
+        before matching to prevent obfuscation bypasses.
+      - Uses digit boundaries `(?<!\\d)...(?!\\d)` (not `\\b`) so Thai contiguous scripts
+        without whitespace (e.g. `เลขบัตร1100701234561ครับ`) are redacted reliably.
+      - 13-digit Thai National IDs (formatted or contiguous) -> `<THAI_ID_REDACTED>`
+      - 10-digit Thai mobile phone numbers (`06x`/`08x`/`09x`) -> `<THAI_PHONE_REDACTED>`
       - Modulo-11 checksum validation helper (`validate_thai_id_checksum`)
+      - Input redaction (`async_pre_call_hook`) + non-streaming output redaction
+        (`async_post_call_success_hook`).
+
+    Scope & Defense-in-Depth Note:
+      Regex masking is **Layer-1** (sub-millisecond pre-filter for structured IDs/phones).
+      Production PDPA compliance requires pairing Layer-1 with:
+        - Layer-2: Multilingual NER / Presidio / WangchanBERTa for unstructured PII (names, addresses)
+        - Layer-3: Sliding-window SSE chunk buffer (e.g. 24-char lookbehind) for streaming output
+          redaction so IDs split across token chunks cannot bypass stateless per-chunk regex, plus
+          immutable audit logs.
 
     Runs standalone inside Kubernetes LiteLLM Proxy (`/app/pdpa_guardrail.py` mounted via ConfigMap)
     via `litellm_settings.callbacks: ["pdpa_guardrail.proxy_handler_instance"]`, and is also imported
@@ -417,6 +473,7 @@ data:
     from __future__ import annotations
 
     import re
+    import unicodedata
     from typing import Any, Dict, List, Literal, Optional, Tuple, Union
 
     try:
@@ -429,27 +486,39 @@ data:
 
     class PDPAPIIMasker:
         """
-        Pre-call PDPA Guardrail aligned with OWASP Top 10 for LLM Applications (2025):
+        Layer-1 Fast Regex PDPA Pre-Filter aligned with OWASP Top 10 for LLM Applications (2025):
           - LLM02:2025 Sensitive Information Disclosure
-          - Redacts 13-digit Thai National IDs (formatted or unformatted) -> <THAI_ID_REDACTED>
+          - Normalizes NFKC, zero-width chars, Thai numerals, and Unicode dashes before matching
+          - Redacts 13-digit Thai National IDs (including Thai contiguous text) -> <THAI_ID_REDACTED>
           - Redacts 10-digit Thai mobile phone numbers -> <THAI_PHONE_REDACTED>
         """
 
+        _ZERO_WIDTH_RE = re.compile(r"[\u200b\u200c\u200d\ufeff]")
+        _THAI_DIGIT_TABLE = str.maketrans("๐๑๒๓๔๕๖๗๘๙–—−", "0123456789---")
+
         THAI_ID_PATTERN = re.compile(
-            r"\b[1-8](?:[-\s]?\d{4}[-\s]?\d{5}[-\s]?\d{2}[-\s]?\d|\d{12})\b"
+            r"(?<!\d)[1-8](?:[-\s]?\d{4}[-\s]?\d{5}[-\s]?\d{2}[-\s]?\d|\d{12})(?!\d)"
         )
         THAI_PHONE_PATTERN = re.compile(
             r"(?<![\d.])(?:0|\+?66[-\s]?)[689]\d[-\s]?\d{3}[-\s]?\d{4}(?!\d)"
         )
 
-        @staticmethod
-        def validate_thai_id_checksum(digits_only: str) -> bool:
+        @classmethod
+        def normalize_text(cls, text: str) -> str:
+            """Normalize NFKC, strip zero-width chars, fold Thai numerals, and unify dashes."""
+            normalized = unicodedata.normalize("NFKC", text)
+            normalized = cls._ZERO_WIDTH_RE.sub("", normalized)
+            return normalized.translate(cls._THAI_DIGIT_TABLE)
+
+        @classmethod
+        def validate_thai_id_checksum(cls, digits_only: str) -> bool:
             """
             Verifies the Modulo-11 check digit (13th digit) of a Thai National ID:
               S = sum(d_i * (14 - i) for i in 1..12)
               check_digit = (11 - (S % 11)) % 10
             """
-            clean = re.sub(r"\D", "", digits_only)
+            normalized = cls.normalize_text(digits_only)
+            clean = re.sub(r"\D", "", normalized)
             if len(clean) != 13 or clean[0] in ("0", "9"):
                 return False
             total = sum(int(clean[i]) * (13 - i) for i in range(12))
@@ -460,11 +529,15 @@ data:
         def mask_text(cls, text: str, strict_checksum: bool = False) -> Tuple[str, int]:
             """Returns (masked_text, redaction_count).
 
+            Pre-normalizes text (NFKC, zero-width stripping, Thai digit folding, dash unification)
+            before applying digit-boundary regex patterns.
+
             When strict_checksum=True, only 13-digit matches passing the Thai Modulo-11
             check digit are redacted (reducing false positives on bank/order IDs).
             When strict_checksum=False (default fail-safe mode), all structural matches
             are redacted to protect typoed customer IDs under PDPA.
             """
+            normalized = cls.normalize_text(text)
             redactions = 0
 
             def _replace_id(match: re.Match[str]) -> str:
@@ -480,7 +553,7 @@ data:
                 redactions += 1
                 return "<THAI_PHONE_REDACTED>"
 
-            masked = cls.THAI_ID_PATTERN.sub(_replace_id, text)
+            masked = cls.THAI_ID_PATTERN.sub(_replace_id, normalized)
             masked = cls.THAI_PHONE_PATTERN.sub(_replace_phone, masked)
             return masked, redactions
 
@@ -530,7 +603,15 @@ data:
 
 
     class PDPACustomGuardrail(CustomLogger):
-        """Self-contained PDPA PII masking guardrail executing in LiteLLM pre-call phase."""
+        """
+        Layer-1 Fast Regex PDPA Guardrail executing in LiteLLM pre-call and post-call phases.
+
+        Note on Streaming Output:
+          `async_post_call_success_hook` sanitizes complete non-streaming responses (`choices[].message.content`
+          and `choices[].text`). For SSE streaming (`stream=True`), token chunks can split PII across
+          chunk boundaries; production deployments should pair this Layer-1 filter with a sliding-window
+          chunk buffer (`async_post_call_streaming_iterator_hook`) plus Layer-2 NER (e.g., Presidio).
+        """
 
         async def async_pre_call_hook(
             self,
@@ -563,6 +644,48 @@ data:
             if isinstance(metadata, dict):
                 metadata["pdpa_redactions"] = redactions
             return data
+
+        async def async_post_call_success_hook(
+            self,
+            data: Dict[str, Any],
+            user_api_key_dict: Any,
+            response: Any,
+        ) -> Any:
+            """Redacts Thai PII from non-streaming model outputs before returning to the client."""
+            total_output_redactions = 0
+            choices = response.get("choices") if isinstance(response, dict) else getattr(response, "choices", None)
+
+            if isinstance(choices, list):
+                for choice in choices:
+                    if isinstance(choice, dict):
+                        msg = choice.get("message")
+                        if isinstance(msg, dict) and isinstance(msg.get("content"), str):
+                            masked, count = PDPAPIIMasker.mask_text(msg["content"])
+                            msg["content"] = masked
+                            total_output_redactions += count
+                        elif isinstance(choice.get("text"), str):
+                            masked, count = PDPAPIIMasker.mask_text(choice["text"])
+                            choice["text"] = masked
+                            total_output_redactions += count
+                    else:
+                        msg = getattr(choice, "message", None)
+                        content = getattr(msg, "content", None) if msg is not None else None
+                        if isinstance(content, str):
+                            masked, count = PDPAPIIMasker.mask_text(content)
+                            msg.content = masked
+                            total_output_redactions += count
+                        else:
+                            text = getattr(choice, "text", None)
+                            if isinstance(text, str):
+                                masked, count = PDPAPIIMasker.mask_text(text)
+                                choice.text = masked
+                                total_output_redactions += count
+
+            if isinstance(data, dict):
+                metadata = data.setdefault("metadata", {})
+                if isinstance(metadata, dict):
+                    metadata["pdpa_output_redactions"] = total_output_redactions
+            return response
 
 
     proxy_handler_instance = PDPACustomGuardrail()

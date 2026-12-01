@@ -34,7 +34,7 @@
    - **ลักษณะงาน:** ไปป์ไลน์หลังบ้านส่งเอกสารกรมธรรม์และใบแจ้งหนี้เข้ามาสรุปครั้งละหลายร้อยฉบับพร้อมกัน (Prompt ยาวถึง `3,500` โทเคน)
    - **เป้าหมาย SLO:** เน้นปริมาณงานรวม (**Throughput >= 1,000 tokens/sec**) และยอมรับเวลาตอบสนองระดับวินาทีถึงนาทีได้ (`TTFT p95 < 10,000 ms`) หรือยอมรับรหัส `HTTP 429` เพื่อเข้าคิวส่งใหม่ภายหลังได้เมื่อคลัสเตอร์หลักตึงมือ
 3. **ข้อบังคับด้านความปลอดภัยและงบประมาณ (Hard Constraints):**
-   - **PDPA Zero-PII Leakage:** ห้ามมีเลขบัตรประชาชนไทย 13 หลัก หรือหมายเลขโทรศัพท์มือถือหลุดเข้าสู่ Prompt ของ LLM, Redis Cache, หรือฐานข้อมูล Log โดยเด็ดขาด (ต้องแปลงเป็น `<THAI_ID_REDACTED>` และ `<THAI_PHONE_REDACTED>` 100%)
+   - **PDPA Defense-in-Depth (Layer-1 Fast Regex Pre-Filter):** สกัดกั้นเลขบัตรประชาชนไทย 13 หลัก (รวมถึงการพิมพ์ติดอักษรไทย, เลขไทย, และอักขระ Zero-width) และหมายเลขโทรศัพท์มือถือไทยด้วย `<THAI_ID_REDACTED>` และ `<THAI_PHONE_REDACTED>` ทั้งขาเข้าและขาออก Non-streaming ก่อนเข้าสู่ LLM/Cache/Log (และใน Production จริงต้องซ้อน Layer-2 NER + Layer-3 SSE Chunk-Window Buffer + Audit Log)
    - **งบประมาณฮาร์ดแวร์จำกัด:** ทีมได้รับอนุมัติงบประมาณสำหรับการ์ดจอ **NVIDIA L4 (24GB VRAM) เพียง 1–2 ใบ** (ต้นทุน `$0.85/hr` ต่อใบ) และสำหรับสภาพแวดล้อมการพัฒนาบนเครื่องวิศวกรต้องรันทดสอบครบทุกคอมโพเนนต์ได้ภายใน **RAM 16 GB (\$0 Budget)**
 
 ### วัตถุประสงค์การเรียนรู้และ 5 ชิ้นงานพอร์ตโฟลิโอ (5 Program DoDs)
@@ -61,26 +61,27 @@ flowchart TB
 
     subgraph ControlPlane["AI Governance & Routing Layer (Namespace: ai-platform)"]
         subgraph Gateway["LiteLLM Proxy Gateway (litellm-gateway-svc:4000)"]
-            Auth["Virtual Key Auth & Tier Shaper\n(Realtime: 120 RPM vs Batch: 10 RPM)"]
+            Auth["Virtual Key Auth & Tier Shaper\n(Model Pool: 120 RPM | Key realtime-team: 100 RPM | batch-team: 10 RPM)"]
             PDPA["Pre-Call PDPA PII Guardrail\n(Mask 13-Digit Thai ID & Phone)"]
             Cache["Redis Exact/Prefix Cache Lookup\n(TTL: 600s, <5ms Hit Latency)"]
             Failover["Resilience Router\n(num_retries: 0, stream_timeout: 3.0s -> Auto-Failover)"]
         end
-        Redis[("Redis 7 (redis-svc:6379)")]
-        Postgres[("PostgreSQL 16 (postgres-svc:5432)")]
-        EPP["K8s Gateway API Inference Extension (EPP v1.0.0)\nInferencePool v1 + llm-d InferenceObjective\nSheds Sheddable Batch (priority < 0) when KV-Cache > 85%"]
+        Redis[("Redis 7 (redis-svc:6379)\nmaxmemory 96mb allkeys-lru")]
+        Postgres[("PostgreSQL 16 StatefulSet (postgres-svc:5432)")]
+        EPP["K8s Gateway API Inference Extension (GAIE v1.0.0)\nInferencePool v1 + InferenceObjective v1alpha2\nSheds Sheddable Batch (priority < 0) when KV-Cache > 85%"]
+        KEDAScaled["KEDA ScaledObject (vllm-keda-scaler)\nNamespace: ai-platform | stabilizationWindowSeconds: 300"]
     end
 
-    subgraph DataPlane["Model Serving & Storage Layer (1-2x NVIDIA L4 24GB / Mock vLLM)"]
-        Primary["Primary Serving Pool (vllm-primary-svc:8000)\nQwen2.5-7B-Instruct-AWQ (awq_marlin, util=0.92)\nAPC=ON, max_num_batched_tokens=2048"]
+    subgraph DataPlane["Model Serving & Storage Layer (1-2x NVIDIA L4 22.5 GiB Usable / Mock vLLM)"]
+        Primary["Primary Serving Pool (vllm-primary-svc:8000)\nQwen2.5-7B-Instruct-AWQ (awq_marlin, util=0.92)\nAPC=ON, Chunked Prefill"]
         Secondary["Secondary / Fallback Pool (vllm-secondary-svc:8000)\nWarm Standby & Batch Spillover Replica"]
-        PVC[("Shared Model Cache Volume (hf-model-cache-pvc)\nHF_HOME=/cache/huggingface -> /tmp/ai-infra-hf-cache")]
+        PVC[("Shared Model Cache Volume (hf-model-cache-pvc)\nHF_HOME=/cache/huggingface")]
     end
 
-    subgraph SREPlane["Observability & KEDA Autoscaling (Namespaces: monitoring & keda)"]
-        Prom["Prometheus + DCGM Exporter (Port 9090 / 9400)\nvllm:kv_cache_usage_perc, vllm:num_requests_waiting"]
-        Grafana["Grafana Dashboard (Port 3000)\n+ Multi-Burn-Rate SLO Alerts"]
-        KEDA["KEDA ScaledObject (vllm-keda-scaler)\nScales Primary 1..3 Pods (Warm PVC Scale-Out)"]
+    subgraph SREPlane["Observability & KEDA Control Plane (Namespaces: monitoring & keda)"]
+        Prom["Prometheus + DCGM Exporter (Port 9090 / 9400)\nvllm:kv_cache_usage_perc, vllm:num_requests_waiting, XID/ECC"]
+        Grafana["Grafana Dashboard (Port 3000)\n+ Multi-Burn-Rate & DCGM Alerts"]
+        KEDAOp["KEDA Operator (Namespace: keda)"]
     end
 
     T1 & T2 -->|"HTTPS POST /v1/chat/completions"| Auth
@@ -92,10 +93,11 @@ flowchart TB
     EPP -->|"Route Critical & Healthy Batch"| Primary
     Failover -.->|"Failover on Timeout >3s / 5xx"| Secondary
     PVC -.->|"Zero-Download Mount"| Primary & Secondary
-    Primary & Secondary -.->|"Scrape /metrics"| Prom
+    Primary & Secondary -.->|"Scrape /metrics (15s)"| Prom
     Prom --> Grafana
-    Prom -->|"Trigger: waiting > 5 OR kv > 0.80"| KEDA
-    KEDA ==>|"Horizontal Scale + 60s Graceful Drain"| Primary
+    Prom -->|"Trigger: waiting > 5 OR kv > 0.80"| KEDAOp
+    KEDAOp -.->|"Reconciles Spec"| KEDAScaled
+    KEDAScaled ==>|"Horizontal Scale 1..3 + 60s Graceful Drain"| Primary
 ```
 
 ---
@@ -111,7 +113,7 @@ flowchart TB
 | **การป้องกัน Noisy Neighbor** | ดีเยี่ยม (แยกฮาร์ดแวร์ขาดจากกัน) | แย่มาก (Batch ถล่มจน Realtime ค้าง) | **ดีเยี่ยม** (จำกัด RPM/TPM ของ Batch ที่ Gateway + ตัดโหลด Batch เมื่อ KV-Cache `> 85%`) |
 | **ประสิทธิภาพการใช้ GPU เฉลี่ย (Fleet Utilization)** | ต่ำ (`~35%–45%` เพราะการ์ด Realtime ว่างตอนกลางคืน และการ์ด Batch ช่วยรับโหลดพีคไม่ได้) | สูงแต่ละเมิด SLA ตลอดเวลา | **สูงสุด (`~75%–88%`)** เพราะช่วงที่ Realtime ว่าง งาน Batch สามารถเข้ามาใช้ความจุที่เหลือได้อัตโนมัติ |
 | **ความทนทานเมื่อการ์ดจอพัง 1 ใบ (High Availability)** | **ไม่มี HA** (ถ้าการ์ด Realtime พัง ระบบหน้าบ้านล่มทันที) | มี HA แต่ความหน่วงแกว่ง | **มี HA เต็มรูปแบบ** (หากเรพลิกาที่ 1 มีปัญหา Gateway สลับ `tier-realtime` ไปยังเรพลิกาที่ 2 และระงับ `tier-batch` ชั่วคราวทันที!) |
-| **กลไกควบคุมความหน่วงระดับ Kernel** | ไม่ต้องจูนละเอียด | เกิด Head-of-Line Blocking ช่วง Prefill | ใช้ **Unified Chunked Prefill (`--max-num-batched-tokens 2048`)** หั่น Prompt ยาวของ Batch ไม่ให้บล็อก Decode ของ Realtime |
+| **กลไกควบคุมความหน่วงระดับ Kernel** | ไม่ต้องจูนละเอียด | เกิด Head-of-Line Blocking ช่วง Prefill | ใช้ **Unified Chunked Prefill (`--max-num-batched-tokens 256`–`512` เมื่อรับ Mixed Batch หรือ `2048` ช่วง Off-Peak / Disaggregated PD)** หั่น Prompt ยาวของ Batch ไม่ให้บล็อก Decode ของ Realtime |
 
 ### 3.2 คณิตศาสตร์การจัดสรรงบประมาณเวลาแฝง 2 ระดับ (Multi-Tier Latency Budget Breakdown Math)
 
@@ -129,12 +131,14 @@ $$\text{TTFT}_{\text{total}} = T_{\text{gateway\_auth\_pii}} + T_{\text{redis\_l
 4. **งบประมาณที่เหลือสำหรับ `vLLM` ($T_{\text{queue\_wait}} + T_{\text{prefill\_compute}}$):**
    $$T_{\text{vllm\_budget}} = 800\text{ ms} - (3.5 + 2.0 + 1.5)\text{ ms} = \mathbf{793.0\text{ ms}}$$
 
-#### ทำไมการจำกัด `--max-num-batched-tokens 2048` จึงปกป้อง `tier-realtime` จาก `tier-batch` ได้?
+#### ขีดจำกัดทางฟิสิกส์ของ Chunked Prefill บน NVIDIA L4 (`--max-num-batched-tokens`) และการปกป้อง `ITL p95 < 30 ms`
 - สมมติว่ามีคำขอของ `tier-batch` ที่แนบเอกสารยาว $3,500$ โทเคนเข้ามาในจังหวะเดียวกับคำขอของ `tier-realtime` (ที่มี Shared System Prompt $2,048$ โทเคนซึ่งติด **Automatic Prefix Cache Hit** อยู่แล้ว เหลือเฉพาะคำถามใหม่เพียง $128$ โทเคนที่ต้องคำนวณ Prefill จริง)
-- บนการ์ด NVIDIA L4 (โมเดล `Qwen2.5-7B-AWQ`) การประมวลผล Forward Pass ขนาด $2,048$ โทเคนใน 1 รอบ (`--max-num-batched-tokens 2048`) ใช้เวลาประมาณ **$T_{\text{step}}(2048) \approx 22\text{ ms}$**
-- ด้วย **Unified Chunked Prefill**:
-  - คำขอ `tier-batch` จะถูกหั่นให้ประมวลผลได้ไม่เกินงบประมาณต่อรอบ โดยเปิดช่องให้โทเคน $128$ ตัวของ `tier-realtime` แทรกเข้าไปในรอบถัดไปได้ภายในเวลาไม่เกิน $1\text{ รอบการรอ} + 1\text{ รอบประมวลผล}$
-  - ส่งผลให้แม้จะมีงาน `tier-batch` รันอยู่ข้างหลัง ค่า TTFT p95 ของ `tier-realtime` ก็ยังคงอยู่ที่ **`~640 ms` (< 793 ms Budget)** และค่า ITL p95 อยู่ที่ **`~23.5 ms` (< 30 ms Budget)**!
+- **ตรวจสอบเพดานคำนวณจริง (NVIDIA L4 `121 TFLOPS` FP16 Dense Roofline):** การรัน Forward Pass ของ `Qwen2.5-7B-AWQ` (~`7.6B` พารามิเตอร์) ขนาด `2,048` โทเคนใน 1 รอบต้องใช้ $\approx 2 \times 7.6\times 10^9 \times 2048 \approx 31.1\text{ TFLOPs}$ ซึ่งบน NVIDIA L4 (`121 TFLOPS` FP16 dense theoretical floor $\approx 221\text{–}235\text{ ms}$ เมื่อรวม dequantize และ attention overhead) จะใช้เวลาจริง **$T_{\text{step}}(2048) \approx 260\text{–}380\text{ ms}$** (ไม่เคยเร็วถึง 22 ms!)
+- **ข้อสรุปเชิงวิศวกรรมสำหรับ Mixed Realtime + Batch:**
+  - ค่า `--max-num-batched-tokens 2048` ช่วยหั่น Prompt ยาวมาก (เช่น 8k–16k) ไม่ให้ TTFT ค้างหลายวินาทีและให้ Throughput สูงสุดในช่วง Off-Peak แต่หากปล่อยให้ Prefill Chunk ขนาด `2,048` โทเคนรันแทรกระหว่างสตรีม Decode ของ `tier-realtime` จะทำให้เกิด ITL Spike สูงถึง `260–380 ms` (ทะลุ SLA `< 30 ms`!)
+  - ดังนั้นเพื่อปกป้อง **`ITL p95 < 30 ms`** ภายใต้ทราฟฟิกผสมจริง ต้องเลือกหนึ่งใน 2 แนวทาง:
+    1. **ลด Chunk Budget ในโหมด Shared Pool เป็น `--max-num-batched-tokens 256`–`512`** (ลด $T_{\text{step}}(256)$ ลงเหลือราว `32–48 ms` และให้ LiteLLM/EPP จำกัด/Shed งาน Batch ระหว่างช่วงพีค) ทำให้ `tier-realtime` คงค่า TTFT p95 **`~640 ms` (< 793 ms Budget)** และ ITL p95 **`~23.8 ms` (< 30 ms Budget)**
+    2. **แยก Dedicated Batch Replica หรือ Disaggregated Prefill-Decode (PD)** เมื่อสเกลคลัสเตอร์เกิน 2 GPUs เพื่อให้ Prefill ของ Batch ไม่รบกวน Decode Iteration ของ Realtime เลยแม้แต่รอบเดียว!
 
 ---
 
@@ -148,8 +152,9 @@ $$\text{TTFT}_{\text{total}} = T_{\text{gateway\_auth\_pii}} + T_{\text{redis\_l
 labs/m6-capstone-siamshield/
 ├── Makefile                                    # [DoD #2] คำสั่งจัดการวงจรชีวิตโปรเจกต์จบครบวงจร (รวม create-secrets & verify-workspace)
 ├── k8s/
-│   ├── siamshield-platform.yaml                # [DoD #2] Core Stack Manifest 15 Docs (Service labels ครบ, Non-root, Postgres Probe)
-│   └── siamshield-crds.yaml                    # [DoD #2] CRD Stack 9 Docs (EPP v1.0.0, GAIE v1 InferencePool, llm-d InferenceObjective, KEDA)
+│   ├── siamshield-platform.yaml                # [DoD #2] Pure Gateway/State Stack 10 Docs (Bounded Redis, Postgres StatefulSet, LiteLLM SSOT — ปลอดภัยสำหรับ Cloud GPU Path B)
+│   ├── siamshield-mock-backends.yaml           # [DoD #2] Local Path A Mock Backends 6 Docs (static hostPath PV/PVC + mock vllm-primary/secondary)
+│   └── siamshield-crds.yaml                    # [DoD #2] CRD Stack 9 Docs (GAIE v1.0.0 EPP, InferencePool v1, InferenceObjective v1alpha2, KEDA stabilizationWindowSeconds: 300)
 ├── src/
 │   └── siamshield_simulator.py                 # [DoD #2 & #3] เอ็นจินจำลองและทดสอบ Two-Tier Platform + Multi-Fault Chaos
 ├── docs/
@@ -166,6 +171,10 @@ labs/m6-capstone-siamshield/
 │   ├── capstone-optimization-report-sample.md
 │   ├── capstone-runbook-sample.md
 │   └── capstone-postmortem-sample.md
+├── gitops/                                     # Optional GitOps Overlay (Argo CD App-of-Apps สำหรับ 32GB/Prod)
+│   ├── README.md
+│   ├── root-app.yaml
+│   └── apps/
 └── verify_capstone.sh                          # สคริปต์ตรวจประเมิน 5 DoDs (`--target workspace` สำหรับผู้เรียน / `--target examples` สำหรับตัวอย่าง)
 ```
 
@@ -184,12 +193,11 @@ cp labs/m4-gateway/.env.example labs/m4-gateway/.env
 docker build -t mock-vllm-server:1.0.0 -f labs/m4-gateway/mock_vllm_server/Dockerfile labs/m4-gateway
 ```
 
-ไฟล์ทั้งสองส่วน ได้แก่ `siamshield-platform.yaml` (**15 Core K8s Documents** ไม่ต้องพึ่ง CRDs) และ `siamshield-crds.yaml` (**9 CRD Documents**: GAIE v1 + `llm-d` + KEDA) รวมทุกองค์ประกอบตั้งแต่บทที่ 1–5 พร้อมสั่ง `kubectl apply -f` หลังสร้าง `Secret litellm-secrets` (สำหรับโหมด Local 16GB–32GB RAM ให้โหลดอิมเมจ `mock-vllm-server:1.0.0` เข้า `kind` ก่อน):
-- `PersistentVolumeClaim` ชื่อ `hf-model-cache-pvc` (`ReadWriteMany`, `storageClassName: standard` บน single-node `kind`; สำหรับ Cloud Multi-node ให้ใช้ RWX CSI เช่น EFS/Filestore) ผูกเข้ากับ `HF_HOME=/cache/huggingface` (+ `VLLM_CACHE_ROOT=/tmp/vllm-cache`)
-- `Deployment` และ `Service` (ติด label `app: vllm-serving` / `app: litellm-gateway` เพื่อให้ `ServiceMonitor` จับติด) ของ `vllm-primary-svc:8000` (`inference-pool: vllm-qwen-pool`) และ `vllm-secondary-svc:8000` (แยกป้ายเป็น `inference-pool: vllm-qwen-pool-secondary` เพื่อกันไม่ให้ EPP ดึง Standby Pool เข้าคิวหลัก) ใช้อิมเมจ `mock-vllm-server:1.0.0` แบบ Non-root `UID 10001`, `readOnlyRootFilesystem: true`, `/tmp` emptyDir, `terminationGracePeriodSeconds: 60` และ `preStop: sleep 5`
-- `ConfigMap` (`litellm-config` ที่มี `pdpa_guardrail.py`, `num_retries: 0`, `qwen2.5-7b-batch`), `PersistentVolumeClaim` (`postgres-data-pvc`), `Job` (`litellm-init-virtual-keys`), และ `Deployment`/`Service` ของ `litellm-gateway-svc:4000`, `redis-svc:6379`, `postgres-svc:5432`
-- ใน `siamshield-crds.yaml`: `ServiceAccount`/`Role`/`RoleBinding` + `Deployment`/`Service` ของ `vllm-qwen-epp:9002` (`epp:v1.0.0`), `InferencePool` (`inference.networking.k8s.io/v1`: `vllm-qwen-pool`), และ `InferenceObjective` (`llm-d.ai/v1`) แยกระหว่าง `siamshield-tier-realtime` (`priority: 100`) และ `siamshield-tier-batch` (`priority: -10`, Sheddable)
-- `KEDA ScaledObject` (`vllm-keda-scaler`) ที่สเกลตาม `vllm:num_requests_waiting > 5` (`metricType: AverageValue`) และ `vllm:kv_cache_usage_perc > 0.80` (`metricType: Value`) โดยกรองด้วย Label จริง `pod=~"vllm-primary-.*"`
+ไฟล์ทั้งสามส่วน ได้แก่ `siamshield-platform.yaml` (**10 Pure Gateway/State Docs** ปลอดภัยสำหรับทั้ง Path A และ Cloud GPU Path B), `siamshield-mock-backends.yaml` (**6 Local Path A Mock Docs** รวม static `hostPath` PV/PVC เพื่อกันปัญหา Kind `local-path` RWX), และ `siamshield-crds.yaml` (**9 CRD Docs**: Upstream GAIE `v1.0.0` + KEDA) รวมทุกองค์ประกอบตั้งแต่บทที่ 1–5 พร้อมสั่ง `kubectl apply -f` หลังสร้าง `Secret litellm-secrets`:
+- ใน `siamshield-mock-backends.yaml` *(ใช้เฉพาะ Path A Local Kind)*: `PersistentVolume` (`hf-model-cache-pv`, static `hostPath`, `storageClassName: manual`) + `PersistentVolumeClaim` (`hf-model-cache-pvc`, `ReadWriteMany`) ผูกเข้ากับ `HF_HOME=/cache/huggingface` (+ `VLLM_CACHE_ROOT=/tmp/vllm-cache`) และ `Deployment`/`Service` (`app: vllm-serving`) ของ `vllm-primary-svc:8000` (`inference-pool: vllm-qwen-pool`) กับ `vllm-secondary-svc:8000` (`inference-pool: vllm-qwen-pool-secondary`) ใช้อิมเมจ `mock-vllm-server:1.0.0` แบบ Non-root `UID 10001`, `readOnlyRootFilesystem: true`, `terminationGracePeriodSeconds: 60`, `preStop: sleep 5`
+- ใน `siamshield-platform.yaml` *(ใช้ทั้ง Path A และ Cloud GPU Path B)*: `ConfigMap` (`litellm-config` ที่มี `litellm_config.yaml` + `pdpa_guardrail.py` ตรงกับ M4 100%), `Deployment` `redis` (`--maxmemory 96mb --maxmemory-policy allkeys-lru`), `PersistentVolumeClaim` (`postgres-data-pvc`), **`StatefulSet`** `postgres` (`serviceName: postgres-svc`, `podManagementPolicy: OrderedReady`), `Job` (`litellm-init-virtual-keys`), และ `Deployment`/`Service` ของ `litellm-gateway-svc:4000`
+- ใน `siamshield-crds.yaml`: `ServiceAccount`/`Role` (`apiGroups: ["inference.networking.x-k8s.io"]`)/`RoleBinding` + `Deployment`/`Service` ของ `vllm-qwen-epp:9002` (`epp:v1.0.0`), `InferencePool` (`inference.networking.k8s.io/v1`: `vllm-qwen-pool`), และ `InferenceObjective` (`inference.networking.x-k8s.io/v1alpha2` ที่ใช้ `spec.poolRef` เอกพจน์) แยกระหว่าง `siamshield-tier-realtime` (`priority: 100`) และ `siamshield-tier-batch` (`priority: -10`, Sheddable)
+- `KEDA ScaledObject` (`vllm-keda-scaler`) ที่สเกลตาม `vllm:num_requests_waiting > 5` (`metricType: AverageValue`) และ `vllm:kv_cache_usage_perc > 0.80` (`metricType: Value`) กรองด้วย `pod=~"vllm-primary-.*"` พร้อม `advanced.horizontalPodAutoscalerConfig.behavior.scaleDown.stabilizationWindowSeconds: 300`
 
 #### ขั้นตอนที่ 2: รันเอ็นจินจำลองและชุดทดสอบโปรเจกต์จบ (`src/siamshield_simulator.py`)
 
@@ -204,12 +212,12 @@ python3 labs/m6-capstone-siamshield/src/siamshield_simulator.py
 ========================================================================================
  Project SiamShield AI — End-to-End Two-Tier Platform & Chaos Verification
 ========================================================================================
-[1/5] Verifying VRAM & Unit Economics Sizing (NVIDIA L4 24GB per Primary/Secondary Node)...
-      - Model: Qwen/Qwen2.5-7B-Instruct-AWQ (Weights: 4.42 GB, KV Pool: 16.00 GB / ~299.6k tokens)
-      - Break-even Utilization vs $0.60/1M API: 27.1% (Cost @ 50% util = $0.33/1M tokens)
-[2/5] Testing Pre-Call PDPA Guardrail (Thai 13-Digit National ID & Phone)...
+[1/5] Verifying VRAM & Unit Economics Sizing (NVIDIA L4 22.50 GiB ECC-usable per Primary/Secondary Node)...
+      - Model: Qwen/Qwen2.5-7B-Instruct-AWQ (Weights: 5.22 GiB, KV Pool: 13.82 GiB / 258,773 tokens, 4.41x vs BF16)
+      - Break-even Utilization vs $0.60/1M API: 27.1% (1x L4, -45.7% @ 50% util = $0.33/1M) | 54.3% (2x L4 HA)
+[2/5] Testing Layer-1 Pre-Call & Output PDPA Guardrail (Thai 13-Digit National ID & Phone)...
       - Input : 'ตรวจสอบลูกค้า 1-1007-01234-56-1 โทร 081-234-5678'
-      - Output: 'ตรวจสอบลูกค้า <THAI_ID_REDACTED> โทร <THAI_PHONE_REDACTED>' (0 PII Leaks)
+      - Output: 'ตรวจสอบลูกค้า <THAI_ID_REDACTED> โทร <THAI_PHONE_REDACTED>' (0 Structured ID/Phone Leaks; Layer-1 Defense-in-Depth)
 [3/5] Testing Two-Tier Isolation under Batch Flood (Noisy Neighbor Protection)...
       - tier-batch (sk-batch-team) flooded 15 reqs -> 10 accepted, 5 rejected with HTTP 429
       - tier-realtime (sk-realtime-team) simulated mean TTFT=5.0 ms (< 800 ms SLO), ITL=5.0 ms (< 30 ms SLO)
@@ -241,7 +249,16 @@ VERIFY_MODE=static bash labs/m6-capstone-siamshield/verify_capstone.sh --target 
 ### Path B: Cloud L4 GPU Path (รันโปรเจกต์จบจริงบนคลัสเตอร์ NVIDIA L4)
 
 1. ใช้ OpenTofu ใน `labs/m1-foundations/infra/` และ Helm Chart ใน `labs/m2-k8s-gpu/charts/ai-inference-service/` เพื่อดีพลอยเรพลิกาหลัก (`vllm-primary-svc:8000`) และเรพลิกาสำรอง (`vllm-secondary-svc:8000`) ด้วยโมเดล `Qwen/Qwen2.5-7B-Instruct-AWQ`
-2. สร้าง `litellm-secrets` จาก `.env` (`cp labs/m4-gateway/.env.example labs/m4-gateway/.env && make -C labs/m6-capstone-siamshield create-secrets`) จากนั้นสั่ง `kubectl apply -f labs/m6-capstone-siamshield/k8s/siamshield-platform.yaml` *(หมายเหตุ: หากดีพลอยบนโหนด Cloud GPU ที่มีจำนวนการ์ดพอดีและไม่มีโหนดว่างสำหรับ Surge ให้ปรับ `rollingUpdate` ใน `vllm-primary` เป็น `maxSurge: 0, maxUnavailable: 1` ตามบทที่ 2)* (พร้อมแนบ `labs/m4-gateway/k8s/gateway-api-route.yaml` และ `labs/m5-observability-sre/servicemonitor-vllm.yaml` หากติดตั้ง CRDs ครบแล้ว) และรัน `bash labs/m3-vllm/run_benchmark_suite.sh --live --url http://localhost:4000 --backend openai-chat` ผ่าน `kubectl port-forward` ของ `litellm-gateway-svc` เพื่อวัดผลจริงจากต้นน้ำถึงปลายน้ำ (ต้องระบุ `--backend openai-chat` เพราะ LiteLLM รับ OpenAI Chat Completions ที่ `/v1/chat/completions`)
+2. สร้าง `litellm-secrets` จาก `.env` (`cp labs/m4-gateway/.env.example labs/m4-gateway/.env && make -C labs/m6-capstone-siamshield create-secrets`) จากนั้นสั่ง Apply **เฉพาะ** Pure Gateway/State Stack (`kubectl apply -f labs/m6-capstone-siamshield/k8s/siamshield-platform.yaml`) — **ห้าม** Apply `siamshield-mock-backends.yaml` บน Path B เพื่อไม่ให้ทับพอด GPU จริงจาก M2 Helm! (และหากติดตั้ง CRDs ครบแล้ว ให้ Apply `siamshield-crds.yaml`, `labs/m4-gateway/k8s/gateway-api-route.yaml`, แพตช์ `labs/m4-gateway/k8s/litellm-gaie-epp-overlay.yaml`, และ `labs/m5-observability-sre/servicemonitor-vllm.yaml`) จากนั้นเปิด `kubectl port-forward` ทั้ง `litellm-gateway-svc:4000` และ `vllm-primary-svc:8000` แล้วรันคำสั่ง Benchmark จริงให้ครบพารามิเตอร์:
+   ```bash
+   bash labs/m3-vllm/run_benchmark_suite.sh --live \
+     --url http://localhost:4000 \
+     --backend openai-chat \
+     --model qwen2.5-7b \
+     --api-key <VIRTUAL_KEY> \
+     --metrics-url http://localhost:8000
+   ```
+   *(ต้องระบุ `--backend openai-chat`, `--model qwen2.5-7b`, `--api-key <VIRTUAL_KEY>` ของ LiteLLM และ `--metrics-url http://localhost:8000` เพื่อดึง Prometheus V1 metrics ตรงจาก `vllm-primary-svc`)*
 3. **สำคัญมาก (Cost Guardrail):** เมื่อบันทึกผลลงใน `reports/capstone-optimization-report.md` เสร็จแล้ว ให้สั่งปิดเครื่อง Cloud GPU ทันที (`tofu destroy -auto-approve`) เพื่อรักษาค่าใช้จ่ายรวมทั้งคอร์สให้อยู่ในงบประมาณ `< $10`
 
 ---
@@ -251,7 +268,7 @@ VERIFY_MODE=static bash labs/m6-capstone-siamshield/verify_capstone.sh --target 
 ### สถานการณ์จำลองระดับ Capstone: Multi-Fault Compound Incident ("The Perfect Storm")
 
 ในโปรเจกต์จบ เราไม่ทดสอบความล้มเหลวทีละอย่างแบบแยกส่วน แต่จำลองเหตุการณ์ที่ความล้มเหลว **3 รูปแบบเกิดขึ้นพร้อมกันในเวลา 14:00 น. ของวันสิ้นเดือน**:
-1. **Fault #1 (Batch Flood + Unmasked PII):** ระบบสรุปเอกสารของ `tier-batch` ส่งคำขอที่มีเลขบัตรประชาชนลูกค้าเข้ามาพร้อมกัน 50 คำขอต่อวินาที
+1. **Fault #1 (Batch Flood + Unmasked PII):** ระบบสรุปเอกสารของ `tier-batch` ส่งคำขอที่มีเลขบัตรประชาชนลูกค้าเข้ามาพร้อมกัน **50 คำขอต่อนาที (50 RPM)** (เกินโควตา `10 RPM` ถึง 5 เท่า)
 2. **Fault #2 (KV-Cache Saturation on Primary Pool):** คำขอที่ผ่านเข้ามาทำให้ `vllm:kv_cache_usage_perc` บนเรพลิกาหลักพุ่งเกิน `88%`
 3. **Fault #3 (Single Pod Hang):** พอดตัวหนึ่งใน `vllm-primary` เกิดอาการค้างไม่ส่งโทเคนแรกกลับมา
 
@@ -277,25 +294,28 @@ VERIFY_MODE=static bash labs/m6-capstone-siamshield/verify_capstone.sh --target 
 ### 3. Fix (การลงมือปรับจูนครบทั้ง 4 เลเยอร์)
 1. **Container & K8s Layer (M1–M2):** เมานต์ `hf-model-cache-pvc` ที่ `HF_HOME=/cache/huggingface` (+ `VLLM_CACHE_ROOT=/tmp/vllm-cache`), ตั้ง `terminationGracePeriodSeconds: 60` + `preStop: sleep 5`
 2. **Engine Layer (M3):** ใช้ `Qwen/Qwen2.5-7B-Instruct-AWQ`, `--quantization awq_marlin`, `--gpu-memory-utilization 0.92`, `--max-model-len 4096`, `--enable-prefix-caching`, `--max-num-batched-tokens 2048`
-3. **Gateway & Routing Layer (M4):** ตั้งโควตาแยก `realtime-team` (`100 RPM`) vs `batch-team` (`10 RPM`), เปิด Redis Cache, เปิด PDPA PII Masking, ตั้ง `num_retries: 0` + `stream_timeout: 3.0s` Failover, และตั้ง `InferenceModel` (`Critical` vs `Sheddable`)
+3. **Gateway & Routing Layer (M4):** ตั้งโควตาแยก `realtime-team` (`100 RPM` Virtual Key ภายใต้ `Model Pool 120 RPM`) vs `batch-team` (`10 RPM`), เปิด Redis Cache, เปิด PDPA PII Masking, ตั้ง `num_retries: 0` + `stream_timeout: 3.0s` Failover, และตั้ง `InferenceObjective` (`Critical` vs `Sheddable`)
 4. **SRE & Autoscaling Layer (M5):** ผูก KEDA เข้ากับ `vllm:num_requests_waiting > 5` และ `vllm:kv_cache_usage_perc > 0.80` (ใช้ Selector `pod=~"vllm-primary-.*"`)
 
 ### 4. Measure (ตารางเปรียบเทียบผลลัพธ์ End-to-End ภายใต้โหลดผสม Realtime + Batch Flood)
 
+> [!NOTE]
+> **Modeled L4 Reference:** ตัวเลขในตารางด้านล่างเป็นค่าอ้างอิงจากแบบจำลองระบบบนการ์ด NVIDIA L4 (24GB VRAM) เพื่อใช้ตรวจเทียบ Baseline กับ Optimized Architecture (ผู้เรียนสามารถรันจำลอง Local ด้วย `siamshield_simulator.py` หรือวัดผลจริงบน Cloud L4 GPU)
+
 | ตัวชี้วัด (End-to-End Metric under Mixed Flood) | Baseline: Unisolated BF16 Stack | Optimized: `SiamShield AI` Two-Tier Stack | สถานะเทียบกับเป้าหมาย SLO |
 | :--- | :---: | :---: | :---: |
 | **`tier-realtime` TTFT p95 (ms)** *(SLO < 800 ms)* | `6,420 ms` | **`640 ms`** | **PASS (-90.0% Latency)** |
-| **`tier-realtime` ITL p95 (ms)** *(SLO < 30 ms)* | `96.5 ms` | **`23.5 ms`** | **PASS (-75.6% Latency)** |
+| **`tier-realtime` ITL p95 (ms)** *(SLO < 30 ms)* | `96.0 ms` | **`23.8 ms`** | **PASS (-75.2% Latency)** |
 | **`tier-realtime` Availability (%)** *(SLO >= 99.9%)* | `84.2%` (Timeouts) | **`100.0%` (Auto-Failover)** | **PASS (Zero Outage)** |
-| **`tier-batch` Goodput (tokens/sec)** | `390 tok/s` | **`1,450 tok/s` (Off-peak / Shared)** | **PASS (+271.8% Throughput)** |
-| **PDPA Thai 13-Digit ID Leakage Rate (%)** | `100.0%` | **`0.0%` (`<THAI_ID_REDACTED>`)** | **PASS (100% Compliant)** |
-| **KEDA Scale-Out Ready Time (Warm `HF_HOME` PVC)** | `195.0 s` (Cold Hub) | **`8.5 s`** *(Mock Pod; Cloud L4 GPU ~45–75 s)* | **PASS** |
-| **Blended Unit Cost @ 50% Util (`$/1M tokens`)** | `$1.21 / 1M` | **`$0.33 / 1M` (Break-even 27.1%)** | **PASS (-72.7% Cost)** |
+| **`tier-batch` Goodput (tokens/sec)** | `315 tok/s` | **`1,450 eff tok/s` (Off-peak / Shared)** | **PASS (+360.3% Throughput)** |
+| **Layer-1 PDPA Regex Pre-Filter (Structured Thai ID/Phone)** | `100.0%` | **`0.0%` Structured ID Leaks (`<THAI_ID_REDACTED>`)** | **PASS (Layer-1 Defense-in-Depth)** |
+| **KEDA Scale-Out Ready Time (Warm `HF_HOME` PVC)** | `195.0 s` (Cold Hub) | **`8.5 s`** *(Mock Pod; Cloud L4 GPU ~45–75 s pre-pulled)* | **PASS** |
+| **Blended Unit Cost @ 50% Util (`$/1M tokens`)** | `$1.21 / 1M` | **`$0.33 / 1M` (`-45.7%`, 1× L4 BE `27.1%` / 2× HA `54.3%`)** | **PASS (-72.7% vs BF16)** |
 
 ### 5. Explain (การอธิบายผลลัพธ์เชิงสถาปัตยกรรม)
 ความสำเร็จของ `SiamShield AI` ไม่ได้เกิดจากการพึ่งพาเครื่องมือใดเครื่องมือหนึ่งเพียงอย่างเดียว แต่เกิดจากการทำงานประสานกันข้ามเลเยอร์ (**Cross-Layer Synergy**):
-- การทำ PDPA Redaction ตั้งแต่ชั้น Pre-call นอกจากจะป้องกันข้อมูลรั่วไหลแล้ว ยังทำให้คำขอที่มีโครงสร้างเดียวกันแต่ต่างเลขบัตรประชาชนสามารถแชร์ **Redis Exact Cache** และ **`vLLM` Automatic Prefix Cache** ร่วมกันได้
-- การบีบอัดโมเดลเป็น **AWQ 4-bit** ขยายพื้นที่ KV-Cache Pool บนการ์ด L4 จาก 3.36 GB เป็น 16.00 GB เปิดทางให้ทั้ง `tier-realtime` และ `tier-batch` ทำงานร่วมกันได้โดยไม่เกิด Preemption Thrashing
+- การทำ **Layer-1 PDPA Regex Redaction** ตั้งแต่ชั้น Pre-call (พร้อม Normalization ภาษาไทย/เลขไทย/Zero-width และ Output Hook) นอกจากจะปิดกั้น Structured PII ก่อนถึงโมเดล/แคชแล้ว (โดยซ้อน Layer-2 NER + Layer-3 SSE Buffer + Audit ในระบบองค์กรจริง) ยังทำให้คำขอที่มีโครงสร้างเดียวกันแต่ต่างเลขบัตรประชาชนสามารถแชร์ **Redis Exact Cache** และ **`vLLM` Automatic Prefix Cache** ร่วมกันได้
+- การบีบอัดโมเดลเป็น **AWQ 4-bit** (`5.22 GiB` real untied weights) ขยายพื้นที่ KV-Cache Pool บนการ์ด NVIDIA L4 (`22.50 GiB` ECC-usable) จาก **`3.135 GiB` (`58,700 tokens`)** เป็น **`13.82 GiB` (`258,773 tokens` หรือเพิ่มขึ้น `4.41×`)** เปิดทางให้ทั้ง `tier-realtime` และ `tier-batch` ทำงานร่วมกันได้โดยไม่เกิด Preemption Thrashing
 - และเมื่อโหลดของทั้งสองกลุ่มรวมกันพุ่งเกินขีดจำกัด 85% ของ KV-Cache ตัว **Endpoint Picker (EPP)** จะตัดโหลดเฉพาะ `tier-batch` (`Sheddable`) ทันที ในขณะที่ **KEDA** ขยายพอดใหม่จากแคช `hf-model-cache-pvc` ขึ้นมาช่วยโดยไม่ต้องโหลดน้ำหนักโมเดลซ้ำผ่านอินเทอร์เน็ต (`8.5s` บน Mock Pod หรือ `~45–75s` บน Cloud L4 GPU จริง)
 
 ---
@@ -307,7 +327,7 @@ VERIFY_MODE=static bash labs/m6-capstone-siamshield/verify_capstone.sh --target 
 1. **Decision 1 — การจัดการหน่วยความจำโมเดลและเอ็นจินเสิร์ฟ (Serving Engine & Quantization):**
    - เปรียบเทียบระหว่าง `Qwen2.5-7B` BF16 vs `Qwen2.5-7B-Instruct-AWQ` (`awq_marlin`) vs Managed External API พร้อมการคำนวณขนาด KV-Cache Pool และจุดคุ้มทุน `27.1%` Utilization
 2. **Decision 2 — สถาปัตยกรรมการแยกโหลดหลายผู้เช่าและการคุ้มครองข้อมูล PDPA (Multi-Tier Isolation & Governance):**
-   - เปรียบเทียบระหว่างการแยกการ์ดจอแบบตายตัว (Hard Physical Split) vs การใช้ Shared Pool ร่วมกับ `LiteLLM Proxy` Virtual Keys + Pre-call `PDPAPIIMasker` + Kubernetes Gateway API Inference Extension (`InferencePool`/`InferenceModel`/`EPP`)
+   - เปรียบเทียบระหว่างการแยกการ์ดจอแบบตายตัว (Hard Physical Split) vs การใช้ Shared Pool ร่วมกับ `LiteLLM Proxy` Virtual Keys + Pre-call `PDPAPIIMasker` + Kubernetes Gateway API Inference Extension (`InferencePool`/`InferenceObjective`/`EPP`)
 3. **Decision 3 — กลยุทธ์การขยายขนาดอัตโนมัติและความทนทานระดับ SRE (Autoscaling & Zero-Downtime Lifecycle):**
    - เปรียบเทียบระหว่าง Kubernetes CPU/Memory HPA มาตรฐาน vs `KEDA ScaledObject` ที่ผูกกับ `vllm:num_requests_waiting` และ `vllm:kv_cache_usage_perc` ร่วมกับโวลุ่มแคช `hf-model-cache-pvc` (`HF_HOME=/cache/huggingface`) และ `terminationGracePeriodSeconds: 60`
 
@@ -329,8 +349,8 @@ VERIFY_MODE=static bash labs/m6-capstone-siamshield/verify_capstone.sh --target 
 - **สถาปัตยกรรมที่เราเลือกใช้ (Priority-Shaped Shared Pool + Warm Standby Failover):**
   - เราเปิดให้ทั้ง 2 การ์ดสามารถรับงานได้ภายใต้การควบคุม 3 ชั้น:
     1. **ที่ชั้น `LiteLLM Proxy`:** จำกัดโควตา RPM/TPM ของ `sk-batch-team` ไม่ให้กินความจุเกิน 30% ในช่วงเวลาทำการ
-    2. **ที่ชั้น `Gateway API Inference Extension (EPP)` + `llm-d`:** กำหนด `InferenceObjective` ของ Realtime เป็น `priority: 100` (Critical) และของ Batch เป็น `priority: -10` (Sheddable) เมื่อค่า `vllm:kv_cache_usage_perc` เกิน `85%` ตัว EPP จะสั่งตัดโหลด (Load Shedding `HTTP 429`) เฉพาะงาน Batch ทันทีเพื่อสงวนพื้นที่ให้ Realtime 100%
-    3. **ที่ชั้น `vLLM` V1 Scheduler:** ตั้งค่า `--max-num-batched-tokens 2048` (Unified Chunked Prefill) เพื่อหั่น Prompt ยาวของงาน Batch ออกเป็นชิ้นย่อย ไม่ให้บล็อกเฟส Decode ของงาน Realtime
+    2. **ที่ชั้น `Gateway API Inference Extension (GAIE v1.0.0)`:** กำหนด `InferenceObjective` (`inference.networking.x-k8s.io/v1alpha2`, `spec.poolRef`) ของ Realtime เป็น `priority: 100` (Critical) และของ Batch เป็น `priority: -10` (Sheddable) เมื่อค่า `vllm:kv_cache_usage_perc` เกิน `85%` ตัว EPP จะสั่งตัดโหลด (Load Shedding `HTTP 429`) เฉพาะงาน Batch ทันทีเพื่อสงวนพื้นที่ให้ Realtime 100%
+    3. **ที่ชั้น `vLLM` V1 Scheduler:** ใช้ **Unified Chunked Prefill** โดยตั้ง `--max-num-batched-tokens 256`–`512` เมื่อรับงาน Batch ผสมกับ Realtime เพื่อไม่ให้ Prefill chunk ขนาดใหญ่ (`T_step(2048) ≈ 260–380 ms` บน L4) ทำให้ ITL พุ่งทะลุ `30 ms` หรือแยก Batch ไปยังเรพลิกาเฉพาะ / Disaggregated PD เมื่อขยายคลัสเตอร์เกิน 2 GPUs
 
 ---
 
@@ -355,7 +375,7 @@ VERIFY_MODE=static bash labs/m6-capstone-siamshield/verify_capstone.sh --target 
   - ในระบบบริการลูกค้าของธนาคารหรือประกันภัย พนักงานหรือบอตมักใช้เทมเพลตคำถามมาตรฐานเดียวกัน เช่น `"ช่วยสรุปเงื่อนไขการเคลมสำหรับผู้ถือกรมธรรม์เลขบัตร 1-1007-01234-56-1"` และ `"ช่วยสรุปเงื่อนไขการเคลมสำหรับผู้ถือกรมธรรม์เลขบัตร 3-1005-98765-43-2"`
   - หากไม่ทำ PII Masking ก่อน: ข้อความทั้งสองจะต่างกันที่ตัวเลข 13 หลัก ทำให้เกิด **Cache Miss 100%** บน Redis Exact Cache และทำให้บล็อกของ PagedAttention ตั้งแต่จุดที่มีเลขบัตรประชาชนมีค่า SHA-256 Hash ต่างกัน
   - เมื่อเราวาง `PDPAPIIMasker` ไว้ที่ **Pre-call Hook ก่อนชั้น Cache Lookup**: ข้อความทั้งสองจะถูกแปลงเป็นข้อความเดียวกันทุกตัวอักษรคือ `"ช่วยสรุปเงื่อนไขการเคลมสำหรับผู้ถือกรมธรรม์เลขบัตร <THAI_ID_REDACTED>"`
-  - **ผลลัพธ์ที่ได้ 2 ต่อ:** นอกจากจะปฏิบัติตามกฎหมาย PDPA และมาตรฐาน OWASP LLM02:2025 ได้ 100% แล้ว คำขอของลูกค้ารายที่ 2 เป็นต้นไปยังสามารถดึงคำตอบจาก Redis Cache ได้ทันทีใน `4.2 ms` หรือแชร์บล็อกใน `vLLM` Prefix Cache ร่วมกันได้ทั้งหมด!
+  - **ผลลัพธ์ที่ได้ 2 ต่อ:** นอกจากจะทำหน้าที่เป็น **Layer-1 Fast Regex Pre-Filter** ในสถาปัตยกรรม Defense-in-Depth (ซ้อนกับ Layer-2 NER + Layer-3 SSE Chunk-Window Buffer + Audit Log ในระบบจริงตาม OWASP LLM02:2025) แล้ว คำขอของลูกค้ารายที่ 2 เป็นต้นไปยังสามารถดึงคำตอบจาก Redis Cache ได้ทันทีใน `4.2 ms` หรือแชร์บล็อกใน `vLLM` Prefix Cache ร่วมกันได้ทั้งหมด!
 
 ---
 
@@ -364,9 +384,9 @@ VERIFY_MODE=static bash labs/m6-capstone-siamshield/verify_capstone.sh --target 
 
 #### เฉลยแนวทางการตอบระดับ Strong Mid-Level (Model Answer)
 - คำกล่าวนั้นจะเป็นจริงก็ต่อเมื่อออกแบบคอนเทนเนอร์และ Kubernetes Lifecycle แบบเว็บแอปพลิเคชันทั่วไปโดยไม่เข้าใจธรรมชาติของ AI Infrastructure ซึ่งใน `SiamShield AI` เราแก้ปัญหาทั้ง 3 จุดอย่างเป็นระบบ:
-  1. **ลดขนาดอิมเมจและแยกแคชโมเดล (แก้ปัญหา Image Pull & Weight Download):** เราใช้ Multi-stage `uv` Dockerfile ที่มีขนาดอิมเมจเล็ก (`imagePullPolicy: IfNotPresent`) และแยกไฟล์โมเดล `Qwen2.5-7B-Instruct-AWQ` (ขนาดเพียง `4.42 GB` จากการทำ INT4 AWQ) ไปเก็บไว้ในโวลุ่มกลาง `hf-model-cache-pvc` ที่เมานต์เข้าพาธ Non-root **`HF_HOME=/cache/huggingface`** (`VLLM_CACHE_ROOT=/tmp/vllm-cache`) ทำให้พอดใหม่ไม่ต้องดาวน์โหลดโมเดล ~4.4GB ซ้ำผ่านอินเทอร์เน็ต ลดเวลาพร้อมใช้งานจาก `180–240+ วินาที` เหลือ **`< 10 วินาที`** บน Mock Pod (`~35–75 วินาที` สำหรับ Load Weights + Warmup บน Cloud L4 GPU จริง)
+  1. **แยกความเป็นจริงของอิมเมจ GPU (`~10 GB`) และแยกแคชโมเดล (`~5.6 GB` / `5.22 GiB`):** เราต้องแยกให้ออกว่าอิมเมจ FastAPI wrapper ใน M1 มีขนาดเล็กเพียง `~215 MB` แต่อิมเมจ `vllm/vllm-openai` บน Production GPU มีขนาดจริงถึง **`~10 GB`** ดังนั้นการแก้ปัญหา Cold-Start บน Cloud GPU ต้องทำ 2 ชั้นควบคู่กัน คือ (ก) **Pre-baked GPU AMI / Image Pre-pull DaemonSet (หรือ eStargz)** เพื่อตัดเวลาดึงอิมเมจ `10 GB` เป็นศูนย์ และ (ข) แยกไฟล์โมเดล `Qwen2.5-7B-Instruct-AWQ` (`5.22 GiB` / `~5.6 GB` น้ำหนักจริงรวม untied embeddings) ไว้ในโวลุ่มกลาง `hf-model-cache-pvc` (`HF_HOME=/cache/huggingface`, `VLLM_CACHE_ROOT=/tmp/vllm-cache`) หรือ Local NVMe Node Cache (เพื่อกัน RWX EFS Read-Storm) ทำให้พอดใหม่พร้อมรับงานใน **`< 10 วินาที`** บน Mock Pod และ **`~35–75 วินาที`** บนโหนด Cloud L4 GPU ที่ pre-pull แล้ว (เทียบกับ `3–6+ นาที` เมื่อดึงอิมเมจ `10 GB` + น้ำหนักจากศูนย์)
   2. **สเกลล่วงหน้าจากสัญญาณภายในเอ็นจิน (Proactive Scaling):** KEDA ของเราไม่ได้รอให้ CPU เต็ม แต่ตรวจวัด `vllm:kv_cache_usage_perc > 0.80` และ `vllm:num_requests_waiting > 5` ทุก 15 วินาที จึงสั่งขยายพอดตั้งแต่ก่อนที่ KV-Cache จะเต็ม 100%
-  3. **ป้องกันสตรีมหลุดตอน Scale-in 100% (Graceful Drain):** เราตั้งค่า `lifecycle.preStop: ["sh", "-c", "sleep 5"]` เพื่อให้ถอนพอดออกจาก EndpointSlice ก่อนรับ `SIGTERM` และตั้ง `terminationGracePeriodSeconds: 60` เพื่อให้พอดสร้างโทเคนของคำขอที่ค้างอยู่จนจบสมบูรณ์ (`[DONE]`) ก่อนปิดตัวลง
+  3. **ป้องกันสตรีมหลุดและ Scale Flapping ตอน Scale-in (Graceful Drain + HPA Stabilization):** เราตั้งค่า `advanced.horizontalPodAutoscalerConfig.behavior.scaleDown.stabilizationWindowSeconds: 300` เพื่อหน่วงการลดเรพลิกา `3 → 1` (เพราะ `cooldownPeriod: 120` ของ KEDA ใช้เฉพาะ Scale-to-Zero `1 → 0`), ตั้ง `lifecycle.preStop: ["sh", "-c", "sleep 5"]` เพื่อถอนพอดออกจาก EndpointSlice ก่อนรับ `SIGTERM`, และตั้ง `terminationGracePeriodSeconds: 60` เพื่อให้พอดสร้างโทเคนของคำขอที่ค้างอยู่จนจบสมบูรณ์ (`[DONE]`) ก่อนปิดตัวลง
 
 ---
 
@@ -417,7 +437,7 @@ VERIFY_MODE=static bash labs/m6-capstone-siamshield/verify_capstone.sh --target 
 
 ### 10.1 รายการไฟล์ส่งมอบใน [`labs/m6-capstone-siamshield/`](../labs/m6-capstone-siamshield/) (Deliverables)
 - `Makefile` — คำสั่งรวมสำหรับการเตรียม Local Environment (`create-secrets`), สร้าง/โหลดอิมเมจ, รัน Simulator, และตรวจประเมิน `verify` / `verify-workspace`
-- `k8s/siamshield-platform.yaml` และ `k8s/siamshield-crds.yaml` — Full-Stack Kubernetes Manifests แยก Core Stack (15 Docs พร้อม `Service` labels `app: vllm-serving`/`app: litellm-gateway` เพื่อให้ `ServiceMonitor` จับติด) และ CRD Stack (9 Docs: `EPP v1.0.0`, `InferencePool` `v1`, `llm-d` `InferenceObjective`, `ScaledObject`) — ไม่มี Hardcoded `Secret`
+- `k8s/siamshield-platform.yaml`, `k8s/siamshield-mock-backends.yaml`, และ `k8s/siamshield-crds.yaml` — Full-Stack Kubernetes Manifests แยก Pure Gateway/State Stack (10 Docs: Bounded Redis, Postgres `StatefulSet`, LiteLLM ConfigMap SSOT), Local Path A Mock Backends (6 Docs: static `hostPath` PV/PVC + Mock Primary/Secondary), และ CRD Stack (9 Docs: Upstream GAIE `v1.0.0` `EPP`, `InferencePool` `v1`, `InferenceObjective` `v1alpha2`, KEDA `ScaledObject` พร้อม `stabilizationWindowSeconds: 300`) — ไม่มี Hardcoded `Secret`
 - `src/siamshield_simulator.py` — โปรแกรมจำลองและชุดทดสอบ `pytest` พิสูจน์ PDPA Redaction, Noisy Neighbor Isolation, Failover, และ KEDA Scaling
 - `docs/design-doc.md`, `docs/interview-defense-guide.md`, `docs/runbooks/capstone-runbook.md`, `docs/postmortems/capstone-postmortem.md` — แม่แบบ Starter Templates & เอกสารหลักฐาน DoD #1, #4 และ #5
 - `reports/capstone-optimization-report.md` — แม่แบบ Starter Template รายงานเปรียบเทียบ Baseline vs Optimized Two-Tier Performance (DoD #3)
@@ -426,7 +446,7 @@ VERIFY_MODE=static bash labs/m6-capstone-siamshield/verify_capstone.sh --target 
 
 ### 10.2 เกณฑ์ผ่าน (Pass Criteria Checklist)
 - [ ] คะแนนจาก `verify_capstone.sh --target workspace` ได้ **100 / 100 คะแนน** (เกณฑ์ขั้นต่ำ >= 85 คะแนน) และไม่ติด Mandatory Auto-Fail ทั้ง 3 ข้อ
-- [ ] Manifests `k8s/siamshield-platform.yaml` (15 Core Docs + `Service` labels) และ `k8s/siamshield-crds.yaml` (9 GAIE v1 / `llm-d` / KEDA Docs) ผ่าน `yaml.safe_load_all`, ใช้ `mock-vllm-server:1.0.0`, ตั้ง `runAsUser: 10001` & `readOnlyRootFilesystem: true`, ไม่มี Hardcoded `Secret`, และจับคู่ `ConfigMap litellm-config` ตรงกับ M4 100%
+- [ ] Manifests `k8s/siamshield-platform.yaml` (10 Pure Gateway/State Docs: Postgres `StatefulSet`, Bounded Redis, SSOT ConfigMap), `k8s/siamshield-mock-backends.yaml` (6 Local Mock Docs: static `hostPath` PV/PVC + `mock-vllm-server:1.0.0`, `runAsUser: 10001`, `readOnlyRootFilesystem: true`), และ `k8s/siamshield-crds.yaml` (9 GAIE `v1.0.0` `v1`/`v1alpha2` + KEDA `stabilizationWindowSeconds: 300` Docs) ผ่าน `yaml.safe_load_all`, ไม่มี Hardcoded `Secret`, และจับคู่ `ConfigMap litellm-config` ตรงกับ M4 100%
 - [ ] ทดสอบ Two-Tier Isolation ผ่านจริง: `tier-realtime` รักษา SLO (`TTFT p95 < 800 ms`, `ITL p95 < 30 ms`) ขณะ `tier-batch` ถูกจำกัดด้วย `HTTP 429` และไม่มีเลขบัตร 13 หลักรั่วไหล
 
 ### 10.3 แหล่งเรียนรู้อ้างอิงประจำบทที่ 6 (Curated Verified Resources)
@@ -441,14 +461,15 @@ VERIFY_MODE=static bash labs/m6-capstone-siamshield/verify_capstone.sh --target 
    - ส่วนที่ควรอ่าน: *Blameless Postmortem Standards* (ใช้เวลาอ่าน ~1 ชั่วโมง | ฟรี)
 
 ### Paired Free External Labs & Unseen Drills
-สำหรับผู้เรียนตามเส้นทาง [24-Week Hybrid Pathway](../PATHWAY_24_WEEKS.md) ก่อนเข้าสู่ Capstone (Block 8: W22–W24) และหลังปิด Project SiamShield AI สามารถฝึกซ้อม Unseen Drills และต่อยอดสู่ GitOps / LLMOps Bridge (W16–W18) และ M7 Track Preview (W19–W21) ได้จากแหล่งฟรีต่อไปนี้:
+สำหรับผู้เรียนตามเส้นทาง [24-Week Hybrid Pathway](../PATHWAY_24_WEEKS.md) ก่อนเข้าสู่ Capstone (Block 8: W22–W24) และหลังปิด Project SiamShield AI สามารถฝึกซ้อม Unseen Drills และต่อยอดสู่ GitOps / LLMOps Bridge (W16–W18) และ [บทที่ 7: Cluster Training, Kueue, DRA & Slurm (M7)](../chapters/07-cluster-training-kueue-dra-slurm.md) (W19–W21) ได้จากแหล่งฟรีต่อไปนี้:
 - **Pre-Interview Unseen Drills:** [Killercoda](https://killercoda.com/) และ [SadServers](https://sadservers.com/) สำหรับซ้อมแก้ Incident แบบจับเวลาจริงก่อนสัมภาษณ์
 - **GitOps & LLMOps Bridge (W16–W18):**
   - CNOE `idpbuilder`: https://github.com/cnoe-io/idpbuilder และ https://cnoe.io/docs/idpbuilder
   - Made With ML: https://madewithml.com/
   - DataTalks.Club: https://github.com/DataTalksClub/mlops-zoomcamp และ https://github.com/DataTalksClub/llm-zoomcamp
   - Linux Foundation (ค้นหา **LFS169** GitOps และ **LFS142** Backstage): https://training.linuxfoundation.org/
-- **M7 Track Preview — Training & Batch GPU Scheduling (W19–W21):**
+- **M7 Track — Training & Batch GPU Scheduling (W19–W21):**
+  - คู่มือหลักในคลังนี้: [บทที่ 7: Cluster Training, Kueue, DRA & Slurm](../chapters/07-cluster-training-kueue-dra-slurm.md), โฟลเดอร์แล็บ [`labs/m7-cluster-training/`](../labs/m7-cluster-training/), สคริปต์ตรวจผล [`verify_m7.sh`](../labs/m7-cluster-training/verify_m7.sh), และ [`ADR-005`](../labs/m7-cluster-training/docs/adr-005-training-scheduling-kueue-dra-slurm.md)
   - Stanford CS336: https://github.com/stanford-cs336
   - Kubernetes Kueue: https://kueue.sigs.k8s.io/docs/
   - Kubernetes DRA: https://kubernetes.io/docs/concepts/scheduling-eviction/dynamic-resource-allocation/

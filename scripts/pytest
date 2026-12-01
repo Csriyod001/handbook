@@ -17,6 +17,7 @@ import os
 import sys
 import time
 import traceback
+import unittest
 
 # Check if real upstream pytest library is installed in site-packages
 try:
@@ -60,6 +61,7 @@ def main() -> int:
 
     test_files = discover_test_files(sys.argv[1:])
     collected: list[tuple[str, str, object]] = []
+    tc_suite = unittest.TestSuite()
 
     for filepath in test_files:
         rel_path = os.path.relpath(filepath)
@@ -71,17 +73,20 @@ def main() -> int:
         sys.modules[mod_name] = module
         spec.loader.exec_module(module)
         for name, obj in inspect.getmembers(module, inspect.isfunction):
-            if name.startswith("test_"):
+            if name.startswith("test_") and getattr(obj, "__module__", None) == mod_name:
                 collected.append((rel_path, name, obj))
+        for _, cls in inspect.getmembers(module, inspect.isclass):
+            if issubclass(cls, unittest.TestCase) and getattr(cls, "__module__", None) == mod_name:
+                tc_suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(cls))
 
+    total = len(collected) + tc_suite.countTestCases()
     print("============================= test session starts ==============================")
     print(f"platform {sys.platform} -- Python {sys.version.split()[0]}")
     print(f"rootdir: {os.getcwd()}")
-    print(f"collected {len(collected)} items\n")
+    print(f"collected {total} items\n")
 
     passed = 0
     failed = 0
-    total = len(collected)
 
     for idx, (rel_path, func_name, func) in enumerate(collected, start=1):
         pct = int((idx / max(1, total)) * 100)
@@ -93,6 +98,12 @@ def main() -> int:
             failed += 1
             print(f"{rel_path}::{func_name} FAILED [{pct:3d}%]")
             traceback.print_exc()
+
+    if tc_suite.countTestCases() > 0:
+        runner = unittest.TextTestRunner(verbosity=2)
+        result = runner.run(tc_suite)
+        passed += result.testsRun - len(result.failures) - len(result.errors)
+        failed += len(result.failures) + len(result.errors)
 
     elapsed = time.perf_counter() - start_ts
     print("")

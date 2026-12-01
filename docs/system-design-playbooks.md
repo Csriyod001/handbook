@@ -20,7 +20,7 @@ When handed a blank whiteboard and a prompt such as *"Design a multi-region LLM 
 ### Hardware & Capacity Cheat-Sheet (Memorize for Whiteboard Math)
 | Accelerator / Interconnect | Memory & Bandwidth | Compute (FP8 / BF16) | Typical Whiteboard Role |
 | :--- | :--- | :--- | :--- |
-| **NVIDIA L4 (24GB)** | `24 GB GDDR6` / `300 GB/s` | `242 TFLOPS` FP8 / `121` BF16 | Cost-efficient 7B–8B AWQ/FP8 serving (`~\$0.60–\$0.85/hr`) |
+| **NVIDIA L4 (24GB)** | `24 GB GDDR6` / `300 GB/s` | `242 TFLOPS` FP8 / `121` BF16 | Cost-efficient 7B–8B AWQ/FP8 serving (`~$0.60–$0.85/hr`) |
 | **NVIDIA H100 SXM (80GB)** | `80 GB HBM3` / `3.35 TB/s` | `1,979 TFLOPS` FP8 / `989` BF16 | High-QPS 70B–405B serving & distributed training |
 | **NVLink (4th Gen, H100)** | `900 GB/s` bidirectional | Intra-node (`8× GPU`) | Tensor Parallelism (`TP=2..8`) AllReduce |
 | **InfiniBand / RoCEv2 (400GbE)** | `50 GB/s` per NIC | Inter-node fabric | Pipeline Parallelism (`PP`), Disaggregated KV transfer, RDMA |
@@ -33,7 +33,7 @@ When handed a blank whiteboard and a prompt such as *"Design a multi-region LLM 
 - **Traffic Profile:** `5,000 QPS` peak (`3,500 QPS` `tier-realtime` chat/copilot + `1,500 QPS` `tier-batch` summarization).
 - **Token Distribution:** Average `800` input tokens, `200` output tokens per request (total `1,000` tokens/req).
 - **Latency & Availability SLOs:** `TTFT p95 < 800 ms`, `ITL p95 < 30 ms`, `99.95%` availability across 2 regions (`ap-southeast-1` + `ap-southeast-2`).
-- **Compliance & Budget:** Thai PDPA PII masking (`<THAI_ID_REDACTED>`, `<THAI_PHONE_REDACTED>`) before caching or external spillover; blended unit cost `< \$0.40 / 1M output tokens`.
+- **Compliance & Budget:** Thai PDPA PII masking (`<THAI_ID_REDACTED>`, `<THAI_PHONE_REDACTED>`) before caching or external spillover; blended unit cost `< $0.40 / 1M output tokens`.
 
 ### 1.2 Back-of-the-Envelope Math (Worked Numerical Example)
 1. **Raw Token Throughput:**
@@ -43,12 +43,16 @@ When handed a blank whiteboard and a prompt such as *"Design a multi-region LLM 
    $$\text{Origin Output Throughput} = 1,000,000 \times (1 - 0.25) = \mathbf{750,000\text{ output tokens/sec}}$$
 3. **GPU Fleet Sizing (using H100 80GB serving `Qwen2.5-72B-Instruct-FP8` or `Llama-3.1-70B-FP8` at `TP=2`, yielding ~`3,000 output tokens/sec` per 2-GPU replica within ITL `< 30 ms`):**
    $$\text{Replicas Needed} = \frac{750,000}{3,000} = 250\text{ replicas} = \mathbf{500\text{ H100 GPUs}}$$
-   Adding `15%` N+1 / regional failover headroom: $500 \times 1.15 = \mathbf{575\text{ H100 GPUs}}$ across two regions.
-4. **Hybrid FinOps Capacity Layering & Blended Cost:**
-   - **60% Reserved/Committed GPUs** (345 GPUs at `\$2.10/hr`): steady baseline load (`450k tok/s`).
-   - **25% Spot GPUs** (144 GPUs at `\$1.15/hr`): daytime burst (`187.5k tok/s`), protected by Checkpoint/Drain.
-   - **15% Commercial API Spillover** (`112.5k tok/s` at `\$0.60/1M` tokens): absorbs sudden 10× spikes without over-provisioning GPUs.
-   - At `3,000 tok/s` per 2×H100 (`\$4.20/hr` reserved): $\text{Cost}_{1\text{M}} = \frac{4.20 \times 10^6}{3,000 \times 3,600 \times 0.75} = \mathbf{\$0.52/1\text{M}}$ (or `\$0.29/1M` blended on smaller 7B–8B AWQ models on L4).
+   Adding `15%` N+1 headroom and rounding up to an **even GPU count per region** (required for `TP=2`): $500 \times 1.15 = 575 \rightarrow \mathbf{576\text{ H100 GPUs}}$ total (**`288` GPUs / `144` replicas per region** across 2 regions).
+4. **50% Regional Failover Proof (Surviving Full Loss of 1 Region):**
+   - Total origin demand (`750k` output tok/s) splits into `525,000` output tok/s `tier-realtime` (`3,500 QPS × 200 × 0.75`) and `225,000` output tok/s `tier-batch` (`1,500 QPS × 200 × 0.75`).
+   - If 1 region fails completely, the surviving region supplies $144 \times 3,000 = \mathbf{432,000\text{ output tok/s}}$.
+   - **Mitigation Math:** EPP (`priority: -10`) sheds `225,000` output tok/s of `tier-batch` (`HTTP 429`), leaving a `tier-realtime` deficit of $525,000 - 432,000 = \mathbf{93,000\text{ output tok/s}}$, which is absorbed by **Commercial API spillover + Spot autoscaling** (`93k` fits inside the `112.5k` spillover budget) with zero `tier-realtime` downtime!
+5. **Hybrid FinOps Capacity Layering & Blended Cost (`4:1` Input:Output API Billing):**
+   - **60% Reserved/Committed GPUs** (**`346` even GPUs** = `173` `TP=2` replicas at `\$2.10/hr/GPU` = `\$4.20/hr/replica`): steady baseline load. At `u=75%`: $\text{Cost}_{1\text{M, res}} = \frac{4.20 \times 10^6}{3,000 \times 3,600 \times 0.75} = \mathbf{\$0.519/1\text{M output}}$.
+   - **25% Spot GPUs** (**`144` GPUs** = `72` `TP=2` replicas at `\$1.15/hr/GPU` = `\$2.30/hr/replica`): daytime burst, protected by Checkpoint/Drain. At `u=75%`: $\text{Cost}_{1\text{M, spot}} = \mathbf{\$0.284/1\text{M output}}$.
+   - **15% Commercial API Spillover (`4:1` input:output ratio):** With `800` input + `200` output tokens per request (`4` input tokens per `1` output token), an API priced at `\$0.10/1M input` + `\$0.40/1M output` costs $4 \times \$0.10 + 1 \times \$0.40 = \mathbf{\$0.80 / 1\text{M output-equivalent}}$ (not just output-only!).
+   - **Blended Served Cost (after 25% Cache Offload):** Origin mix = `0.60 × $0.519 + 0.25 × $0.284 + 0.15 × $0.80 = $0.502/1M` origin output-equivalent; after `25%` cache offload, effective served cost = `0.75 × $0.502` = **`$0.377/1M` (`< $0.40/1M` SLO)**.
 
 ### 1.3 Architecture Diagram
 
@@ -66,6 +70,7 @@ flowchart LR
 ### 1.4 Bottlenecks, Trade-offs & Interview Follow-up Questions
 - **Exact Cache vs Semantic Cache:** Exact cache (`Redis`, `< 5 ms`) has zero false positives once PDPA normalization is applied; Semantic Cache (`cosine >= 0.96`) risks returning wrong answers on subtle entity changes (e.g., different dates/amounts). **Mitigation:** Restrict Semantic Cache to FAQ/static intents and bypass it for transactional/SQL prompts.
 - **Retry Storm Amplification:** Retrying failed streams across 5,000 QPS multiplies traffic by $1 + r$. **Rule:** Set `num_retries: 0` at the gateway for streaming requests and fail over once on `stream_timeout` (`3.0s`) to the secondary pool or regional standby.
+- **Hot-Path Data Plane at `5,000 QPS` (Rust/Envoy vs Python LiteLLM):** Python-based `LiteLLM` proxies are ideal for low-to-medium QPS governance (`< 500–1,000 QPS`) and rapid virtual-key/guardrail prototyping, but become CPU/GIL-bound at `5,000 QPS` SSE streaming (requiring 20–30+ proxy pods and adding `5–15 ms` jitter). At `5,000+ QPS`, put **Envoy Gateway + Rust/Go `InferencePool` EPP** (e.g., Envoy AI Gateway / Rust proxy) directly on the hot data plane and keep Python services off the token-streaming path.
 - **Graceful Degradation Ladder:** (1) Shed `tier-batch` (`HTTP 429`) via EPP priority (`-10`) → (2) Route `tier-realtime` overflow to quantized 7B–8B model → (3) Spillover anonymized prompts to Commercial API.
 
 ---
@@ -81,10 +86,14 @@ flowchart LR
 1. **Model Weights & Parallelism Sizing (FP8 = 1 Byte/param):**
    - **70B FP8:** Weights = `70 GB`. A single H100 (`80 GB`) leaves only `~8 GB` for KV-Cache. Using **`TP=2`** on `2× H100` gives `160 GB` total VRAM → `160 - 70 - 6 (CUDA/Act) = 84 GB` KV-Cache pool.
    - **405B FP8:** Weights = `405 GB`. Using **`TP=8`** on `1× 8-H100` node (`640 GB` total VRAM) leaves `640 - 405 - 25 = 210 GB` KV-Cache pool. (For `BF16` at `810 GB`, use `TP=8 × PP=2` across 2 nodes).
-2. **Why TP Stays Intra-Node (NVLink vs InfiniBand/RoCEv2):**
-   - Each Transformer layer in TP executes 2 `AllReduce` collectives on hidden state $H = 8,192$ (FP16 = 2B) for batch $B = 32$ tokens:
-     $$\text{Data per AllReduce} = 2 \cdot \frac{\text{TP}-1}{\text{TP}} \cdot (B \cdot H \cdot 2\text{B}) \approx 2 \times 0.875 \times (32 \times 8,192 \times 2) \approx 0.92\text{ MB}$$
-   - Across `80` layers (`160` AllReduces/step): `147 MB/step`. Over **NVLink (`900 GB/s`)**, transfer takes `~0.16 ms` (plus small kernel launch latency); over **400GbE RoCEv2 (`50 GB/s`)**, it takes `~3.0 ms` + network jitter, blowing up `ITL < 35 ms`. Therefore, **keep TP inside NVLink** and use **PP or DP across nodes**.
+2. **Why TP Stays Intra-Node (Unidirectional `450 GB/s` NVLink vs `50 GB/s` 400GbE RoCEv2):**
+   - Each Transformer layer in TP executes 2 Ring-`AllReduce` collectives (Attention + MLP) on FP16 (`2 B`) activations for batch $B = 32$ tokens, transferring $2 \cdot \frac{\text{TP}-1}{\text{TP}} \cdot (B \cdot H \cdot 2\text{ B})$ bytes per GPU over **unidirectional** link bandwidth (`450 GB/s` TX / `450 GB/s` RX on H100 NVLink — *never* double-count `900 GB/s` bidirectional):
+   - **`Llama-3.1-70B` at `TP=2` ($H = 8,192, L = 80$, `160` AllReduces/step):**
+     $$\text{Per AllReduce} = 2 \times \frac{1}{2} \times (32 \times 8,192 \times 2) = 0.524\text{ MB} \implies \mathbf{83.89\text{ MB/step}}$$
+     Over `450 GB/s` uni NVLink: **`0.19 ms`** (vs `1.68 ms` over `50 GB/s` 400GbE). *(At `70B TP=8`: `0.918 MB/AR` → `146.80 MB/step` → **`0.33 ms`** on `450 GB/s` uni NVLink vs `2.94 ms` on 400GbE.)*
+   - **`Llama-3.1-405B` at `TP=8` ($H = 16,384, L = 126$, `252` AllReduces/step):**
+     $$\text{Per AllReduce} = 2 \times \frac{7}{8} \times (32 \times 16,384 \times 2) = 1.835\text{ MB} \implies \mathbf{462.42\text{ MB/step}}$$
+     Over `450 GB/s` uni NVLink: **`1.03 ms`** (+ small kernel launch overhead); over `50 GB/s` 400GbE RoCEv2: **`9.25 ms`** + network jitter, consuming >25% of the `ITL < 35 ms` budget on communication alone! Therefore, **keep TP inside NVLink** and use **PP or DP across nodes**.
 3. **Disaggregated Prefill → Decode KV-Cache Transfer Budget:**
    - For `Llama-3.1-70B` (GQA: $L=80, H_{kv}=8, D_h=128$, FP8 KV = 1B):
      $$\text{KV}_{\text{bytes/token}} = 2 \times 80 \times 8 \times 128 \times 1\text{ B} = \mathbf{160\text{ KiB/token}}$$
@@ -121,7 +130,7 @@ flowchart LR
    - `10M` docs × `5` chunks/doc = `50M` chunks.
    - `1,024`-dim embeddings in `FP16` (`2 Bytes/dim`) = $1,024 \times 2 = 2\text{ KB/chunk}$.
    - Raw vector size = $50\text{M} \times 2\text{ KB} = \mathbf{100\text{ GB}}$.
-   - With **HNSW** graph metadata (`~1.5×` overhead) + BM25 inverted index (`~30 GB`): Total RAM = $\mathbf{180\text{ GB}}$ → deploy **3 Vector DB shards × 64 GB RAM** (or `128 GB` each with replica HA).
+   - With **HNSW** graph metadata (**`1.5× total`** = `+50%` graph overhead → `150 GB` for vectors + HNSW graph) + BM25 inverted index (`~30 GB`, using **Thai word-segmentation tokenizers** such as `PyThaiNLP`/`newmm` or ICU since Thai lacks whitespace word boundaries): Total RAM = $\mathbf{180\text{ GB}}$ → deploy **3 Vector DB shards × 64 GB RAM** (or `128 GB` each with replica HA).
 2. **End-to-End `1,500 ms` Latency Budget Breakdown:**
    - Pre-call PDPA Masking (`PDPAPIIMasker` regex/NER): `5 ms`
    - Query Embedding (batched BGE-M3 / multilingual): `25 ms`
@@ -147,7 +156,8 @@ flowchart TD
 ```
 
 ### 3.4 Bottlenecks, Trade-offs & Interview Follow-up Questions
-- **Pre-Filtering vs Post-Filtering ACL:** Never use **Post-filtering** (fetch top-10, then drop unauthorized docs) because if a user lacks access to the top-10 matches, they get `0` results (recall collapse) and timing side-channels leak existence. Always use **Pre-filtering** (bitmap/inverted-index ACL filter evaluated during HNSW traversal).
+- **Pre-Filtering vs Post-Filtering ACL & Revocation Latency:** Never use **Post-filtering** (fetch top-10, then drop unauthorized docs) because if a user lacks access to the top-10 matches, they get `0` results (recall collapse) and timing side-channels leak existence. Always use **Pre-filtering** (bitmap/inverted-index ACL filter evaluated during HNSW traversal). To prevent stale permissions when an employee leaves or changes roles (**ACL Revocation Latency**), tag chunks with opaque **Group/Role IDs** (not individual user IDs) and resolve active user→group memberships via a live IdP/Redis cache (`< 5 ms` lookup) at query time, paired with CDC metadata sync (`< 60 s`) for document-level re-classification.
+- **Thai BM25 Tokenization:** Standard whitespace BM25 fails on Thai text (`"ประกันสุขภาพคุ้มครองโรคร้ายแรง"` becomes 1 token). Index Thai fields with dictionary/CRF segmentation (`PyThaiNLP` `newmm` or Elasticsearch ICU/Thai analyzer) alongside multilingual dense embeddings (`BGE-M3`).
 - **Firecracker vs gVisor:** Choose **Firecracker MicroVM** when running arbitrary untrusted LLM-generated Python/bash code (strongest hypervisor boundary); choose **gVisor** when you need fast, native Kubernetes Pod semantics (`runtimeClassName: gvisor`) with minimal operational friction.
 - **Prompt Injection Defense:** Separate system instructions from retrieved chunks, disable internet egress (`NetworkPolicy` default-deny) inside the Agent Sandbox, and enforce read-only DB credentials with row limits.
 
@@ -161,17 +171,18 @@ flowchart TD
 
 ### 4.2 Back-of-the-Envelope Math (Worked Numerical Example)
 1. **Kueue Cohort Quota & Borrowing Allocation (`128` GPUs):**
-   - Daytime peak: `80` GPUs pinned to `tier-realtime` (`vLLM` + `KEDA`), `48` GPUs in `gpu-shared-cohort` (`training-team-cq` nominal `32` + `research-team-cq` nominal `16`).
+   - Daytime peak: `80` GPUs pinned to `tier-realtime` (**Kueue-managed** `vLLM` Deployments + `KEDA`, so Kueue tracks both inference and training quota inside one shared `gpu-shared-cohort`), `48` GPUs for training (`training-team-cq` nominal `32` + `research-team-cq` nominal `16`). *(Note: unmanaged KEDA Deployments cannot lend quota back to Kueue; inference workloads must be admitted via Kueue's `Deployment`/`Pod` integration or a dedicated inference `ClusterQueue`.)*
    - Nighttime off-peak: `tier-realtime` scales down from `80` → `32` GPUs, lending `48` idle GPUs to `gpu-shared-cohort` (`96` GPUs active for Training). When morning traffic rises, `Kueue` `reclaimWithinCohort: Any` preempts low-priority research jobs (`priority: 100`) within `60 s`.
 2. **Checkpoint I/O & Young-Daly Optimal Interval ($T_{\text{opt}}$):**
-   - Training a `70B` model with AdamW (`FP32` master weights + momentum + variance + grads = `16 Bytes/param`):
-     $$\text{Checkpoint Size} = 70 \times 10^9 \times 16\text{ B} = \mathbf{1.12\text{ TB}}$$
+   - Training a `70B` model with AdamW persists **`12 Bytes/param`** (`FP32` master weights `4 B` + first moment $m$ `4 B` + second moment $v$ `4 B`; gradients are zeroed at the step boundary and **not** written to disk):
+     $$\text{Checkpoint Size} = 70 \times 10^9 \times 12\text{ B} = \mathbf{0.84\text{ TB}}\text{ (}840\text{ GB)}$$
    - Writing to **Parallel Lustre / S3 Express One Zone** at `20 GB/s`:
-     $$T_{\text{ckpt}} = \frac{1,120\text{ GB}}{20\text{ GB/s}} = \mathbf{56\text{ seconds}}$$
+     $$T_{\text{ckpt}} = \frac{840\text{ GB}}{20\text{ GB/s}} = \mathbf{42\text{ seconds}}$$
    - With a 128-GPU cluster $\text{MTBF} = 12\text{ hours} = 43,200\text{ seconds}$:
-     $$T_{\text{opt}} = \sqrt{2 \cdot T_{\text{ckpt}} \cdot \text{MTBF}} = \sqrt{2 \times 56 \times 43,200} = \sqrt{4,838,400} \approx \mathbf{2,200\text{ s} \approx 37\text{ minutes}}$$
-   - Resulting **Effective Training Goodput ($\eta$):**
-     $$\eta = \frac{2,200}{2,200 + 56 + \frac{2,200^2}{2 \times 43,200}} = \frac{2,200}{2,200 + 56 + 56} = \frac{2,200}{2,312} \approx \mathbf{95.16\%}$$
+     $$T_{\text{opt}} = \sqrt{2 \cdot T_{\text{ckpt}} \cdot \text{MTBF}} = \sqrt{2 \times 42 \times 43,200} = \sqrt{3,628,800} = \mathbf{1,904.9\text{ s} \approx 31.8\text{ minutes}}$$
+   - Resulting **Effective Training Goodput ($\eta$)** (under standard Young-Daly `T_restart ≈ 0` approximation):
+     $$\eta = \frac{1,904.9}{1,904.9 + 42 + \frac{1,904.9^2}{2 \times 43,200}} = \frac{1,904.9}{1,904.9 + 42 + 42} = \frac{1,904.9}{1,988.9} = \mathbf{95.78\%}$$
+     *(Sensitivity note: including a realistic `T_restart = 300 s` node-replacement & reload penalty adds $(T_{\text{opt}} / \text{MTBF}) \times 300 \approx 13.2\text{ s}$ per cycle, lowering effective goodput slightly from `95.78%` to **`95.14%`**.)*
 
 ### 4.3 Architecture Diagram
 
@@ -190,4 +201,4 @@ flowchart TD
 - **Handling NVIDIA XID Errors:**
   - **Fatal XIDs** (`Xid 48`: Double-bit uncorrectable ECC error, `Xid 79`: GPU fallen off the bus, `Xid 94`: Contained ECC): trigger **Node Problem Detector** → `kubectl cordon` + `kubectl drain` (or Slurm `scontrol update NodeName=... State=DRAIN`) → reset/replace GPU node → auto-resume job from last checkpoint.
   - **Silent Data Corruption (SDC):** Run periodic quick matrix-multiply checksums (DCGM diagnostic level 2/3) before admitting reclaimed nodes back to the pool.
-- **Kueue + DRA vs Slurm:** Use **Kubernetes + Kueue + DRA** (`resource.k8s.io/v1beta1`) when sharing GPUs dynamically between Online Serving and Batch Training on one control plane; use **Slurm** when running dedicated multi-thousand-GPU pre-training clusters where HPC gang scheduling and `slurmdbd` accounting dominate.
+- **Kueue + DRA vs Slurm:** Use **Kubernetes + Kueue + DRA** (`resource.k8s.io/v1` GA on K8s 1.34+, with `v1beta1` compatibility on K8s 1.31–1.33) when sharing GPUs dynamically between Online Serving and Batch Training on one control plane; use **Slurm** when running dedicated multi-thousand-GPU pre-training clusters where HPC gang scheduling and `slurmdbd` accounting dominate.

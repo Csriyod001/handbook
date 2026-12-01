@@ -16,10 +16,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
       - name: Install Astral uv
-        uses: astral-sh/setup-uv@v10.4.0
+        uses: astral-sh/setup-uv@v6
         with:
           enable-cache: true
           cache-dependency-glob: "labs/m1-foundations/pyproject.toml"
@@ -34,7 +34,7 @@ jobs:
     needs: unit-tests-and-lint
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
       - name: Build Production Multi-Stage Image
         run: |
@@ -57,7 +57,7 @@ jobs:
           docker rm -f verify-ro
 
       - name: Run Trivy Vulnerability Scanner (Block on CRITICAL CVEs)
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@0.30.0
         with:
           image-ref: "ai-inference-service:${{ github.sha }}"
           format: "table"
@@ -67,7 +67,7 @@ jobs:
           severity: "CRITICAL"
 
       - name: Run Trivy Misconfiguration Scan on Dockerfile & OpenTofu
-        uses: aquasecurity/trivy-action@v0.36.0
+        uses: aquasecurity/trivy-action@0.30.0
         with:
           scan-type: "config"
           scan-ref: "labs/m1-foundations"
@@ -80,10 +80,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
       - name: Setup OpenTofu
-        uses: opentofu/setup-opentofu@v2
+        uses: opentofu/setup-opentofu@v1
         with:
           tofu_version: "1.9.0"
 
@@ -116,10 +116,10 @@ jobs:
         working-directory: .
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@v5
         with:
           python-version: "3.12"
 
@@ -129,6 +129,5 @@ jobs:
       - name: Run Static (M1-M7 + Optional AWS) & 51-Test E2E Suite
         run: |
           python3 scripts/make verify-static
-          VERIFY_MODE=static bash labs/m7-cluster-training/verify_m7.sh
           python3 scripts/build_manuscript.py --check
           python3 tests/e2e/test_runner.py

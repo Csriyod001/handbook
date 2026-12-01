@@ -22,7 +22,7 @@
 
 ในบทที่ 2 เราได้สร้าง Helm Chart (`charts/ai-inference-service/`) ที่ผูก `HF_HOME=/cache/huggingface` เข้ากับ PersistentVolumeClaim (`hf-model-cache-pvc`) และตั้งค่า Startup Probe เพื่อรองรับเวลาโหลดน้ำหนักโมเดลเข้าสู่ VRAM เรียบร้อยแล้ว อย่างไรก็ตาม การนำโมเดลระดับ `Qwen/Qwen2.5-7B-Instruct` ขึ้นเสิร์ฟด้วยค่าพารามิเตอร์แบบไม่เข้าใจกลไกภายในของ `vLLM` มักนำไปสู่ปัญหาคอขวด 3 ประการในระบบ Production จริง:
 
-1. **KV-Cache Exhaustion & Preemption Thrashing:** เมื่อโหลดโมเดลในความละเอียด `bfloat16` (ใช้ VRAM 15.2 GB บนการ์ด NVIDIA L4 ที่มี VRAM 24 GB) พื้นที่ว่างสำหรับเก็บ KV-Cache จะเหลือเพียง ~4.6 GB เมื่อมีผู้ใช้ส่งคำขอพร้อมกัน (Concurrency = 32) พื้นที่ KV-Cache จะเต็มทันที (`vllm:kv_cache_usage_perc` พุ่งแตะ `1.0`) ทำให้เอ็นจินต้องสั่งยกเลิกและคำนวณซ้ำ (Recompute Preemption) ส่งผลให้หางเวลาแฝง (p99 Latency) พุ่งทะลุ SLA
+1. **KV-Cache Exhaustion & Preemption Thrashing:** เมื่อโหลดโมเดลในความละเอียด `bfloat16` (ใช้ VRAM `14.19 GiB` / `15.24 GB` บนการ์ด NVIDIA L4 ที่มี ECC-Usable VRAM `22.50 GiB` จาก `24.00 GiB` Raw Hardware) พื้นที่ว่างสำหรับเก็บ KV-Cache จะเหลือเพียง `3.135 GiB` (`58,700 tokens` ที่ `--gpu-memory-utilization 0.85`) เมื่อมีผู้ใช้ส่งคำขอพร้อมกัน (Concurrency = 32 โดยไม่เปิด APC ต้องใช้ `77,824 tokens`) พื้นที่ KV-Cache จะล้นทันที (`vllm:kv_cache_usage_perc` พุ่งแตะ `1.0`) ทำให้เอ็นจินต้องสั่งยกเลิกและคำนวณซ้ำ (Recompute Preemption) ส่งผลให้หางเวลาแฝง (p99 Latency) พุ่งทะลุ SLA
 2. **Prefill-Decode Interference (Head-of-Line Blocking):** คำขอที่มี Prompt ยาว (เช่น RAG Context 4,096 โทเคน) จะแย่งหน่วยประมวลผล Compute ของ GPU ในช่วง Prefill จนทำให้คำขออื่นๆ ที่กำลังสร้างคำตอบทีละโทเคน (Decode phase) เกิดอาการกระตุก (Inter-Token Latency หรือ ITL พุ่งสูง)
 3. **ความเข้าใจคลาดเคลื่อนเรื่อง `--max-model-len` vs ขนาด KV-Cache Pool:** วิศวกรจำนวนมากเข้าใจผิดว่าการลดค่า `--max-model-len` จาก `32768` ลงเหลือ `4096` จะทำให้มีพื้นที่ VRAM สำหรับ KV-Cache เพิ่มขึ้น ทั้งที่ในความเป็นจริง ขนาดของ KV-Cache Pool ถูกกำหนดตายตัวตั้งแต่ตอนบูตด้วยค่า `--gpu-memory-utilization` และขนาดของ Model Weights (ซึ่งลดลงได้ด้วย Quantization เช่น AWQ/FP8) ส่วน `--max-model-len` มีหน้าที่ให้ผ่านการตรวจสอบตอนเริ่มต้น (Startup Validation) และป้องกันไม่ให้คำขอเดียวที่ยาวผิดปกติผูกขาดบล็อกทั้งหมดใน Pool
 
@@ -64,7 +64,7 @@ flowchart TB
 
         subgraph GPUWorkerProc["Process 3: GPU Worker (CUDA Execution & VRAM)"]
             ModelRunner["CUDAGraph Model Runner\n(BF16 / AWQ-Marlin / FP8 Kernels)"]
-            VRAMWeights["Model Weights VRAM\n(BF16: 15.2 GB vs AWQ: 4.4 GB)"]
+            VRAMWeights["Model Weights VRAM\n(BF16: 14.19 GiB vs AWQ: 5.22 GiB)"]
             VRAMKVCache["Pre-allocated KV-Cache Block Pool\n(vllm:kv_cache_usage_perc)"]
         end
 
@@ -176,64 +176,71 @@ flowchart LR
 | `vllm:inter_token_latency_seconds_bucket` *(หรือ fallback `vllm:time_per_output_token_seconds_bucket`)* | `Histogram` | ฮิสโตแกรมเวลาแฝงระหว่างโทเคนในเฟส Decode (ITL / TPOT; `vLLM` V1 รุ่นใหม่ใช้ชื่อ `vllm:inter_token_latency_seconds_bucket` เป็นหลัก และเขียน PromQL แบบ fallback `or` เสมอในบทที่ 5) |
 | `vllm:generation_tokens_total` | `Counter` (Tokens) | จำนวนโทเคนขาออก (Output Tokens) สะสมที่เอ็นจินสร้างเสร็จสมบูรณ์ |
 
-### 3.3 คณิตศาสตร์การขยายขนาด KV-Cache Pool: ทำไม Quantization + `--gpu-memory-utilization` จึงเป็นตัวจริง (ไม่ใช่ `--max-model-len`)
+### 3.3 คณิตศาสตร์การขยายขนาด KV-Cache Pool (Pure Binary `GiB`): ทำไม Quantization + `--gpu-memory-utilization` จึงเป็นตัวจริง (ไม่ใช่ `--max-model-len`)
 
-ให้เราพิสูจน์ด้วยตัวเลขจริงของโมเดล **`Qwen/Qwen2.5-7B-Instruct`** บนการ์ด **NVIDIA L4 GPU ($V_{\text{total}} = 24.0\text{ GB}$)**:
+ให้เราพิสูจน์ด้วยตัวเลขจริงในมาตรฐาน **Pure Binary `GiB` ($1\text{ GiB} = 1024^3 = 1,073,741,824\text{ Bytes}$)** เพื่อไม่ให้เกิดความคลาดเคลื่อนจากการนำหน่วยทศนิยม `GB` ($10^9$) มาลบกับหน่วยไบนารี `GiB` ($1024^3$) สำหรับโมเดล **`Qwen/Qwen2.5-7B-Instruct`** บนการ์ด **NVIDIA L4 GPU** ที่มีสเปกดิบ `24.00 GiB` (`24,576 MiB`) และ **ECC-Usable CUDA VRAM จริง $V_{\text{usable}} = 22.50\text{ GiB}$** (หลังหัก ECC & CUDA Driver Reserve ~`1.50 GiB`):
 
 สถาปัตยกรรมของ `Qwen/Qwen2.5-7B-Instruct`:
-- จำนวนพารามิเตอร์ ($P$): $7.62 \times 10^9$ พารามิเตอร์
+- จำนวนพารามิเตอร์ ($P$): $7.62 \times 10^9$ พารามิเตอร์ (โดยมี Untied `embed_tokens` + `lm_head` ขนาด $2 \times 152,064 \times 3,584 \approx 1.09\text{B}$ พารามิเตอร์ที่คงไว้เป็น `FP16` แม้ในเวอร์ชัน AWQ)
 - จำนวนเลเยอร์ ($L$): $28$ เลเยอร์
 - จำนวน KV Heads ($H_{kv}$): $4$ หัว (ใช้ Grouped-Query Attention โดยที่มี Query Heads $H_q = 28$ หัว)
 - มิติของแต่ละ Head ($D_h$): $128$
 
 #### ขั้นที่ 1: คำนวณขนาด KV-Cache ต่อ 1 โทเคน
 $$\text{KV}_{\text{bytes/token}} = 2 \times L \times H_{kv} \times D_h \times \text{Bytes}_{\text{dtype}}$$
-เมื่อเก็บ KV-Cache ในความละเอียด `bfloat16` ($2$ ไบต์):
-$$\text{KV}_{\text{bytes/token}} = 2 \times 28 \times 4 \times 128 \times 2 = 57,344\text{ Bytes} = 56\text{ KiB/token}$$
-*(สังเกตว่าด้วยสถาปัตยกรรม GQA ที่มี $H_{kv}=4$ ทำให้ `Qwen2.5-7B` ใช้ KV-Cache ต่อโทเคนเพียง $56\text{ KiB}$ หรือประมาณ $0.0547\text{ MiB/token}$)*
+เมื่อเก็บ KV-Cache ในความละเอียด `bfloat16/float16` ($2$ ไบต์):
+$$\text{KV}_{\text{bytes/token}} = 2 \times 28 \times 4 \times 128 \times 2 = 57,344\text{ Bytes} = \mathbf{56\text{ KiB/token}}$$
+*(สังเกตว่าด้วยสถาปัตยกรรม GQA ที่มี $H_{kv}=4$ ทำให้ `Qwen2.5-7B` ใช้ KV-Cache ต่อโทเคนเพียง $56\text{ KiB}$ หรือ $0.0547\text{ MiB/token}$ และเมื่อใช้ `--kv-cache-dtype fp8` จะลดลงอีกครึ่งหนึ่งเหลือ $28\text{ KiB/token} = 28,672\text{ Bytes/token}$)*
 
-#### ขั้นที่ 2: เปรียบเทียบพื้นที่ KV-Cache Pool ระหว่าง Baseline (BF16) กับ Optimized (AWQ 4-bit)
+#### ขั้นที่ 2: เปรียบเทียบพื้นที่ KV-Cache Pool ระหว่าง Baseline (BF16) กับ Optimized (AWQ 4-bit จริง)
 
-สมการการจัดสรรพื้นที่ KV-Cache Pool ตอนที่ `vLLM` เริ่มทำงาน (`profile_run`):
-$$V_{\text{KV\_Pool}} = (V_{\text{total}} \times U_{\text{gpu}}) - V_{\text{weights}} - V_{\text{activations\_cuda\_overhead}}$$
+สมการการจัดสรรพื้นที่ KV-Cache Pool ตอนที่ `vLLM` เริ่มทำงาน (`profile_run`) ในหน่วย Pure Binary `GiB`:
+$$V_{\text{KV\_Pool}} = (V_{\text{usable}} \times U_{\text{gpu}}) - V_{\text{weights}} - V_{\text{activations\_cuda\_overhead}}$$
 
 1. **Config A & B (Baseline BF16, `--gpu-memory-utilization 0.85`):**
-   - งบประมาณ VRAM ทั้งหมดที่อนุญาตให้ `vLLM` ใช้: $24.0\text{ GB} \times 0.85 = 20.40\text{ GB}$
-   - ขนาด Model Weights (BF16, 2 bytes/param): $7.62 \times 2 = 15.24\text{ GB}$
-   - พื้นที่ PyTorch/CUDA Context, Activation Peak (ตอนรัน `profile_run`), และ CUDAGraphs: $\approx 1.80\text{ GB}$
+   - งบประมาณ VRAM ที่อนุญาตให้ `vLLM` ใช้: $22.50\text{ GiB} \times 0.85 = \mathbf{19.125\text{ GiB}}$
+   - ขนาด Model Weights (BF16, $2\text{ B/param}$): $\frac{7.62 \times 10^9 \times 2}{1024^3} = \frac{15.24\text{ GB}}{1.07374} = \mathbf{14.19\text{ GiB}}$
+   - พื้นที่ PyTorch/CUDA Context, Activation Peak (ตอนรัน `profile_run`), และ CUDAGraphs: $\approx \mathbf{1.80\text{ GiB}}$
    - **พื้นที่ที่เหลือสำหรับ KV-Cache Pool ($V_{\text{KV\_Pool}}$):**
-     $$V_{\text{KV\_Pool, BF16}} = 20.40 - 15.24 - 1.80 = \mathbf{3.36\text{ GB}}$$
+     $$V_{\text{KV\_Pool, BF16}} = 19.125 - 14.19 - 1.80 = \mathbf{3.135\text{ GiB}}$$
    - **จำนวนโทเคนสูงสุดที่เก็บใน KV-Cache Pool ได้พร้อมกัน:**
-     $$N_{\text{tokens, BF16}} = \frac{3.36 \times 1024^3\text{ Bytes}}{57,344\text{ Bytes/token}} \approx \mathbf{62,914\text{ tokens}}\text{ (หรือ } 3,932\text{ บล็อก)}$$
+     $$N_{\text{tokens, BF16}} = \frac{3.135 \times 1024^3\text{ Bytes}}{57,344\text{ Bytes/token}} \approx \mathbf{58,700\text{ tokens}}\text{ (หรือ } \mathbf{3,668\text{ บล็อก}}\text{ บล็อกละ 16 โทเคน)}$$
 
 2. **Config C (Optimized AWQ 4-bit `Qwen/Qwen2.5-7B-Instruct-AWQ`, `--gpu-memory-utilization 0.92`):**
-   - งบประมาณ VRAM ทั้งหมดที่อนุญาตให้ `vLLM` ใช้: $24.0\text{ GB} \times 0.92 = 22.08\text{ GB}$
-   - ขนาด Model Weights (AWQ INT4 + Group Scales ประมาณการเชิงทฤษฎี ~0.58 bytes/param): $\approx 4.42\text{ GB}$ *(หมายเหตุหน้างานจริง: ไฟล์ Safetensors ของ `Qwen2.5-7B-Instruct-AWQ` บน Hugging Face มีขนาด ~5.4–5.6 GB เนื่องจากเลเยอร์ `embed_tokens` และ `lm_head` ขนาด ~1.09B พารามิเตอร์ยังคงเก็บเป็น `FP16` เพื่อรักษาความแม่นยำ)*
-   - พื้นที่ PyTorch/CUDA Context, Activation Peak, และ CUDAGraphs: $\approx 1.66\text{ GB}$
+   - งบประมาณ VRAM ที่อนุญาตให้ `vLLM` ใช้: $22.50\text{ GiB} \times 0.92 = \mathbf{20.70\text{ GiB}}$
+   - ขนาด Model Weights จริงบน Hugging Face Safetensors (Untied `embed_tokens` + `lm_head` `1.09B` เป็น `FP16` = `2.18 GB` + Transformer Blocks `6.53B` เป็น `INT4-AWQ` `0.525 B/param` = `3.43 GB` รวม `~5.60 GB`):
+     $$V_{\text{weights, AWQ}} = \frac{5.60 \times 10^9}{1024^3} \approx \mathbf{5.22\text{ GiB}}$$
+   - พื้นที่ PyTorch/CUDA Context, Activation Peak, และ CUDAGraphs (`profile_run`): $\approx \mathbf{1.66\text{ GiB}}$
    - **พื้นที่ที่เหลือสำหรับ KV-Cache Pool ($V_{\text{KV\_Pool}}$):**
-     $$V_{\text{KV\_Pool, AWQ}} = 22.08 - 4.42 - 1.66 = \mathbf{16.00\text{ GB}}$$
+     $$V_{\text{KV\_Pool, AWQ}} = 20.70 - 5.22 - 1.66 = \mathbf{13.82\text{ GiB}}$$
    - **จำนวนโทเคนสูงสุดที่เก็บใน KV-Cache Pool ได้พร้อมกัน:**
-     $$N_{\text{tokens, AWQ}} = \frac{16.00 \times 1024^3\text{ Bytes}}{57,344\text{ Bytes/token}} \approx \mathbf{299,593\text{ tokens}}\text{ (หรือ } 18,724\text{ บล็อก)}$$
+     $$N_{\text{tokens, AWQ}} = \frac{13.82 \times 1024^3\text{ Bytes}}{57,344\text{ Bytes/token}} \approx \mathbf{258,773\text{ tokens}}\text{ (หรือ } \mathbf{16,173\text{ บล็อก}}\text{)}$$
 
 > [!IMPORTANT]
-> **ข้อสรุปทางวิศวกรรมและหมายเหตุฮาร์ดแวร์จริง:**
-> 1. การเปลี่ยนมาใช้ **AWQ 4-bit** ร่วมกับการปรับ `--gpu-memory-utilization 0.92` ขยาย KV-Cache Pool จาก **3.36 GB (62,914 โทเคน)** เป็น **16.00 GB (299,593 โทเคน)** บนฐานสเปกการ์ด (เพิ่มขึ้น **4.76 เท่า**)
-> 2. **ข้อเท็จจริงเมื่อดูค่า `nvidia-smi` จริง:** การ์ด L4 `24,576 MiB` (`24.0 GiB`) หลังหัก ECC และ CUDA Driver Reserve (`~0.9–1.5 GiB`) จะเหลือ **Usable VRAM จริง ~22.49 GiB** และเมื่อหักน้ำหนัก Safetensors จริง ~`5.5 GB` พื้นที่ KV Pool บนเครื่องจริงจะอยู่ที่ประมาณ **~13.5–14.5 GB (~250k+ โทเคน)** ซึ่งยังคงขยายตัวมากกว่า Config A ถึง **>4 เท่า (>3x)** และเพียงพอต่อ SLA Concurrency = 32 ได้สบาย
-> 3. **เทียบกับ `vram_calculator.py` (บทที่ 2) และหน้า Calculator:** เครื่องมือคำนวณ Sizing ตั้ง Overhead แบบ **Conservative Margin** ที่ `2.50 GB` (`1 replica`) / `2.20 GB` (`multi-replica`) เพื่อกัน OOM ก่อน Deploy จริง (`15.16 GB` KV Headroom / `Max 64 Concurrent` บน L4 AWQ) ส่วนตัวเลข `1.66 GB` (`16.00 GB` KV Pool) ในหัวข้อนี้คือ Runtime Overhead หลัง `vLLM` V1 จูนผ่าน `profile_run` แล้ว
+> **ข้อสรุปทางวิศวกรรม (Pure Binary `GiB` Audit & Hardware Alignment):**
+> 1. **เหตุผลที่ Config A เกิด Preemption Thrashing แน่นอนที่ C=32:** บน ECC-Usable L4 (`22.50 GiB`) โครงแบบ BF16 (`U=0.85`) มีพื้นที่ KV Pool เพียง **`3.135 GiB` (`58,700 tokens`)** แต่ที่ Concurrency = 32 แบบปิด APC (`2,048 + 128 + 256 = 2,432 tokens/req`) ระบบต้องการพื้นที่รวม $32 \times 2,432 = \mathbf{77,824\text{ tokens}}$ ซึ่งเกินความจุ `58,700` โทเคนอย่างชัดเจน (`132.6%`) ทำให้ `vLLM` ต้องสั่ง `RECOMPUTE` Preemption ซ้ำๆ จนค้าง!
+> 2. **ขยายความจุ `4.41×` ด้วยตัวเลข Safetensors จริง:** เมื่อเปลี่ยนเป็น **AWQ 4-bit** (`5.22 GiB` น้ำหนักจริงรวม Untied FP16 embeddings) ร่วมกับ `--gpu-memory-utilization 0.92` พื้นที่ KV-Cache Pool ขยายจาก **`3.135 GiB` (`58,700 tokens`)** เป็น **`13.82 GiB` (`258,773 tokens`)** — เพิ่มขึ้น **`4.41×`** (`+341%`) โดยใช้หน่วยฐานสอง `1 GiB = 1024^3 Bytes` ตลอดทั้งสมการไม่มีการผสมหน่วย `GB` กับ `GiB`
+> 3. **เทียบกับ `vram_calculator.py` (บทที่ 2):** เครื่องมือคำนวณ Sizing ในบทที่ 2 ใช้ฐาน `22.50 GiB` และน้ำหนัก AWQ `5.22 GiB` ตรงกัน 100% แต่ตั้ง Runtime Overhead แบบ **Conservative Pre-deploy Margin** ที่ **`2.50 GiB`** (`1 replica`) / **`2.20 GiB`** (`multi-replica`, ตรงกับบทที่ 2) / **`0.70 GiB`** (`--enforce-eager`) เพื่อกัน OOM ก่อน Deploy จริง (ได้ `12.98 GiB` KV Headroom / `Max C=59` ที่ `S=4096`) ส่วน `1.80 GiB` / `1.66 GiB` ในหัวข้อนี้คือ Runtime Overhead หลัง `vLLM` V1 จูนผ่าน `profile_run` แล้ว
 > 4. ในทางกลับกัน การปรับ `--max-model-len` จาก `8192` ลงเหลือ `4096` **ไม่ได้เพิ่มจำนวนบล็อกใน KV-Cache Pool** เพราะ `vLLM` จองพื้นที่ว่างทั้งหมดที่เหลือไปทำ Pool ตั้งแต่ตอนบูตแล้ว หน้าที่ที่แท้จริงของ `--max-model-len 4096` คือ:
-> 1. ช่วยให้ผ่านการตรวจสอบตอนเริ่มต้น (Startup Check) ในกรณีที่ KV-Cache Pool มีขนาดเล็กกว่าความยาว Context สูงสุดตามทฤษฎีของโมเดล (เช่น 32,768 หรือ 131,072 โทเคน)
-> 2. ทำหน้าที่เป็น Admission Guardrail ป้องกันไม่ให้คำขอเดียวที่ส่ง Prompt ยาว 32,768 โทเคนเข้ามาแย่งบล็อกใน Pool ไปคนเดียวเกินครึ่ง
+>    - ช่วยให้ผ่านการตรวจสอบตอนเริ่มต้น (Startup Check) ในกรณีที่ KV-Cache Pool มีขนาดเล็กกว่าความยาว Context สูงสุดตามทฤษฎีของโมเดล (เช่น 32,768 หรือ 131,072 โทเคน)
+>    - ทำหน้าที่เป็น Admission Guardrail ป้องกันไม่ให้คำขอเดียวที่ส่ง Prompt ยาว 32,768 โทเคนเข้ามาแย่งบล็อกใน Pool ไปคนเดียวเกินครึ่ง
 
-### 3.4 คณิตศาสตร์เศรษฐศาสตร์ต่อหน่วย (Unit Economics: Cost per 1M Tokens & Break-even Utilization)
+### 3.4 คณิตศาสตร์เศรษฐศาสตร์ต่อหน่วย (Unit Economics: 1× L4 vs 2× L4 HA, Platform TCO & 2026 Market Nuance)
 
-ในฐานะวิศวกร AI Infrastructure คุณต้องสามารถแปลงตัวเลข Throughput (Tokens/sec) จากการทำ Benchmark ให้เป็นต้นทุนทางการเงิน (USD per 1 Million Tokens) เพื่อตอบคำถามผู้บริหารได้ว่าควรเช่า GPU รันเองหรือใช้ API ภายนอก
+ในฐานะวิศวกร AI Infrastructure คุณต้องสามารถแปลงตัวเลข Throughput (Tokens/sec) จากการทำ Benchmark ให้เป็นต้นทุนทางการเงิน (USD per 1 Million Tokens) พร้อมคำนึงถึง **High Availability (2× L4 Warm-Standby)**, **Platform TCO**, และราคาตลาด Serverless ปี 2026 เพื่อตอบคำถามผู้บริหารได้อย่างสมจริง
 
 #### สูตรคำนวณต้นทุนต่อ 1 ล้านโทเคน (Effective Cost per 1M Tokens)
 
 กำหนดให้:
-- $C_{\text{hour}}$ = ต้นทุนค่าเช่าเครื่อง GPU Server ต่อชั่วโมง (เช่น Cloud L4 GPU VM 1 เครื่อง รวม CPU/RAM/Disk $\approx \$0.85/\text{hour}$)
-- $T_{\text{peak}}$ = อัตราการผลิตโทเคนสูงสุดที่ผ่านเกณฑ์ SLA (Goodput ในหน่วย $\text{tokens/sec}$ จากการวัดผลจริง)
-- $u$ = อัตราการใช้งานจริงเฉลี่ยตลอด 24 ชั่วโมง (Average Fleet Utilization Ratio, โดยที่ $0 < u \le 1.0$) เนื่องจากทราฟฟิกจริงไม่ได้เต็ม 100% ตลอดเวลา (เช่น กลางคืนมีคนใช้น้อย)
+- $C_{\text{hour}}$ = ต้นทุนค่าเช่าเครื่อง GPU Server ต่อชั่วโมง:
+  - **1× Cloud L4 GPU VM:** $C_{\text{hour, 1x}} = \$0.85/\text{hour}$ (ไม่มี HA — หากเครื่องล่มระบบหยุดทันที)
+  - **2× Cloud L4 Warm-Standby HA (Primary + Secondary):** $C_{\text{hour, HA}} = \$1.70/\text{hour}$ (รองรับ SLA Availability `>= 99.9%` ตามแบบสถาปัตยกรรม Capstone บทที่ 6)
+- $T_{\text{peak}}$ = อัตราการผลิตโทเคนที่ผ่านเกณฑ์ SLA (**Effective/Blended Throughput** ในหน่วย $\text{tokens/sec}$):
+  - **Config A (BF16, No APC @ C=16):** $T_{\text{peak, A}} = 225\text{ tok/s}$ (ติดเพดานแบนด์วิดท์ L4 `300 GB/s` และไม่ผ่านเกณฑ์ `ITL < 30 ms`)
+  - **Config B (BF16 + APC @ C=32):** $T_{\text{peak, B}} = 475\text{ tok/s}$ (ยังคงไม่ผ่านเกณฑ์ `ITL < 30 ms` เพราะ `15.24 GB / 300 GB/s = 50.8 ms` floor)
+  - **Config D (FP8 + FP8 KV @ C=32):** $T_{\text{peak, D}} = 1,040\text{ tok/s}$ (ผ่าน SLA `ITL 29.2 ms`)
+  - **Config C (AWQ + APC + Tune @ C=32):** $T_{\text{peak, C}} = \mathbf{1,450\text{ eff tok/s}}$ (ประกอบด้วย `~1,320 tok/s` decode output + `~130 tok/s` uncached suffix prefill อยู่ภายใต้เพดาน L4 `300 GB/s` Cascade-KV Roof ที่ `1,551 tok/s` และผ่าน SLA `TTFT 640 ms` / `ITL 23.8 ms`)
+- $u$ = อัตราการใช้งานจริงเฉลี่ยตลอด 24 ชั่วโมง (Average Fleet Utilization Ratio, โดยที่ $0 < u \le 1.0$)
 
 จำนวนโทเคนที่ระบบผลิตได้จริงใน 1 ชั่วโมง ($3,600$ วินาที) ที่ระดับการใช้งาน $u$ คือ:
 $$\text{Tokens}_{\text{hour}}(u) = T_{\text{peak}} \times 3,600 \times u$$
@@ -241,34 +248,36 @@ $$\text{Tokens}_{\text{hour}}(u) = T_{\text{peak}} \times 3,600 \times u$$
 ดังนั้น **ต้นทุนต่อ 1 ล้านโทเคน ($\text{Cost}_{1\text{M}}$)** คือ:
 $$\text{Cost}_{1\text{M}}(u) = \frac{C_{\text{hour}}}{\left(\frac{T_{\text{peak}} \times 3,600 \times u}{1,000,000}\right)} = \frac{C_{\text{hour}} \times 1,000,000}{T_{\text{peak}} \times 3,600 \times u} = \frac{277.78 \times C_{\text{hour}}}{T_{\text{peak}} \times u}$$
 
-#### ตัวอย่างการคำนวณจริงและหาจุดคุ้มทุน (Break-even Utilization %)
+#### การคำนวณจุดคุ้มทุน (Break-even Utilization %) เทียบกับ Enterprise Managed API ($P_{\text{API}} = \$0.60 / 1\text{M tokens}$)
 
-สมมติว่าองค์กรเปรียบเทียบระหว่าง:
-- **ทางเลือกที่ 1 (Managed API):** ค่าบริการเฉลี่ย (Blended Input + Output) อยู่ที่ **$P_{\text{API}} = \$0.60$ ต่อ 1 ล้านโทเคน**
-- **ทางเลือกที่ 2 (Self-hosted `vLLM` บน Cloud L4 GPU):** ต้นทุนเครื่อง $C_{\text{hour}} = \$0.85/\text{hour}$
-  - ก่อนปรับจูน (**Config A - Baseline BF16**): ทำ Throughput ที่ผ่าน SLA ได้ $T_{\text{peak, A}} = 420\text{ tokens/sec}$
-  - หลังปรับจูน (**Config C - AWQ + APC + Tuned Batching**): ทำ Throughput ที่ผ่าน SLA ได้ $T_{\text{peak, C}} = 1,450\text{ tokens/sec}$
-
-เราสามารถหา **จุดคุ้มทุนของอัตราการใช้งาน ($u_{\text{break-even}}$)** ที่ทำให้ $\text{Cost}_{1\text{M}}(u) = P_{\text{API}}$ ได้จากสูตร:
 $$u_{\text{break-even}} = \frac{C_{\text{hour}} \times 1,000,000}{T_{\text{peak}} \times 3,600 \times P_{\text{API}}}$$
 
-- **จุดคุ้มทุนของ Config A (Baseline BF16):**
-  $$u_{\text{break-even, A}} = \frac{0.85 \times 1,000,000}{420 \times 3,600 \times 0.60} = \frac{850,000}{907,200} = 0.9369 \approx \mathbf{93.7\%}$$
-  *(ต้องมีทราฟฟิกอัดแน่นเกือบเต็มตลอด 24 ชั่วโมงถึงจะคุ้มกว่าใช้ API ซึ่งในทางปฏิบัติเป็นไปไม่ได้เลยสำหรับระบบที่มีผู้ใช้ตามเวลาทำการ)*
+- **Config A (BF16 No-APC @ 225 tok/s, 1× L4):**
+  $$u_{\text{break-even, A}} = \frac{0.85 \times 1,000,000}{225 \times 3,600 \times 0.60} = \mathbf{174.9\%}\text{ (ไม่มีวันคุ้มทุนบน 1× L4!)}$$
+- **Config B (BF16 + APC @ 475 tok/s, 1× L4):**
+  $$u_{\text{break-even, B}} = \frac{0.85 \times 1,000,000}{475 \times 3,600 \times 0.60} = \mathbf{82.8\%}$$
+- **Config C (AWQ + APC @ 1,450 eff tok/s, 1× L4 @ `\$0.85/hr`):**
+  $$u_{\text{break-even, C (1x)}} = \frac{0.85 \times 1,000,000}{1,450 \times 3,600 \times 0.60} = \frac{850,000}{3,132,000} = 0.2714 \approx \mathbf{27.1\%}$$
+  ที่ระดับ $u = 50\%$: $\text{Cost}_{1\text{M}}(0.50) = \$0.3257 \approx \mathbf{\$0.33 / 1\text{M}}$ ซึ่งประหยัดกว่า API `\$0.60` เท่ากับ $\frac{0.60 - 0.3257}{0.60} = \mathbf{45.7\%}$
+- **Config C (AWQ + APC @ 1,450 eff tok/s, 2× L4 Warm-Standby HA @ `\$1.70/hr`):**
+  $$u_{\text{break-even, C (2x HA)}} = \frac{1.70 \times 1,000,000}{1,450 \times 3,600 \times 0.60} = 0.5428 \approx \mathbf{54.3\%}$$
+  *(สำหรับระบบ Production ที่ต้องมีเครื่องสำรอง HA ต้นทุนที่ $u = 50\%$ จะอยู่ที่ `\$0.65/1M` ซึ่งยังสูงกว่า API เล็กน้อย และจะเริ่มประหยัดจริงเมื่อทราฟฟิกเฉลี่ยเกิน `54.3%` เช่น ที่ $u = 80\%$ ต้นทุนลดเหลือ `\$0.407 ≈ \$0.41/1M` ประหยัด **`32.2%`**)*
 
-- **จุดคุ้มทุนของ Config C (Optimized AWQ + APC):**
-  $$u_{\text{break-even, C}} = \frac{0.85 \times 1,000,000}{1,450 \times 3,600 \times 0.60} = \frac{850,000}{3,132,000} = 0.2714 \approx \mathbf{27.1\%}$$
-  *(เพียงแค่ระบบมีทราฟฟิกเฉลี่ยเกิน 27.1% ของความจุสูงสุด หรือเปิด Autoscaling ลดจำนวนเครื่องในเวลากลางคืน ก็ประหยัดกว่า Managed API ทันที!)*
+#### ตารางเปรียบเทียบเศรษฐศาสตร์ต่อหน่วย (1× L4 vs 2× L4 Warm-Standby HA)
 
-#### ตารางเปรียบเทียบเศรษฐศาสตร์ต่อหน่วย (Unit Economics Comparison Table)
-
-| ระดับ Utilization เฉลี่ย ($u$) | Config A: Baseline BF16 ($T_{\text{peak}} = 420\text{ tok/s}$) | Config C: Optimized AWQ + APC ($T_{\text{peak}} = 1,450\text{ tok/s}$) | Managed API ($P_{\text{API}} = \$0.60 / 1\text{M}$) | คำแนะนำทางสถาปัตยกรรม (สำหรับ Config C) |
+| ระดับ Utilization เฉลี่ย ($u$) | 1× L4 Config C (`\$0.85/hr`) | 2× L4 HA Config C (`\$1.70/hr`) | Managed API ($P_{\text{API}} = \$0.60 / 1\text{M}$) | คำแนะนำทางสถาปัตยกรรม (เทียบ `\$0.60/1M`) |
 | :---: | :---: | :---: | :---: | :--- |
-| **10%** (ทราฟฟิกเบาบาง) | $\$5.62 / 1\text{M}$ | $\$1.63 / 1\text{M}$ | **$\$0.60 / 1\text{M}$** | ใช้ Managed API หรือ Scale-to-Zero ด้วย KEDA |
-| **27.1%** (จุดคุ้มทุน Config C) | $\$2.07 / 1\text{M}$ | **$\$0.60 / 1\text{M}$** | **$\$0.60 / 1\text{M}$** | จุดตัดคุ้มทุน (Break-even Point) ของโหมด Optimized |
-| **50%** (ทราฟฟิกปกติ) | $\$1.12 / 1\text{M}$ | **$\$0.33 / 1\text{M}$** | $\$0.60 / 1\text{M}$ | โฮสต์เองบน L4 ประหยัดต้นทุนลง **45%** |
-| **80%** (ทราฟฟิกหนาแน่น) | $\$0.70 / 1\text{M}$ | **$\$0.20 / 1\text{M}$** | $\$0.60 / 1\text{M}$ | โฮสต์เองบน L4 ประหยัดต้นทุนลง **66.1%** |
-| **100%** (Batch Processing) | $\$0.56 / 1\text{M}$ | **$\$0.16 / 1\text{M}$** | $\$0.60 / 1\text{M}$ | โฮสต์เองบน L4 ประหยัดต้นทุนลง **72.9%** |
+| **10%** (ทราฟฟิกเบาบาง) | $\$1.63 / 1\text{M}$ | $\$3.26 / 1\text{M}$ | **$\$0.60 / 1\text{M}$** | ใช้ Managed API หรือ Scale-to-Zero ด้วย KEDA |
+| **27.1%** (1× L4 Break-even) | **$\$0.60 / 1\text{M}$** | $\$1.20 / 1\text{M}$ | **$\$0.60 / 1\text{M}$** | จุดคุ้มทุนของ 1× L4 (ยังไม่มี HA) |
+| **50%** (ทราฟฟิกปกติ) | **$\$0.33 / 1\text{M}$** *(`\$0.326`)* | $\$0.65 / 1\text{M}$ | $\$0.60 / 1\text{M}$ | 1× L4 ประหยัด **`45.7%`**; 2× HA แพงกว่า API `8.6%` |
+| **54.3%** (2× HA Break-even) | $\$0.30 / 1\text{M}$ | **$\$0.60 / 1\text{M}$** | **$\$0.60 / 1\text{M}$** | จุดคุ้มทุนของ **2× L4 Warm-Standby HA** |
+| **80%** (ทราฟฟิกหนาแน่น) | **$\$0.20 / 1\text{M}$** *(`\$0.204`)* | **$\$0.41 / 1\text{M}$** *(`\$0.407`)* | $\$0.60 / 1\text{M}$ | 1× L4 ประหยัด **`66.1%`**; 2× L4 HA ประหยัด **`32.2%`** |
+| **100%** (Batch Processing) | **$\$0.16 / 1\text{M}$** *(`\$0.163`)* | **$\$0.33 / 1\text{M}$** *(`\$0.326`)* | $\$0.60 / 1\text{M}$ | 1× L4 ประหยัด **`72.9%`**; 2× L4 HA ประหยัด **`45.7%`** |
+
+> [!NOTE]
+> **ข้อพิจารณา FinOps ระดับ Staff Engineer (Platform TCO & ราคา Serverless 7B ปี 2026):**
+> 1. **Platform TCO (`+15–25%`):** ตัวเลขข้างต้นคิดเฉพาะค่าเช่า GPU Instance ดิบ ในองค์กรจริงต้องบวกค่า Kubernetes Control Plane, โหนด Monitoring/Gateway, Storage PVC และ Network Egress อีกประมาณ **`+15–25%`** (ขยับ Break-even ของ 1× L4 เป็น `~31–34%` และ 2× L4 HA เป็น `~62–68%`)
+> 2. **2026 Serverless Open-Weight 7B Pricing (`\$0.05–\$0.20 / 1M tokens`):** ตลาด Serverless API สำหรับโมเดลขนาด 7B–8B ในปี 2026 มีราคาถูกมาก (`\$0.05–\$0.20/1M`) เพราะผู้ให้บริการทำ Multi-tenant Batching บนคลัสเตอร์ H100/B200 ดังนั้นหากวัดเฉพาะต้นทุนดิบ การเช่า 1–2× L4 เองจะแข่งราคากับ Serverless 7B ได้ยาก — เหตุผลหลักที่องค์กรการเงิน/สุขภาพยังต้องโฮสต์ `vLLM` เองคือ **PDPA / Data Sovereignty**, **Deterministic Tail Latency (ไม่ติด Rate Limit / Noisy Neighbor ของผู้ให้บริการ)**, **Private Fine-tuned LoRA/Weights**, และ **Predictable Capacity** เมื่อทราฟฟิกคงที่เกินจุดคุ้มทุน HA (`> 54.3%`)!
 
 ---
 
@@ -353,26 +362,33 @@ bash labs/m3-vllm/run_benchmark_suite.sh --simulate
  vLLM V1 Serving Benchmark Suite & Unit Economics Calculator
  Shared System Prompt Prefix: 2048 tokens | Suffix: 128 tokens | Output: 256 tokens
 ================================================================================
-[SIMULATE MODE] Modeled L4 GPU projections anchored to 300 GB/s HBM/GDDR6 bandwidth.
+[SIMULATE MODE] Modeled L4 GPU projections anchored to 300 GB/s GDDR6 bandwidth & 22.50 GiB ECC-usable VRAM.
 [SIMULATE MODE] Real Cloud GPU numbers vary slightly by kernel & PCIe; run --live on L4 VM to measure.
 Config          | Conc | TTFT p95 (ms) | ITL p95 (ms) | Throughput (tok/s) | KV Usage | Prefix Hit % | Cost/1M ($0.85/h @ 50% util)
-------------------------------------------------------------------------------------------------------------------------------------
-A: BF16-NoAPC   |    1 |         310.0 |         54.5 |               18.2 |    12.4% |         0.0% | $25.95
-A: BF16-NoAPC   |    8 |         980.0 |         58.0 |              136.0 |    68.0% |         0.0% | $3.47
-A: BF16-NoAPC   |   16 |        2450.0 |         66.0 |              420.0 |    98.5% |         0.0% | $1.12
-A: BF16-NoAPC   |   32 |        6120.0 |         94.0 |              390.0 |   100.0% |         0.0% | $1.21 (SLA BREACH: Preemption!)
-------------------------------------------------------------------------------------------------------------------------------------
-B: BF16+APC     |   16 |         460.0 |         29.0 |              890.0 |    42.0% |        88.5% | $0.53
-B: BF16+APC     |   32 |        1420.0 |         39.0 |              980.0 |    89.0% |        89.1% | $0.48
-------------------------------------------------------------------------------------------------------------------------------------
-C: AWQ+APC+Tune |    1 |         195.0 |         17.8 |               56.0 |     2.8% |        89.4% | $8.43
-C: AWQ+APC+Tune |    8 |         280.0 |         19.2 |              495.0 |    14.5% |        88.2% | $0.95
-C: AWQ+APC+Tune |   16 |         390.0 |         21.1 |              960.0 |    26.2% |        88.9% | $0.49
-C: AWQ+APC+Tune |   32 |         640.0 |         23.5 |             1450.0 |    48.5% |        89.4% | $0.33 (PASS SLA <800ms TTFT)
-================================================================================
+------------------------------------------------------------------------------------------------------------------------------------------------
+A: BF16-NoAPC   |    1 |         310.0 |         55.5 |               17.8 |     4.1% |         0.0% | $26.53 (FAIL ITL >30ms)
+A: BF16-NoAPC   |    8 |         980.0 |         60.0 |              130.0 |    33.1% |         0.0% | $3.63
+A: BF16-NoAPC   |   16 |        2450.0 |         68.5 |              225.0 |    66.3% |         0.0% | $2.10
+A: BF16-NoAPC   |   32 |        6120.0 |         96.0 |              315.0 |   100.0% |         0.0% | $1.50 (SLA BREACH: Preemption!)
+------------------------------------------------------------------------------------------------------------------------------------------------
+B: BF16+APC     |   16 |         520.0 |         61.0 |              252.0 |    14.0% |        88.5% | $1.87
+B: BF16+APC     |   32 |        1420.0 |         65.5 |              475.0 |    24.4% |        89.1% | $0.99
+------------------------------------------------------------------------------------------------------------------------------------------------
+C: AWQ+APC+Tune |    1 |         195.0 |         22.0 |               44.5 |     0.9% |        89.4% | $10.61
+C: AWQ+APC+Tune |    8 |         280.0 |         22.8 |              342.0 |     2.0% |        88.2% | $1.38
+C: AWQ+APC+Tune |   16 |         390.0 |         24.0 |              650.0 |     3.2% |        88.9% | $0.73
+C: AWQ+APC+Tune |   32 |         640.0 |         23.8 |             1450.0 |     5.5% |        89.4% | $0.33 (PASS SLA; ~1320 dec + ~130 pref eff)
+------------------------------------------------------------------------------------------------------------------------------------------------
+D: FP8+FP8KV    |   32 |         680.0 |         29.2 |             1040.0 |     3.3% |        89.4% | $0.45 (Ada FP8 + 2x KV Capacity)
+================================================================================================
 Break-even Utilization vs Managed API ($0.60 / 1M tokens):
-  - Config A (420 tok/s): 93.7% utilization required
-  - Config C (1450 tok/s): 27.1% utilization required
+  - Config A (225 tok/s @ C=16, 1x L4):          174.9% utilization required (non-viable)
+  - Config B (475 tok/s @ C=32, 1x L4):          82.8% utilization required
+  - Config D (1040 tok/s @ C=32, 1x L4):         37.8% utilization required
+  - Config C (1450 eff tok/s, 1x L4 $0.85/hr):   27.1% utilization required (@ 50% util = $0.326 ~ $0.33/1M, -45.7%)
+  - Config C (1450 eff tok/s, 2x L4 HA $1.70/hr): 54.3% utilization required (@ 50% util = $0.65/1M; @ 80% util = $0.41/1M, -32.2%)
+  Note: Add +15-25% Platform TCO (K8s control plane, egress, observability); 2026 serverless 7B APIs
+        range $0.05-$0.20/1M, making self-hosted L4 primarily a PDPA/sovereignty + sustained-volume win.
 ```
 
 ---
@@ -398,7 +414,7 @@ python3 labs/m3-vllm/eval_thai_quality.py --simulate
 
 ### Path B: Cloud L4 GPU Path (รันจริงบนการ์ด NVIDIA L4 24GB VRAM)
 
-หากคุณเปิดใช้งานเครื่อง Cloud GPU VM (เช่น GCP `g2-standard-8` หรือ AWS `g6.2xlarge` ที่มีการ์ด NVIDIA L4 24GB) ให้ดำเนินการทดสอบเปรียบเทียบทั้ง 3 โครงแบบดังนี้:
+หากคุณเปิดใช้งานเครื่อง Cloud GPU VM (เช่น GCP `g2-standard-8` หรือ AWS `g6.xlarge` ที่มีการ์ด NVIDIA L4 24GB) ให้ดำเนินการทดสอบเปรียบเทียบทั้ง 3 โครงแบบดังนี้:
 
 #### ขั้นตอนที่ 1: รัน Config A (Baseline BF16 ปิด Prefix Caching)
 
@@ -481,12 +497,12 @@ bash labs/m3-vllm/run_benchmark_suite.sh --live --url http://localhost:8000
 #### ขั้นตอนการวินิจฉัยและแก้ไขอย่างเป็นระบบ (Diagnostic & Remediation Playbook)
 
 1. **ตรวจสอบสาเหตุรากเหง้า (Root Cause Analysis):**
-   - คำขอแต่ละรายการใช้โทเคนรวม (Prompt + Generated) เฉลี่ย 2,300 โทเคน เมื่อมีคำขอเข้ามาพร้อมกัน 32 รายการ จะต้องใช้พื้นที่ KV-Cache สูงถึง $32 \times 2,300 = 73,600$ โทเคน (ในกรณีที่ไม่ได้เปิด APC หรือคำขอไม่มีส่วนนำซ้ำกัน)
-   - แต่เนื่องจากรันโมเดลแบบ BF16 (`--gpu-memory-utilization 0.85`) พื้นที่ KV-Cache Pool จึงรับได้สูงสุดเพียง ~62,914 โทเคน เมื่อคำขอทั้ง 32 รายการทยอยสร้างโทเคนใหม่ในเฟส Decode จนพื้นที่เต็ม 100% เอ็นจินจึงต้องสั่ง Evict คำขอท้ายๆ ทิ้งแล้วนำกลับเข้าคิว Waiting เพื่อคำนวณ Prefill ใหม่ซ้ำแล้วซ้ำเล่า (Preemption Thrashing)
+   - คำขอแต่ละรายการใช้โทเคนรวม (Prompt 2,048 + Suffix 128 + Generated 256) เท่ากับ `2,432` โทเคน เมื่อมีคำขอเข้ามาพร้อมกัน 32 รายการแบบไม่ได้เปิด APC จะต้องใช้พื้นที่ KV-Cache สูงถึง $32 \times 2,432 = \mathbf{77,824}$ โทเคน
+   - แต่เนื่องจากรันโมเดลแบบ BF16 (`14.19 GiB` บน ECC-usable L4 `22.50 GiB`, `--gpu-memory-utilization 0.85`) พื้นที่ KV-Cache Pool (`3.135 GiB`) จึงรับได้สูงสุดเพียง **`58,700` โทเคน** (`3,668` บล็อก) เมื่อคำขอทั้ง 32 รายการทยอยสร้างโทเคนใหม่ในเฟส Decode จนพื้นที่เต็ม 100% (`77,824 > 58,700`) เอ็นจินจึงต้องสั่ง Evict คำขอท้ายๆ ทิ้งแล้วนำกลับเข้าคิว Waiting เพื่อคำนวณ Prefill ใหม่ซ้ำแล้วซ้ำเล่า (Preemption Thrashing)
 
 2. **การแก้ไขระยะสั้นและระยะยาว (Remediation):**
    - **ขั้นที่ 1 (เปิด APC และจำกัด Admission Queue ต่อเรพลิกา):** ตรวจสอบให้แน่ใจว่าไม่ได้เผลอใส่ `--no-enable-prefix-caching` และตั้งค่า `--max-num-seqs 32` เพื่อไม่ให้ Scheduler รับคำขอเข้ามาอยู่ใน Running Batch เกินกว่าที่ KV-Cache Pool จะรองรับจนจบเฟส Decode ได้
-   - **ขั้นที่ 2 (ขยายขนาด KV-Cache Pool ด้วย Quantization):** เปลี่ยนอิมเมจโมเดลเป็น `Qwen/Qwen2.5-7B-Instruct-AWQ` (`--quantization awq_marlin`) และเพิ่ม `--gpu-memory-utilization 0.92` เพื่อขยายความจุ KV-Cache Pool จาก ~62k โทเคน เป็น ~300k โทเคน ซึ่งจะทำให้ค่า `vllm:num_preemptions_total` ลดลงเหลือ `0` ทันที
+   - **ขั้นที่ 2 (ขยายขนาด KV-Cache Pool ด้วย Quantization):** เปลี่ยนอิมเมจโมเดลเป็น `Qwen/Qwen2.5-7B-Instruct-AWQ` (`--quantization awq_marlin`, น้ำหนักจริง `5.22 GiB`) และเพิ่ม `--gpu-memory-utilization 0.92` เพื่อขยายความจุ KV-Cache Pool จาก **`58,700` โทเคน (`3.135 GiB`)** เป็น **`258,773` โทเคน (`13.82 GiB` — `4.41×`)** ซึ่งจะทำให้ค่า `vllm:num_preemptions_total` ลดลงเหลือ `0` ทันที
 
 ---
 
@@ -499,13 +515,13 @@ bash labs/m3-vllm/run_benchmark_suite.sh --live --url http://localhost:8000
 - **เวิร์กโหลด:** Concurrency = 32, Shared System Prompt = 2,048 โทเคน, User Query = 128 โทเคน, Output = 256 โทเคน
 - **ผลลัพธ์ตั้งต้น:**
   - TTFT p95 = `6,120 ms` (ทะลุเกณฑ์ SLA ที่กำหนดไว้ต้อง `< 800 ms`)
-  - ITL p95 = `94.0 ms` (ทะลุเกณฑ์ SLA ที่กำหนดไว้ต้อง `< 30 ms`)
-  - Throughput = `390 tokens/sec`
-  - `vllm:kv_cache_usage_perc` = `100.0%` และเกิด Preemption ซ้ำๆ
+  - ITL p95 = `96.0 ms` (ทะลุเกณฑ์ SLA ที่กำหนดไว้ต้อง `< 30 ms` เพราะติด L4 BF16 decode floor `50.8 ms` + Preemption overhead)
+  - Throughput = `315 tokens/sec`
+  - `vllm:kv_cache_usage_perc` = `100.0%` (`77,824 > 58,700` โทเคน) และเกิด Preemption ซ้ำๆ
 
 ### 2. Hypothesis (การตั้งสมมติฐาน)
-- **สมมติฐานที่ 1 (แก้คอขวด TTFT และลดการใช้ KV-Cache ซ้ำซ้อน):** เนื่องจากทุกคำขอมี System Prompt ขนาด 2,048 โทเคนเหมือนกัน (คิดเป็น 94% ของ Input Prompt) การเปิดใช้งาน **Automatic Prefix Caching (Config B)** จะทำให้คำขอที่ 2 เป็นต้นไปข้ามการคำนวณ Prefill ของ 2,048 โทเคนแรกได้ทั้งหมด และแชร์ Physical KV Blocks ชุดเดียวกัน (ใช้เพียง $2048 / 16 = 128$ บล็อกร่วมกันทั้ง 32 คำขอ แทนที่จะใช้ $128 \times 32 = 4,096$ บล็อก)
-- **สมมติฐานที่ 2 (ขยาย KV-Cache Pool และคุม ITL):** การเปลี่ยนไปใช้โมเดล **AWQ 4-bit (`awq_marlin`)** ร่วมกับ `--gpu-memory-utilization 0.92` และกำหนดงบประมาณโทเคนต่อรอบ `--max-num-batched-tokens 2048` (**Config C**) จะขยาย KV-Cache Pool กว่า 4.7 เท่า ลดเวลาอ่านน้ำหนักโมเดลจาก VRAM ในเฟส Decode และป้องกันไม่ให้รอบใดรอบหนึ่งใช้เวลาประมวลผลนานเกินไปจนกระทบ ITL
+- **สมมติฐานที่ 1 (แก้คอขวด TTFT และลดการใช้ KV-Cache ซ้ำซ้อน):** เนื่องจากทุกคำขอมี System Prompt ขนาด 2,048 โทเคนเหมือนกัน (คิดเป็น 94% ของ Input Prompt) การเปิดใช้งาน **Automatic Prefix Caching (Config B)** จะทำให้คำขอที่ 2 เป็นต้นไปข้ามการคำนวณ Prefill ของ 2,048 โทเคนแรกได้ทั้งหมด และแชร์ Physical KV Blocks ชุดเดียวกัน (ใช้เพียง $2048 / 16 = 128$ บล็อกร่วมกันทั้ง 32 คำขอ แทนที่จะใช้ $128 \times 32 = 4,096$ บล็อก ลดการใช้ KV-Cache เหลือ `24.4%` และกำจัด Preemption)
+- **สมมติฐานที่ 2 (ขยาย KV-Cache Pool และทะลุ L4 BF16 Bandwidth Roofline):** การเปลี่ยนไปใช้โมเดล **AWQ 4-bit (`awq_marlin`, น้ำหนักจริง `5.22 GiB`)** ร่วมกับ `--gpu-memory-utilization 0.92` และกำหนดงบประมาณโทเคนต่อรอบ `--max-num-batched-tokens 2048` (**Config C**) จะขยาย KV-Cache Pool **`4.41×`** (`58,700` → `258,773` โทเคน), ลดน้ำหนักที่ต้องอ่านจาก VRAM ในทุก Decode step ลง `2.72×` (ลด L4 decode floor จาก `50.8 ms` เหลือ `18.67 ms`), และคุม ITL ให้อยู่ใต้ `30 ms` ได้สำเร็จ (หรือใช้ **Config D: Native FP8 W+KV** หากต้องการคุณภาพภาษาไทยสูงสุดภายใต้ SLA `ITL 29.2 ms`)
 
 ### 3. Fix (การลงมือปรับจูน)
 อัปเดตพารามิเตอร์ในสคริปต์ `labs/m3-vllm/start_vllm_optimized.sh` (และสำหรับ Deployment ด้วย Helm Chart ของบทที่ 2 ให้ใช้โปรไฟล์ `labs/m2-k8s-gpu/charts/ai-inference-service/values-cloud-gpu-7b-awq.yaml` ที่แยกออกมาเฉพาะสำหรับการ์ด L4 เดี่ยว):
@@ -525,22 +541,25 @@ vllmArgs:
   - "--max-num-seqs=64"
 ```
 
-### 4. Measure (ตารางเปรียบเทียบผลการวัดค่า Config A vs Config B vs Config C ที่ Concurrency = 32)
+### 4. Measure (ตารางเปรียบเทียบผลการวัดค่า Config A vs B vs C vs D ที่ Concurrency = 32)
 
-| ตัวชี้วัด (Metric @ Concurrency 32) | Config A: Baseline (BF16, No APC) | Config B: APC Only (BF16 + APC) | Config C: Full Tuned (AWQ + APC + Budget) | การเปลี่ยนแปลง (Config A → C) |
-| :--- | :---: | :---: | :---: | :---: |
-| **KV-Cache Pool Capacity (GB / Tokens)** | `3.36 GB` (~62.9k tok) | `3.36 GB` (~62.9k tok) | **`16.00 GB` (~299.6k tok)** | **+376% Capacity** |
-| **Prefix Cache Hit Rate (%)** | `0.0%` | `89.1%` | **`89.4%`** | **+89.4% Cache Hit** |
-| **Peak `vllm:kv_cache_usage_perc`** | `100.0%` (Saturated) | `89.0%` | **`48.5%`** | **ลดแรงกดดัน VRAM ลงครึ่งหนึ่ง** |
-| **Preemptions (`vllm:num_preemptions_total`)** | `47` (Thrashing) | `0` | **`0`** | **กำจัด Preemption 100%** |
-| **TTFT p95 (ms)** *(SLA < 800 ms)* | `6,120 ms` (FAIL) | `1,420 ms` (FAIL) | **`640 ms` (PASS)** | **เร็วขึ้น 9.56 เท่า (-89.5%)** |
-| **ITL p95 (ms)** *(SLA < 30 ms)* | `94.0 ms` (FAIL) | `39.0 ms` (FAIL) | **`23.5 ms` (PASS)** | **เร็วขึ้น 4.00 เท่า (-75.0%)** |
-| **Output Throughput (tokens/sec)** | `390 tok/s` | `980 tok/s` | **`1,450 tok/s`** | **เพิ่มขึ้น 3.72 เท่า (+271.8%)** |
-| **Unit Cost @ 50% Util (`$0.85/hr`)** | `$1.21 / 1M tok` | `$0.48 / 1M tok` | **`$0.33 / 1M tok`** | **ลดต้นทุนต่อหน่วยลง 72.7%** |
+> [!NOTE]
+> **Modeled / Simulated Reference (NVIDIA L4 `300 GB/s` Roofline & Pure Binary `22.50 GiB` ECC-Usable VRAM):** ตัวเลขในตารางด้านล่างเป็นค่าอ้างอิงจากแบบจำลองฟิสิกส์หน่วยความจำบนการ์ด NVIDIA L4 (`22.50 GiB` usable จาก `24.00 GiB` raw, คำนวณบนฐาน `1024^3`) โดยค่า `1,450 tok/s` ของ Config C คือ **Effective/Blended Throughput** (`~1,320` decode output + `~130` uncached suffix prefill ภายใต้ Cascade-KV Roof `1,551 tok/s`) ผู้เรียนสามารถรันวัดค่าจริงบน Cloud L4 GPU ด้วย `run_benchmark_suite.sh --live`
+
+| ตัวชี้วัด (Metric @ Concurrency 32) | Config A: Baseline (BF16, No APC) | Config B: APC Only (BF16 + APC) | Config C: Full Tuned (AWQ + APC + Budget) | Config D: Ada Native (FP8 + FP8 KV) | การเปลี่ยนแปลง (Config A → C) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **KV-Cache Pool (`GiB` / Tokens)** | `3.135 GiB` (`58,700` tok) | `3.135 GiB` (`58,700` tok) | **`13.82 GiB` (`258,773` tok)** | `~10.9 GiB` (`~409k` FP8 tok) | **`+341%` (`4.41×` Capacity)** |
+| **Prefix Cache Hit Rate (%)** | `0.0%` | `89.1%` | **`89.4%`** | `89.4%` | **`+89.4%` Cache Hit** |
+| **Peak `vllm:kv_cache_usage_perc`** | `100.0%` (Saturated) | `24.4%` | **`5.5%`** | `3.3%` | **ลดแรงกดดัน VRAM `18×`** |
+| **Preemptions (`vllm:num_preemptions_total`)** | `47` (Thrashing) | `0` | **`0`** | `0` | **กำจัด Preemption 100%** |
+| **TTFT p95 (ms)** *(SLA < 800 ms)* | `6,120 ms` (FAIL) | `1,420 ms` (FAIL) | **`640 ms` (PASS)** | `680 ms` (PASS) | **เร็วขึ้น `9.56×` (`-89.5%`)** |
+| **ITL p95 (ms)** *(SLA < 30 ms)* | `96.0 ms` (FAIL) | `65.5 ms` (FAIL) | **`23.8 ms` (PASS)** | `29.2 ms` (PASS) | **เร็วขึ้น `4.03×` (`-75.2%`)** |
+| **Throughput (tokens/sec)** | `315 tok/s` | `475 tok/s` | **`1,450 eff tok/s`** | `1,040 tok/s` | **เพิ่มขึ้น `4.60×` (`+360%`)** |
+| **Unit Cost @ 50% Util (`1× L4 \$0.85/hr`)** | `\$1.50 / 1M tok` | `\$0.99 / 1M tok` | **`\$0.33 / 1M tok`** *(`-45.7%` vs API)* | `\$0.45 / 1M tok` | **ลดต้นทุนต่อหน่วยลง `78.0%`** |
 
 ### 5. Explain (การอธิบายผลลัพธ์เชิงกลไกฮาร์ดแวร์)
-1. **ทำไม Config B จึงลด TTFT จาก 6,120 ms เหลือ 1,420 ms ทันที?** เพราะการเปิด APC ทำให้คำขอทั้ง 32 รายการแชร์ Physical KV Blocks ของ System Prompt (2,048 โทเคนแรก) ร่วมกัน ส่งผลให้ไม่ต้องเสียเวลา GPU คำนวณ Attention ของ 2,048 โทเคนซ้ำ 32 รอบ และประหยัดพื้นที่ KV-Cache ไปได้กว่า $(32 - 1) \times 2,048 = 63,488$ โทเคน จึงไม่เกิด Preemption อีกต่อไป
-2. **ทำไมต้องไปถึง Config C จึงจะผ่านเกณฑ์ ITL < 30 ms?** เพราะเฟส Decode มีลักษณะเป็น **Memory-Bandwidth Bound** (ทุกๆ 1 โทเคนใหม่ที่สร้างขึ้น GPU ต้องอ่าน Model Weights ทั้งก้อนจาก VRAM เข้าสู่ SRAM) การบีบอัดน้ำหนักโมเดลจาก BF16 (15.24 GB) เป็น AWQ 4-bit (4.42 GB) ลดปริมาณข้อมูลที่ต้องดึงผ่านบัสหน่วยความจำลงถึง 3.45 เท่าต่อก้าวการถอดรหัส (Decode Step) ทำให้อัตรา ITL p95 ลดลงจาก `39.0 ms` เหลือ `23.5 ms` และดัน Throughput ทะลุ `1,450 tokens/sec`
+1. **ทำไม Config B จึงลด TTFT จาก `6,120 ms` เหลือ `1,420 ms` และลด KV Usage จาก `100%` เหลือ `24.4%` แต่ยังไม่ผ่าน `ITL < 30 ms`?** เพราะการเปิด APC ทำให้คำขอทั้ง 32 รายการแชร์ Physical KV Blocks ของ System Prompt (`2,048` โทเคนแรก) ร่วมกัน ลดโทเคนที่ต้องเก็บใน KV Pool จาก `77,824` เหลือเพียง `2,048 + 32 × 384 = 14,336` โทเคน (`24.4%` ของ `58,700` โทเคน) จึงไม่เกิด Preemption อีกต่อไป อย่างไรก็ตาม น้ำหนัก BF16 มีขนาด `15.24 GB` (`14.19 GiB`) ซึ่งเมื่อหารด้วย Memory Bandwidth ของการ์ด L4 (`300 GB/s`) จะติดเพดานฟิสิกส์ (Decode Roofline Floor) ที่ **`50.8 ms/token`** ทำให้ไม่มีทางทำ `ITL < 30 ms` ได้ในความละเอียด BF16!
+2. **ทำไม Config C (`AWQ`) และ Config D (`FP8`) จึงผ่านเกณฑ์ `ITL < 30 ms`?** เพราะเฟส Decode เป็น **Memory-Bandwidth Bound** (ทุกๆ 1 Decode Step GPU ต้องอ่าน Model Weights ทั้งก้อนจาก GDDR6 VRAM เข้าสู่ SRAM) การบีบอัดน้ำหนักจาก BF16 (`15.24 GB` / `14.19 GiB`) เป็น AWQ 4-bit (`~5.60 GB` / `5.22 GiB` รวม Untied FP16 embeddings) ลดข้อมูลที่ต้องดึงผ่านบัสหน่วยความจำลง **`2.72×`** ลด Decode Floor เหลือ **`18.67 ms/token`** ทำให้อัตรา `ITL p95` ลดจาก `65.5 ms` เหลือ **`23.8 ms`** และดัน Effective Throughput ถึง **`1,450 tok/s`** ส่วน Config D (`FP8 + FP8 KV`, น้ำหนัก `~8.11 GiB`, Decode Floor `~27.0 ms`) ทำ `ITL p95 = 29.2 ms` และลดขนาด KV-Cache เหลือ `28 KiB/tok` (ใช้งานเพียง `3.3%`) จึงเป็นตัวเลือกสำรองที่รักษาคุณภาพภาษาไทยและ JSON ได้สูงสุด!
 
 ---
 
@@ -562,7 +581,7 @@ vllmArgs:
 
 ## 8. Mid-Level Interview Trade-off Questions & Model Answers
 
-คำถามสัมภาษณ์ทั้ง 5 ข้อต่อไปนี้ใช้ทดสอบความเข้าใจเชิงลึกระดับ Mid-to-Senior AI Infrastructure Engineer พร้อมแนวทางการตอบที่ถูกต้องตามสถาปัตยกรรม `vLLM` V1:
+คำถามสัมภาษณ์ทั้ง 6 ข้อต่อไปนี้ใช้ทดสอบความเข้าใจเชิงลึกระดับ Mid-to-Senior AI Infrastructure Engineer พร้อมแนวทางการตอบที่ถูกต้องตามสถาปัตยกรรม `vLLM` V1:
 
 ---
 
@@ -600,8 +619,8 @@ vllmArgs:
   1. ช่วยให้เซิร์ฟเวอร์สตาร์ทผ่าน (Startup Validation) หากพื้นที่ KV-Cache ที่เหลือมีขนาดน้อยกว่า `max_position_embeddings` ดั้งเดิมของโมเดล (เช่น 32k หรือ 128k โทเคน)
   2. ป้องกันไม่ให้คำขอเดียวที่ส่ง Prompt ยาว 16,384 โทเคนเข้ามาผูกขาดบล็อกใน Pool ไปคนเดียวจนคำขออื่นเข้าไม่ได้
 - **วิธีขยายขนาด KV-Cache Pool จริงให้เพิ่มขึ้นมากกว่า 3–4 เท่า:**
-  1. **ลด $V_{\text{weights}}$ ด้วย Quantization:** เปลี่ยนจากโมเดล BF16 (ใช้ VRAM ~15.2 GB สำหรับโมเดล 7B) ไปเป็น **AWQ 4-bit (`--quantization awq_marlin`)** หรือ **FP8 (`--quantization fp8`)** ซึ่งลดขนาดน้ำหนักโมเดลลงเหลือเพียง ~4.4 GB ถึง ~7.6 GB คืนพื้นที่ VRAM กว่า 8–11 GB เข้าสู่ KV-Cache Pool โดยตรง
-  2. **เพิ่ม `--gpu-memory-utilization`:** ขยับจากค่าอนุรักษนิยม `0.85` ขึ้นเป็น `0.90`–`0.92` เพื่อดึง VRAM ส่วนที่ปล่อยว่างอีก ~1.7 GB มาสร้าง Physical KV Blocks เพิ่ม
+  1. **ลด $V_{\text{weights}}$ ด้วย Quantization:** เปลี่ยนจากโมเดล BF16 (`14.19 GiB` / `15.24 GB` สำหรับโมเดล 7B) ไปเป็น **AWQ 4-bit (`--quantization awq_marlin`, น้ำหนักจริง `5.22 GiB` รวม Untied FP16 embeddings)** หรือ **FP8 (`--quantization fp8`, `~8.11 GiB`)** ซึ่งคืนพื้นที่ VRAM กว่า `6.1–9.0 GiB` เข้าสู่ KV-Cache Pool โดยตรง
+  2. **เพิ่ม `--gpu-memory-utilization`:** ขยับจากค่าอนุรักษนิยม `0.85` ขึ้นเป็น `0.90`–`0.92` เพื่อดึง VRAM ส่วนที่ปล่อยว่างอีก `~1.575 GiB` (บน `22.50 GiB` ECC-usable L4) มาสร้าง Physical KV Blocks เพิ่ม (ขยายรวม `4.41×` จาก `58,700` เป็น `258,773` โทเคน)
 
 ---
 
@@ -626,12 +645,12 @@ vllmArgs:
 - **การแปลง Throughput เป็นต้นทุนทางการเงิน:** เราไม่ตัดสินใจด้วยความรู้สึก แต่ใช้สมการต้นทุนต่อ 1 ล้านโทเคน:
   $$\text{Cost}_{1\text{M}}(u) = \frac{C_{\text{hour}} \times 1,000,000}{T_{\text{peak}} \times 3,600 \times u}$$
   โดยที่ $C_{\text{hour}} = \$0.85/\text{hr}$ สำหรับเครื่อง Cloud L4 GPU และจากการปรับจูน `vLLM` V1 ด้วย AWQ 4-bit + Automatic Prefix Caching (Config C) เราทำ Goodput ที่ผ่านเกณฑ์ SLA ได้ $T_{\text{peak}} = 1,450\text{ tokens/sec}$ (หรือผลิตได้สูงสุด $5.22\text{ ล้านโทเคนต่อชั่วโมง}$)
-- **การชี้จุดคุ้มทุน (Break-even Utilization):**
-  - ที่ระดับการใช้งานเต็มความจุ ($u = 100\%$) ต้นทุนของการรันเองอยู่ที่ $\$0.85 / 5.22 = \mathbf{\$0.163\text{ ต่อ 1 ล้านโทเคน}}$ (ถูกกว่า API เกือบ 4 เท่า)
-  - เมื่อคำนวณหาจุดคุ้มทุนเทียบกับราคา API ที่ $\$0.60 / 1\text{M tokens}$ จะพบว่าต้องการอัตราการใช้งานเฉลี่ยเพียง **$u_{\text{break-even}} = 27.1\%$** เท่านั้น
-- **ข้อเสนอแนะเชิงกลยุทธ์ (Hybrid Architecture):**
-  1. หากเวิร์กโหลดขององค์กรมีปริมาณการใช้สม่ำเสมอเกิน **1.42 ล้านโทเคนต่อชั่วโมง** (คิดเป็น Utilization > 27.1% ของการ์ด L4 1 ใบ) หรือมีข้อมูลความลับ/PDPA ที่ห้ามส่งออกนอกเครือข่าย การรัน `vLLM` โหมด Optimized เองจะช่วยลดค่าใช้จ่ายรายเดือนลงได้ **45%–73%**
-  2. สำหรับช่วงเวลาที่ทราฟฟิกต่ำกว่าจุดคุ้มทุน หรือเกิด Spike กระทันหันเกินความจุของคลัสเตอร์ เราจะใช้สถาปัตยกรรม **AI Gateway (บทที่ 4)** ร่วมกับ **KEDA Autoscaling (บทที่ 5)** เพื่อลดจำนวน Pod ลงในเวลากลางคืน และทำ Automated Fallback ไปยัง Managed API เฉพาะส่วนที่ล้นความจุ (Burst Traffic) เพื่อให้ได้ทั้งต้นทุนต่ำสุดและความเสถียร 99.99%
+- **การชี้จุดคุ้มทุน (Break-even Utilization — 1× L4 vs 2× L4 HA):**
+  - ที่ระดับการใช้งานเต็มความจุ ($u = 100\%$) ต้นทุนของการรันเองบน 1× L4 อยู่ที่ `\$0.85 / 5.22 = \$0.163 / 1M tokens` (ถูกกว่า API `\$0.60` ถึง `72.9%`) และที่ $u = 50\%$ อยู่ที่ `\$0.326 ≈ \$0.33 / 1M` (ประหยัด **`45.7%`**) โดยมีจุดคุ้มทุนที่ **$u_{\text{break-even}} = 27.1\%$**
+  - **ความจริงระดับ Production HA (`2× L4 Warm-Standby = \$1.70/hr`):** ระบบ Production ที่ต้องการ 99.9% Availability ต้องมีเครื่องสำรอง ทำให้จุดคุ้มทุนขยับเป็น **`54.3%`** (`\$0.65/1M` ที่ $u=50\%$ และประหยัด **`32.2%`** ที่ $u=80\%$) เมื่อบวก **Platform TCO (`+15–25%`)** จุดคุ้มทุนจริงอยู่ที่ `~62–68%`
+- **ข้อเสนอแนะเชิงกลยุทธ์ (Hybrid Architecture & 2026 Market Nuance):**
+  1. แม้ตลาด Serverless 7B API ในปี 2026 จะราคาต่ำมาก (`\$0.05–\$0.20/1M`) แต่หากองค์กรมีข้อบังคับ **PDPA / Data Sovereignty**, ต้องการ **Deterministic Tail Latency** (ไม่ติด Rate Limit ภายนอก), หรือมีทราฟฟิกสม่ำเสมอเกินจุดคุ้มทุน HA (`> 54.3%`) การโฮสต์ `vLLM` เองบน 2× L4 จะให้ทั้งความปลอดภัยและต้นทุนที่คาดการณ์ได้ (ประหยัด **`45.7%–72.9%`** บน 1× L4 หรือ **`32.2%–45.7%`** บน 2× L4 HA เทียบกับ Enterprise Managed API `\$0.60/1M`)
+  2. สำหรับช่วงเวลาที่ทราฟฟิกต่ำกว่าจุดคุ้มทุน หรือเกิด Spike กระทันหันเกินความจุของคลัสเตอร์ เราจะใช้สถาปัตยกรรม **AI Gateway (บทที่ 4)** ร่วมกับ **KEDA Autoscaling (บทที่ 5)** เพื่อลดจำนวน Pod ลงในเวลากลางคืน และทำ Automated Fallback ไปยัง Managed API เฉพาะส่วนที่ล้นความจุ (Burst Traffic) เพื่อให้ได้ทั้งต้นทุนต่ำสุดและความเสถียร 99.9%+
 
 ---
 
@@ -639,10 +658,17 @@ vllmArgs:
 > **"หากบริษัทเริ่มให้บริการ Long-Context RAG (Prompt ยาว 32k tokens) จนทำให้ ITL ของแชตบอตกระตุกแม้ตั้ง `--max-num-batched-tokens` แล้ว และลูกค้าบ่นว่าโมเดล AWQ ตอบภาษาไทยเพี้ยนบางกรณี คุณจะออกแบบสถาปัตยกรรมและกระบวนการตรวจสอบอย่างไร?"**
 
 #### เฉลยแนวทางการตอบระดับ Strong Mid-Level (Model Answer)
-- **แก้ปัญหา Prefill Interference ด้วย Disaggregated Prefill–Decode (PD):**
-  - แยก Cluster Pool ออกเป็น **Prefill Pool** (จูนเพื่อ Compute-bound Throughput และรัน Prompt ยาว) และ **Decode Pool** (จูนเพื่อ Memory-Bandwidth-bound ITL `< 25 ms` โดยไม่ถูกงาน Prefill ใหม่แทรกคิว) แล้วส่งต่อ KV-Cache ระหว่างสอง Pool ผ่าน RDMA/NIXL หรือ Shared KV Store (เช่น `llm-d` + LMCache)
-- **แก้ปัญหาคุณภาพหลังบีบอัดด้วย Quantization Eval Gate:**
-  - ปฏิบัติตามหลักใน *AI Engineering* (Chip Huyen): ห้ามดูแค่ TTFT/TPS แต่ต้องมี Automated Eval Gate วัด JSON Schema Validity และความถูกต้องภาษาไทยก่อน Promote Model Artifact และหาก INT4-AWQ สูญเสียความแม่นยำเกินเกณฑ์ (เช่น > 2%) บนการ์ด Ada/Hopper ให้สลับไปใช้ **Native FP8 (`--quantization fp8 --kv-cache-dtype fp8`)** แทน
+- **แก้ปัญหา Prefill Interference ด้วย Disaggregated Prefill–Decode (PD) พร้อมพิสูจน์แบนด์วิดท์เครือข่าย:**
+  - แยก Cluster Pool ออกเป็น **Prefill Pool** (จูนเพื่อ Compute-bound Throughput สำหรับ Prompt ยาว) และ **Decode Pool** (จูนเพื่อ Memory-Bandwidth-bound `ITL < 25 ms` โดยไม่ถูกงาน Prefill ยาวแทรกคิว) แล้วส่งต่อ KV-Cache ระหว่างสอง Pool ผ่าน **RDMA / NIXL** หรือ **LMCache** (`llm-d`)
+  - **คณิตศาสตร์แบนด์วิดท์ส่งถ่าย KV-Cache (`32k` Prompt บน `Qwen2.5-7B` ที่ `56 KiB/token`):**
+    $$\text{KV Size}_{32\text{k}} = 32,768 \times 56\text{ KiB} = \mathbf{1.75\text{ GiB}}\text{ (}\approx 1.88\text{ GB)}$$
+    - บนเครือข่าย **10GbE ทั่วไป (`1.25 GB/s`):** ใช้เวลาส่งถ่าย $\frac{1.88}{1.25} \approx \mathbf{1.4\text{–}1.5\text{ วินาที}}$ ต่อคำขอ ซึ่งทำลาย `TTFT < 800 ms` ทันที (จึง **ห้าม** ทำ Disaggregated PD บน 10GbE!)
+    - บนเครือข่าย **400GbE RDMA / InfiniBand (`50 GB/s`):** ใช้เวลาส่งถ่ายเพียง $\frac{1.88}{50} \approx \mathbf{35\text{–}38\text{ ms}}$ (และซ่อนเวลาแฝงได้อีกด้วยการทำ Layer-wise Pipelined Transfer ผ่าน NIXL) ทำให้ยังคงรักษาทั้ง `TTFT < 800 ms` และ `ITL < 30 ms` ได้พร้อมกัน
+- **แก้ปัญหาคุณภาพภาษาไทยด้วย Quantization Eval Gate และเปรียบเทียบ Trade-off ระหว่าง AWQ กับ FP8:**
+  - ปฏิบัติตามหลักใน *AI Engineering* (Chip Huyen): ห้ามดูแค่ TTFT/TPS แต่ต้องรัน Automated Eval Gate (`eval_thai_quality.py`) วัด **JSON Schema Validity** และ **Thai Domain Accuracy** ก่อน Promote Model Artifact ทุกครั้ง
+  - **AWQ INT4 vs Native FP8 Calibration Trade-off:**
+    - **INT4-AWQ (`5.22 GiB`, `ITL 23.8 ms`):** อาศัย Activation-Aware Calibration Dataset เพื่อคำนวณ Scaling Factors ของน้ำหนักสำคัญ (Salient Weights) หาก Calibration Set เป็นภาษาอังกฤษล้วน อาจเกิด Salience Drift กับ Subword ภาษาไทยหรือคีย์ JSON ซับซ้อน (แก้ไขเบื้องต้นได้ด้วยการ Re-calibrate AWQ ด้วยชุดข้อมูลภาษาไทยขององค์กร)
+    - **Native FP8 (`--quantization fp8 --kv-cache-dtype fp8`, `~8.11 GiB`, `ITL 29.2 ms`):** บนการ์ด Ada Lovelace (L4) / Hopper (H100) ใช้ Dynamic Per-tensor / Per-token FP8 `E4M3` Scaling จึงไวต่อชุดข้อมูล Calibration น้อยกว่ามาก รักษาความแม่นยำภาษาไทยและ JSON ได้ใกล้เคียง BF16 (`>= 99%`) พร้อมลด KV-Cache ลงครึ่งหนึ่ง (`28 KiB/token`) โดยแลกกับ Decode ITL ที่สูงขึ้นเล็กน้อย (`29.2 ms` เทียบกับ `23.8 ms`) และ Throughput ต่ำกว่า AWQ (`1,040` vs `1,450 eff tok/s`)
 
 ---
 
@@ -663,8 +689,8 @@ bash labs/m3-vllm/verify_m3.sh
 - `verify_m3.sh` — สคริปต์ตรวจสอบความถูกต้องอัตโนมัติของ Module 3 (`--target examples|workspace`)
 
 ### 9.2 เกณฑ์ผ่าน (Pass Criteria Checklist)
-- [ ] คำนวณ KV-Cache pool (`16.00 GB` vs `3.36 GB` หรือขยายขึ้น `4.76x` ตามสเปกการ์ด / `~13.5–14.5 GB` หลังหัก Driver Reserve และน้ำหนัก Safetensors จริง) และรัน `--local-cpu --dry-run` ตรงตามมาตรฐาน `HF_HOME`
-- [ ] รัน `bash labs/m3-vllm/run_benchmark_suite.sh --simulate` ได้ผลลัพธ์ Unit Economics (`u = 80%` ประหยัด `66.1%`, `u = 100%` ประหยัด `72.9%`, Break-even `27.1%`) และตัวเลข Decode `C=1` สอดคล้องกับ Memory Bandwidth L4 (`~56.0 tok/s`)
+- [ ] คำนวณ KV-Cache pool ในหน่วย Pure Binary `GiB` บน ECC-usable L4 `22.50 GiB` (`13.82 GiB` / `258,773 tokens` vs `3.135 GiB` / `58,700 tokens` หรือขยายขึ้น **`4.41×`** ด้วยน้ำหนัก AWQ จริง `5.22 GiB`) และรัน `--local-cpu --dry-run` ตรงตามมาตรฐาน `HF_HOME`
+- [ ] รัน `bash labs/m3-vllm/run_benchmark_suite.sh --simulate` ได้ผลลัพธ์ L4 `300 GB/s` Roofline (`Config C C=1`: `44.5 tok/s` @ `22.0 ms` ITL, `Config D FP8+FP8KV`: `1,040.0 tok/s` @ `29.2 ms` ITL) และ Unit Economics (`1× L4` Break-even `27.1%`, `-45.7%` @ `u=50%`; `2× L4 HA` Break-even `54.3%`, `-32.2%` @ `u=80%`)
 - [ ] กรอกรายงานลงใน `optimization-report-template.md` แล้วตรวจผ่านด้วย `bash labs/m3-vllm/verify_m3.sh --target workspace` (หรือตรวจโครงสร้างและตัวอย่างด้วย `bash labs/m3-vllm/verify_m3.sh`)
 
 ### 9.3 แหล่งเรียนรู้อ้างอิงประจำบทที่ 3 (Curated Verified Resources)

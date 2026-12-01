@@ -58,16 +58,17 @@ flowchart TB
             Pod3["vLLM Pod #3 (Warm PVC Scale-Out)"]
         end
         PVC[("Shared PVC: hf-model-cache-pvc\nHF_HOME=/cache/huggingface")]
+        ScaledObj["KEDA ScaledObject (vllm-keda-scaler)\nTriggers: waiting > 5 OR kv_cache > 0.80\nscaleDown stabilizationWindowSeconds: 300"]
     end
 
     subgraph MonitoringNS["Namespace: monitoring"]
-        DCGM["NVIDIA DCGM Exporter (dcgm-exporter-svc:9400)\nFB_USED, GPU_UTIL, SM_ACTIVE, DRAM_ACTIVE"]
-        Prom["Prometheus Server (prometheus-operated:9090)\nScrapes /metrics every 5s + Evaluates Burn-Rate Alerts"]
+        DCGM["NVIDIA DCGM Exporter (dcgm-exporter-svc:9400)\nFB_USED, GPU_UTIL, SM_ACTIVE, DRAM_ACTIVE, XID/ECC"]
+        Prom["Prometheus Server (prometheus-operated:9090)\nScrapes /metrics every 15s + Evaluates Burn-Rate & DCGM Alerts"]
         Grafana["Grafana Dashboard (monitoring-grafana:3000)\ngrafana-dashboard-vllm-v1.json"]
     end
 
     subgraph KEDANS["Namespace: keda"]
-        KEDA["KEDA Operator & ScaledObject (vllm-keda-scaler)\nTriggers: num_requests_waiting > 5 OR kv_cache_usage_perc > 0.80"]
+        KEDA["KEDA Operator & Metrics Server"]
     end
 
     Users -->|"POST /v1/chat/completions"| Gateway
@@ -78,7 +79,8 @@ flowchart TB
     DCGM -.->|"Expose DCGM_FI_* Metrics"| Prom
     Prom --> Grafana
     Prom -->|"PromQL Query (15s polling)"| KEDA
-    KEDA ==>|"Scale Deployment 1..3 Replicas"| ServingPool
+    KEDA -.->|"Reconciles Spec"| ScaledObj
+    ScaledObj ==>|"Scale Deployment 1..3 Replicas"| ServingPool
 ```
 
 ---
@@ -147,7 +149,8 @@ $$N_{\text{desired}} = \min\Biggl(N_{\text{max}}, \max\biggl(N_{\text{min}}, \le
 - ทริกเกอร์ที่ 1 (Queue): $\lceil 14 / 5 \rceil = \lceil 2.8 \rceil = \mathbf{3\text{ พอด}}$
 - ทริกเกอร์ที่ 2 (KV-Cache): $\lceil 1 \times (0.92 / 0.80) \rceil = \lceil 1.15 \rceil = \mathbf{2\text{ พอด}}$
 - KEDA จะเลือกค่าสูงสุดคือ $\max(1, 3, 2) = \mathbf{3\text{ พอด}}$ ทันที!
-- และเนื่องจากพอดที่ 2 และ 3 เมานต์โวลุ่ม **`hf-model-cache-pvc` (`HF_HOME=/cache/huggingface`)** ที่มีไฟล์โมเดลอยู่แล้ว จึงข้ามการดาวน์โหลดจากอินเทอร์เน็ต 100% (บน Mock Pod พร้อมใน `< 10 วินาที` ส่วนพอด NVIDIA L4 GPU จริงพร้อมใน `~35–75 วินาที` เทียบกับ `~195+ วินาที` เมื่อโหลดจาก Hub ใหม่; หาก KEDA ขยายข้ามหลาย Node ต้องใช้ Storage แบบ `ReadWriteMany` เช่น EFS/Filestore/NFS)
+- และเนื่องจากพอดที่ 2 และ 3 เมานต์โวลุ่ม **`hf-model-cache-pvc` (`HF_HOME=/cache/huggingface`)** ที่มีไฟล์โมเดลอยู่แล้ว จึงข้ามการดาวน์โหลดจากอินเทอร์เน็ต 100% (บน Mock Pod พร้อมใน `< 10 วินาที` ส่วนพอด NVIDIA L4 GPU จริงพร้อมใน `~35–75 วินาที` บนโหนดที่ pre-pull อิมเมจ `vllm/vllm-openai` ขนาด `~10 GB` ไว้แล้ว เทียบกับ `~195+ วินาที` เมื่อโหลดจาก Hub ใหม่หรือ `3–6+ นาที` หากต้องบูตโหนด GPU ใหม่และดึงอิมเมจ `10 GB` จากศูนย์; หาก KEDA ขยายข้ามหลาย Node ต้องใช้ Storage แบบ `ReadWriteMany` เช่น EFS/Filestore/Lustre และระวัง Read-Storm Bandwidth Throttling เมื่อหลายพอดอ่านไฟล์ `~5.6 GB` พร้อมกัน)
+- **ความต่างสำคัญระหว่าง `cooldownPeriod` กับ HPA `scaleDown.stabilizationWindowSeconds`:** ใน KEDA ค่า `cooldownPeriod: 120` ใช้ควบคุม **เฉพาะการลดพอดจาก `1 → 0` (Scale-to-Zero)** เท่านั้น! เมื่อเราตั้ง `minReplicaCount: 1` การหน่วงไม่ให้พอดแกว่งตอนลดจาก `3 → 1` (Scale-Down Damping) จะถูกควบคุมโดย **`advanced.horizontalPodAutoscalerConfig.behavior.scaleDown.stabilizationWindowSeconds: 300`** ของ HPA แทน!
 
 #### 2. สมการอัตราการเผาผลาญงบประมาณความผิดพลาด (SLO Error Budget Burn Rate)
 สมมติเรากำหนดเป้าหมายระดับการให้บริการ (**SLO**) ที่ **$99.9\%$** ในรอบ 30 วัน ($720$ ชั่วโมง):
@@ -194,9 +197,15 @@ $$N_{\text{desired}} = \min\Biggl(N_{\text{max}}, \max\biggl(N_{\text{min}}, \le
 ```text
 labs/m5-observability-sre/
 ├── grafana-dashboard-vllm-v1.json  # แดชบอร์ด Grafana 9 แผงสำหรับ vLLM V1 & DCGM Metrics (แยกแกน FB_USED MiB, Primary ITL & clamp_min 1e-9)
-├── prometheus-alert-rules.yaml     # กฎแจ้งเตือน PrometheusRule (KV-Cache, Preemptions, Multi-Window TTFT le="0.75" & ITL Alert)
-├── keda-vllm-scaledobject.yaml     # KEDA ScaledObject + Deployment (mock-vllm-server:1.0.0, HF_HOME=/cache/huggingface, pod=~"vllm-primary-.*")
+├── prometheus-alert-rules.yaml     # กฎแจ้งเตือน 2 กลุ่ม: vllm_v1_serving_slo (Burn-Rate le="0.75", ITL) + nvidia_dcgm_hardware (XID/ECC/Throttle)
+├── keda-vllm-scaledobject.yaml     # Pure KEDA ScaledObject (pod=~"vllm-primary-.*", scaleDown stabilizationWindowSeconds: 300) — ปลอดภัยสำหรับ Cloud GPU
+├── mock-vllm-deployment.yaml       # Local Path A Mock Deployment แยกต่างหาก (app: vllm-serving, inference-pool: vllm-qwen-pool, HF_HOME=/cache/huggingface)
 ├── servicemonitor-vllm.yaml        # ServiceMonitor ของ Prometheus Operator สำหรับขูด vllm-serving & dcgm-exporter
+├── otel-32gb-overlay/              # Optional Overlay สำหรับเครื่อง 32GB+ (OpenTelemetry Collector, Tempo Lightweight, LiteLLM OTel Patch)
+│   ├── README.md
+│   ├── litellm-otel-patch.yaml
+│   ├── otel-collector.yaml
+│   └── tempo-lightweight.yaml
 ├── chaos/
 │   └── trigger_incident.py         # สคริปต์จำลองทราฟฟิกกระชาก 10x + Long-Context Flood และทดสอบการสเกล KEDA
 ├── docs/
@@ -212,19 +221,22 @@ labs/m5-observability-sre/
 
 #### ขั้นตอนที่ 1: ตรวจสอบไฟล์ `keda-vllm-scaledobject.yaml` และ `prometheus-alert-rules.yaml`
 
-เปิดดูการตั้งค่า `ScaledObject` ใน `labs/m5-observability-sre/keda-vllm-scaledobject.yaml` (รันจากรากของคลังโค้ด):
+เปิดดูการตั้งค่า `ScaledObject` ใน `labs/m5-observability-sre/keda-vllm-scaledobject.yaml` และ Mock Deployment สำหรับ Path A ใน `labs/m5-observability-sre/mock-vllm-deployment.yaml` (รันจากรากของคลังโค้ด):
 
 ```bash
 cat labs/m5-observability-sre/keda-vllm-scaledobject.yaml
+# สำหรับ Path A (Local Kind Mock) ให้ Apply mock-vllm-deployment.yaml แยกต่างหากก่อน (ห้าม Apply ทับพอด GPU จริงใน Path B!):
+# kubectl apply -f labs/m5-observability-sre/mock-vllm-deployment.yaml
+# kubectl apply -f labs/m5-observability-sre/keda-vllm-scaledobject.yaml
 ```
 
-สังเกตองค์ประกอบทางวิศวกรรมที่สำคัญ 4 จุดในไฟล์นี้:
-1. **มาตรฐานคอนเทนเนอร์ที่ปลอดภัย (`mock-vllm-server:1.0.0`):** รันแบบ `runAsNonRoot: true`, `runAsUser: 10001`, `readOnlyRootFilesystem: true`, และเมานต์ `emptyDir` เข้า `/tmp` เหมือนในบทที่ 1–4 และผูกโวลุ่ม `hf-model-cache-pvc` เข้าที่ **`HF_HOME=/cache/huggingface`** พร้อม **`VLLM_CACHE_ROOT=/tmp/vllm-cache`** (ใช้ `ReadWriteOnce` บน Node เดียว หรือ `ReadWriteMany` เมื่อสเกลข้ามหลาย Node)
-2. **การตั้งค่า Graceful Shutdown (`terminationGracePeriodSeconds: 60` + `preStop: ["sh", "-c", "sleep 5"]`):** เมื่อโหลดลดลงและ KEDA สั่งลดจำนวนพอด (Scale-in) Kubernetes จะถอดพอดออกจาก Service Endpoint ก่อน 5 วินาที และให้เวลาพอดสร้างโทเคนของคำขอที่ค้างอยู่ให้เสร็จสมบูรณ์นานถึง 60 วินาทีก่อนส่ง `SIGKILL`
+สังเกตองค์ประกอบทางวิศวกรรมที่สำคัญ 4 จุดในไฟล์ทั้งสองนี้:
+1. **การแยก Mock Deployment ออกจาก `ScaledObject` (`mock-vllm-deployment.yaml`):** แยก `Deployment/vllm-primary` (`mock-vllm-server:1.0.0`, `runAsNonRoot: true`, `runAsUser: 10001`, `readOnlyRootFilesystem: true`, ป้าย `app: vllm-serving` และ `inference-pool: vllm-qwen-pool`, เมานต์ `hf-model-cache-pvc` ที่ `HF_HOME=/cache/huggingface`) ออกจาก `keda-vllm-scaledobject.yaml` เพื่อให้ Path B (Cloud GPU ที่รันพอด `vLLM` จริงจาก M2 Helm) สั่ง Apply `ScaledObject` ได้โดยไม่เผลอทับพอด GPU จริงด้วย Mock!
+2. **การตั้งค่า Graceful Shutdown (`terminationGracePeriodSeconds: 60` + `preStop: ["sh", "-c", "sleep 5"]`) และ Scale-Down Stabilization (`stabilizationWindowSeconds: 300`):** เมื่อโหลดลดลง `scaleDown.stabilizationWindowSeconds: 300` จะหน่วงการลดเรพลิกาจาก `3 → 1` เพื่อกันอาการ Scale Flap (ส่วน `cooldownPeriod: 120` ใช้เฉพาะ Scale-to-Zero `1 → 0`) จากนั้น Kubernetes จะถอดพอดออกจาก Service Endpoint ก่อน 5 วินาที และให้เวลาพอดจบสตรีมอีก 60 วินาทีก่อนส่ง `SIGKILL`
 3. **ทริกเกอร์คู่ของ KEDA แบบแยก `metricType` และกรองตาม Pod Name (`pod=~"vllm-primary-.*"`):**
    - ทริกเกอร์ `vllm-waiting-requests-queue` ใช้ **`metricType: AverageValue`** บน Query `sum(vllm:num_requests_waiting{namespace="ai-platform",pod=~"vllm-primary-.*"})` เทียบกับ `threshold: "5"` (คำนวณ $\lceil \text{sum} / 5 \rceil$)
    - ทริกเกอร์ `vllm-kv-cache-usage-ratio` ใช้ **`metricType: Value`** บน Query `avg(vllm:kv_cache_usage_perc{namespace="ai-platform",pod=~"vllm-primary-.*"})` เทียบกับ `threshold: "0.80"` (คำนวณ $\lceil N_{\text{current}} \times \text{avg} / 0.80 \rceil$ อย่างถูกต้องโดยไม่เกิดอาการสเกลลดลงก่อนเวลาเมื่อมีหลายพอด!) และใช้ Label `pod=~"vllm-primary-.*"` แทน `server_id` เพื่อให้ทำงานได้ทั้งกับ `mock_vllm_server` และ `vLLM` จริงบน GPU โดยไม่เอาโหลดของ `vllm-secondary` มาปะปน
-4. **กฎ Multi-Window SLO Burn Rate (`prometheus-alert-rules.yaml`):** แจ้งเตือน `VLLMHighTTFTBurnRateCritical` เฉพาะเมื่ออัตราการละเมิดถัง `le="0.75"` (guardrail สำหรับ `< 0.8s`) เกิน `14.4 × 0.001 = 1.44%` พร้อมกันทั้งหน้าต่าง `5m` และ `1h` พร้อมแจ้งเตือน `VLLMHighITLWarning` เมื่อ p95 ITL เกิน `30 ms`!
+4. **กฎ Multi-Window SLO Burn Rate + NVIDIA DCGM Hardware Alerts (`prometheus-alert-rules.yaml`):** แจ้งเตือน `VLLMHighTTFTBurnRateCritical` เฉพาะเมื่ออัตราการละเมิดถัง `le="0.75"` เกิน `14.4 × 0.001 = 1.44%` พร้อมกันทั้งหน้าต่าง `5m` และ `1h`, แจ้งเตือน `VLLMHighITLWarning` เมื่อ p95 ITL เกิน `30 ms`, และเพิ่มกลุ่ม `nvidia_dcgm_hardware.rules` (`NvidiaGPUXidErrorCritical`, `NvidiaGPUECCDoubleBitErrorCritical`, `NvidiaGPUClockThrottleWarning`) เพื่อตรวจจับความผิดพลาดระดับฮาร์ดแวร์ GPU!
 
 #### ขั้นตอนที่ 2: รันสคริปต์จำลองเหตุวิกฤตและทดสอบวงจร KEDA Autoscaling (`chaos/trigger_incident.py`)
 
@@ -318,22 +330,26 @@ VERIFY_MODE=static bash labs/m5-observability-sre/verify_m5.sh
 - **การตั้งค่าเริ่มต้น:** ตั้งค่า Kubernetes HPA มาตรฐานให้ขยายพอดเมื่อ `CPU Utilization > 75%` และไม่ได้ผูกโวลุ่ม `hf-model-cache-pvc`
 - **อาการที่พบเมื่อเกิดโหลดพีค 3 เท่า:**
   - เนื่องจากคอขวดของ `vLLM` อยู่ที่พื้นที่ KV-Cache บน VRAM และคิวรอใน Scheduler ไม่ใช่ CPU ของโฮสต์ ค่า CPU จึงอยู่ที่เพียง `42%` ทำให้ **CPU HPA ไม่สั่งขยายพอดเลย!**
-  - แม้จะสั่งขยายพอดด้วยมือ (`kubectl scale --replicas=3`) พอดใหม่ทั้ง 2 ตัวต้องดาวน์โหลดโมเดลขนาด 4.4 GB ใหม่จากอินเทอร์เน็ต ใช้เวลา **Cold-start นานถึง 195 วินาที** ซึ่งตลอดช่วงเวลานั้นคำขอของผู้ใช้เกิด Timeout และ Preemption Thrashing อย่างหนัก
+  - แม้จะสั่งขยายพอดด้วยมือ (`kubectl scale --replicas=3`) พอดใหม่ทั้ง 2 ตัวต้องดาวน์โหลดโมเดลขนาด `~5.6 GB` (`5.22 GiB`) ใหม่จากอินเทอร์เน็ต ใช้เวลา **Cold-start นานถึง 195+ วินาที** (และหากต้องดึงอิมเมจ `vllm/vllm-openai` ~10 GB + บูตโหนด GPU ใหม่จะพุ่งถึง `3–6+ นาที`) ซึ่งตลอดช่วงเวลานั้นคำขอของผู้ใช้เกิด Timeout และ Preemption Thrashing อย่างหนัก
 
 ### 2. Hypothesis (การตั้งสมมติฐาน)
-- **สมมติฐาน:** หากเราเปลี่ยนมาใช้ **KEDA `ScaledObject`** ที่วัดค่า `vllm:num_requests_waiting > 5` และ `vllm:kv_cache_usage_perc > 0.80` ทุกๆ 15 วินาที ร่วมกับการผูกโวลุ่มแคช `hf-model-cache-pvc` (`HF_HOME=/cache/huggingface`) และตั้งค่า `terminationGracePeriodSeconds: 60` ระบบจะสามารถตรวจจับคอขวดได้ภายใน 15 วินาที พอดใหม่ไม่ต้องเสียเวลาดาวน์โหลดโมเดลซ้ำผ่านเครือข่าย (`< 10s` บน Mock Pod หรือ `~35–75s` บน Cloud L4 GPU) และรักษาค่า TTFT p95 ให้อยู่ภายใต้เกณฑ์ `< 800 ms` โดยไม่มีคำขอหลุดตอน Scale-in
+- **สมมติฐาน:** หากเราเปลี่ยนมาใช้ **KEDA `ScaledObject`** ที่วัดค่า `vllm:num_requests_waiting > 5` และ `vllm:kv_cache_usage_perc > 0.80` ทุกๆ 15 วินาที พร้อม `scaleDown.stabilizationWindowSeconds: 300` ร่วมกับการผูกโวลุ่มแคช `hf-model-cache-pvc` (`HF_HOME=/cache/huggingface`) และตั้งค่า `terminationGracePeriodSeconds: 60` ระบบจะสามารถตรวจจับคอขวดได้ภายใน 15 วินาที พอดใหม่ไม่ต้องเสียเวลาดาวน์โหลดโมเดลซ้ำผ่านเครือข่าย (`< 10s` บน Mock Pod หรือ `~35–75s` บน Cloud L4 GPU ที่ pre-pull อิมเมจไว้แล้ว) และลดค่า TTFT p95 หลังสเกลกลับลงมาอยู่ภายใต้เกณฑ์ `< 800 ms` โดยไม่มีคำขอหลุดตอน Scale-in
 
 ### 3. Fix (การลงมือปรับจูน)
-ใช้ไฟล์ `labs/m5-observability-sre/keda-vllm-scaledobject.yaml` ซึ่งกำหนด Prometheus triggers ทั้งสองตัว ผูกโวลุ่ม `hf-model-cache-pvc` และกำหนด `cooldownPeriod: 120` วินาที
+ใช้ไฟล์ `labs/m5-observability-sre/keda-vllm-scaledobject.yaml` (pure `ScaledObject` พร้อม `scaleDown.stabilizationWindowSeconds: 300` สำหรับ `3 → 1` และ `cooldownPeriod: 120` สำหรับ `1 → 0`) คู่กับ `mock-vllm-deployment.yaml` (Path A) หรือ M2 Helm Deployment จริง (Path B)
 
 ### 4. Measure (ตารางเปรียบเทียบผลลัพธ์ Before vs After)
+
+> [!NOTE]
+> **Modeled / Simulated Reference (Rule 10 Honesty Disclosure):** ตัวเลขในตารางด้านล่างเป็นค่าอ้างอิงจากแบบจำลองและสคริปต์จำลองเหตุการณ์ (`chaos/trigger_incident.py --simulate`) เพื่อเปรียบเทียบช่วง **Transient Surge Peak** (ก่อนพอดใหม่พร้อม) แยกจาก **Post-Scale Steady-State** (หลังขยายครบ 3 พอด) บนคลัสเตอร์ GPU จริงเวลา Cold-Start จะขึ้นกับการ pre-pull อิมเมจ `~10 GB` และแบนด์วิดท์ของ Shared Storage (EFS/Lustre) ด้วย
 
 | ตัวชี้วัด (Metric under 3x Traffic Surge) | Baseline: CPU HPA + No Shared Cache | Optimized: KEDA (`waiting` + `kv_cache`) + Shared `HF_HOME` PVC | การเปลี่ยนแปลง (Improvement) |
 | :--- | :---: | :---: | :---: |
 | **Time to Detect Bottleneck (วินาที)** | `Never` (CPU อยู่ที่ 42% ไม่ถึงเกณฑ์ 75%) | **`15 วินาที`** (จับจากคิวรอและ KV-Cache ตรงๆ) | **ตรวจจับคอขวด LLM ได้ 100%** |
-| **Pod Scale-Out Ready Time (Cold Start)** | `195+ วินาที` (ดาวน์โหลดโมเดลซ้ำ) | **`~8.5 วินาที` (Mock Pod) / `~35–75 วินาที` (Cloud L4 GPU)** | **ตัดเวลาดาวน์โหลดโมเดลออก 100%** |
-| **Peak TTFT p95 ระหว่างเกิดโหลดกระชาก** | `6,450 ms` (SLA Breach รุนแรง) | **`490 ms`** (หลังสเกลครบ 3 พอด) | **รักษา SLA `< 800 ms` ได้สำเร็จ** |
-| **Dropped Streaming Requests ตอน Scale-In** | `14 คำขอ` (ถูกตัด `SIGKILL` ทันที) | **`0 คำขอ`** (`terminationGracePeriodSeconds: 60`) | **Zero-Downtime Scale-In 100%** |
+| **Pod Scale-Out Ready Time (Warm Node)** | `195+ วินาที` (ดาวน์โหลดโมเดล ~5.6 GB ซ้ำ) | **`~8.5 วินาที` (Mock Pod) / `~35–75 วินาที` (Cloud L4 GPU pre-pulled)** | **ตัดเวลาดาวน์โหลดโมเดลออก 100%** |
+| **Transient Surge Peak TTFT p95 (ก่อน Scale เสร็จ)** | `6,450 ms` (SLA Breach ยาวต่อเนื่อง) | **`2,950 ms`** *(ชั่วคราว ~10–75s ระหว่างรอพอดใหม่)* | **ลดยอดพีคชั่วคราวลง 54.3%** |
+| **Post-Scale Steady-State TTFT p95 (หลังครบ 3 พอด)** | `6,450 ms` (ไม่ฟื้นตัวจนโหลดหมด) | **`490 ms`** *(หลังสเกลครบ 3 พอด)* | **คืนสู่ SLA `< 800 ms` อัตโนมัติ** |
+| **Dropped Streaming Requests ตอน Scale-In** | `14 คำขอ` (ถูกตัด `SIGKILL` ทันที) | **`0 คำขอ`** (`terminationGracePeriodSeconds: 60` + `stabilizationWindowSeconds: 300`) | **Zero-Downtime Scale-In 100%** |
 
 ### 5. Explain (การอธิบายผลลัพธ์เชิงวิศวกรรม)
 การขยายขนาดเวิร์กโหลด AI ไม่สามารถใช้สัญญาณทรัพยากรทั่วไปของระบบปฏิบัติการ (CPU/RAM) ได้ เพราะทรัพยากรคอขวดจริงคือ **จำนวนสล็อตของ PagedAttention KV-Cache (`vllm:kv_cache_usage_perc`)** และ **ความยาวคิวของ Unified Scheduler (`vllm:num_requests_waiting`)** การนำ KEDA มาอ่านค่าเหล่านี้โดยตรงจาก Prometheus ร่วมกับการเตรียมไฟล์โมเดลไว้ใน Shared Volume (`HF_HOME=/cache/huggingface`) จึงช่วยลดเวลาตั้งแต่เริ่มเกิดโหลดกระชากจนถึงพอดใหม่พร้อมรับงานได้อย่างก้าวกระโดดโดยไม่ต้องโหลดซ้ำผ่านเครือข่าย!
@@ -368,9 +384,10 @@ VERIFY_MODE=static bash labs/m5-observability-sre/verify_m5.sh
 #### ขั้นตอนปฏิบัติการ 4 ขั้น (4-Step Mitigation Playbook)
 
 1. **ขั้นที่ 1: ประเมินสถานการณ์ใน 60 วินาทีแรก (Observe & Verify)**
-   - รันคำสั่งตรวจสอบคิวรอและการใช้ KV-Cache ของทุกพอด:
+   - รันคำสั่งตรวจสอบคิวรอและการใช้ KV-Cache ของทุกพอดด้วย `python3` stdlib (คอนเทนเนอร์ที่ Hardened แล้วไม่มี `curl` — หรือใช้ `kubectl port-forward svc/vllm-primary-svc 8000:8000 -n ai-platform` แทน):
      ```bash
-     kubectl exec -n ai-platform deploy/vllm-primary -- curl -s http://localhost:8000/metrics | grep -E "vllm:(kv_cache_usage_perc|num_requests_waiting|num_preemptions_total)"
+     kubectl exec -n ai-platform deploy/vllm-primary -- \
+       python3 -c "import re, urllib.request; text = urllib.request.urlopen('http://localhost:8000/metrics', timeout=5).read().decode(); print('\n'.join(l for l in text.splitlines() if re.search(r'^vllm:(kv_cache_usage_perc|num_requests_waiting|num_preemptions_total)', l)))"
      ```
    - ตรวจสอบสถานะการสเกลของ KEDA:
      ```bash
@@ -401,7 +418,7 @@ VERIFY_MODE=static bash labs/m5-observability-sre/verify_m5.sh
 - **10:14 น.:** อัตราการเกิด Prefix Cache Hit (`rate(vllm:prefix_cache_hits_total[5m]) / rate(vllm:prefix_cache_queries_total[5m])`) ร่วงลงจาก `89.4%` เหลือ `0.0%` ทันที เพราะแฮชของบล็อกแรก (`Block 0`) เปลี่ยนไปทุกมิลลิวินาที!
 - **10:15 น.:** พื้นที่ `vllm:kv_cache_usage_perc` พุ่งจาก `32%` ขึ้นแตะ `94%` และเริ่มเกิด Preemption (`vllm:num_preemptions_total` เพิ่มขึ้น)
 - **10:15:30 น.:** Prometheus ยิงแจ้งเตือน `VLLMKVCacheSaturationWarning` และ `KEDA` สั่งขยาย `deployment/vllm-primary` จาก 1 พอด เป็น 3 พอดอัตโนมัติ
-- **10:15:40 น.:** พอดใหม่ทั้ง 2 ตัวโหลดโมเดลจาก `hf-model-cache-pvc` เสร็จภายใน 9 วินาที ช่วยแบ่งเบาภาระคิวรอลง
+- **10:15:40 น.:** พอดใหม่ทั้ง 2 ตัวโหลดโมเดลจาก `hf-model-cache-pvc` เสร็จภายใน (~9 วินาทีบน Mock/Sim; ~35–75 วินาทีบน Cloud L4 GPU จาก Shared PVC) ช่วยแบ่งเบาภาระคิวรอลง
 - **10:22 น.:** วิศวกรเวรตรวจพบจากแดชบอร์ด Grafana ว่ากราฟ **Prefix Cache Hit Rate** ตกเป็นศูนย์ จึงประสานทีมแอปพลิเคชันให้ย้าย Dynamic Timestamp จากต้น System Prompt ไปไว้ท้าย User Message แทน
 - **10:26 น.:** อัตรา Prefix Cache Hit กลับมาที่ `89.1%`, ค่า TTFT p95 ลดลงเหลือ `440 ms`, เหตุการณ์ยุติลงอย่างสมบูรณ์
 
@@ -456,13 +473,13 @@ VERIFY_MODE=static bash labs/m5-observability-sre/verify_m5.sh
 > **"เมื่อ KEDA สั่งขยายพอดของ `vLLM` จาก 1 เป็น 3 ตัว ปัญหาที่พบบ่อยที่สุดคือพอดใหม่ใช้เวลาบูตนานเกิน 3 นาทีจนโหลดพีคผ่านไปแล้ว และตอนที่ KEDA สั่งลดจำนวนพอดกลับเป็น 1 ตัว ผู้ใช้ที่กำลังสตรีมคำตอบอยู่มักเกิดอาการข้อความขาดหาย คุณออกแบบสถาปัตยกรรมแก้ปัญหาทั้งขาขึ้นและขาลงนี้อย่างไร?"**
 
 #### เฉลยแนวทางการตอบระดับ Strong Mid-Level (Model Answer)
-- **การแก้ปัญหาขาขึ้น (Fast Scale-Out / Cold-Start Reduction):**
-  1. **แยก Model Weights ออกจาก Container Image และผูก Shared Volume Cache (`HF_HOME=/cache/huggingface`):** ใช้ Multi-stage image ขนาดเล็ก และผูก `PersistentVolumeClaim` (`hf-model-cache-pvc` บน HostPath ของ Node เดียว หรือ `ReadWriteMany` EFS/NFS เมื่อขยายพอดข้ามหลาย Node) ที่มีไฟล์ Safetensors ของโมเดลเตรียมไว้แล้ว ทำให้พอดใหม่ข้ามขั้นตอนการดาวน์โหลดผ่านเครือข่าย 100% และบูตเร็วขึ้นมาก (`< 10s` บน Mock / `~35–75s` บน GPU L4 จริง เทียบกับ `~195+s` เมื่อดาวน์โหลดซ้ำ)
-  2. **ใช้โมเดล Quantized (AWQ 4-bit):** ขนาดไฟล์โมเดล 7B ลดจาก `15.2 GB` เหลือเพียง `4.4 GB` ลดเวลาอ่านไฟล์จากดิสก์เข้าสู่ VRAM ลงกว่า 3.4 เท่า
-- **การแก้ปัญหาขาลง (Zero-Downtime Scale-In / Graceful Drain):**
-  1. ตั้งค่า **`lifecycle.preStop` hook (`sleep 5`)** เพื่อให้เมื่อพอดได้รับสถานะ `Terminating` ตัว Kubernetes Endpoint Controller และ Envoy / LiteLLM Gateway มีเวลาถอน IP ของพอดนี้ออกจากการรับคำขอใหม่ให้เรียบร้อยก่อนที่โปรเซส `vLLM` จะได้รับสัญญาณ `SIGTERM`
-  2. ตั้งค่า **`terminationGracePeriodSeconds: 60`** เพื่อให้เวลา `vLLM` สร้างโทเคนของคำขอที่กำลังสตรีมค้างอยู่ใน Running Batch ให้เสร็จสมบูรณ์ทั้งหมดก่อนปิดตัวลง
-  3. ตั้งค่า **`cooldownPeriod: 120` (หรือ Stabilization Window)** ใน KEDA เพื่อป้องกันอาการแกว่ง (Thrashing / Flapping) สเกลขึ้น-ลงถี่เกินไป
+- **การแก้ปัญหาขาขึ้น (Fast Scale-Out & ความจริงเรื่อง Cold-Start บน Cloud GPU):**
+  1. **แยกความเป็นจริงของ Container Image (`~10 GB` vs M1 `215 MB` Wrapper) และ Node Boot:** อิมเมจ FastAPI Wrapper ใน M1 มีขนาดเพียง `~215 MB` แต่ใน Production GPU อิมเมจ `vllm/vllm-openai` (CUDA + PyTorch + FlashAttention) มีขนาด **`~10 GB`**! หากต้องบูตโหนด GPU ใหม่ตั้งแต่ต้น (VM boot + NVIDIA driver + pull 10 GB) จะใช้เวลา `3–6+ นาที` ดังนั้นใน Production จึงต้องใช้ **Pre-baked GPU AMI / Image Pre-pull DaemonSet (หรือ eStargz/SOCI lazy-pull)** ร่วมกับ Warm Node Pool เพื่อตัดเวลา Image Pull ให้เป็นศูนย์
+  2. **แยก Model Weights ไว้ใน Shared Cache (`HF_HOME=/cache/huggingface`) + ระวัง RWX EFS Read Storm:** การใช้ AWQ 4-bit (`Qwen2.5-7B-Instruct-AWQ`, น้ำหนักจริงรวม untied embeddings `~5.6 GB` / `5.22 GiB` ลดจาก BF16 `15.24 GB` / `14.19 GiB`) คู่กับ `hf-model-cache-pvc` ทำให้พอดบนโหนดที่พร้อมอยู่แล้วโหลดเสร็จใน `~35–75 วินาที` (`< 10s` บน Mock Pod) แต่หากสเกลออกพร้อมกัน 5–10 พอดข้ามหลายโหนดผ่าน AWS EFS/NFS ต้องระวัง **Read-Storm Throughput Throttling** — แก้ด้วยการวาง Local NVMe Node Cache (เช่น DaemonSet sync จาก S3/OCI) หรือใช้ High-throughput FS (FSx Lustre / Filestore High Scale)
+- **การแก้ปัญหาขาลง (Zero-Downtime Scale-In & การแยก `cooldownPeriod` vs `stabilizationWindowSeconds`):**
+  1. ตั้งค่า **`lifecycle.preStop` hook (`sleep 5`)** เพื่อให้ Kubernetes Endpoint Controller และ Envoy/LiteLLM ถอน IP พอดออกก่อนส่ง `SIGTERM`
+  2. ตั้งค่า **`terminationGracePeriodSeconds: 60`** เพื่อให้ `vLLM` สร้างโทเคนของสตรีมที่ค้างอยู่ให้จบสมบูรณ์ก่อนปิดตัวลง
+  3. **แยก `cooldownPeriod` กับ HPA `scaleDown.stabilizationWindowSeconds` ให้ถูกต้อง:** ใน KEDA ค่า `cooldownPeriod: 120` ใช้ควบคุม **เฉพาะ Scale-to-Zero (`1 → 0`)** เมื่อ `minReplicaCount: 0` เท่านั้น แต่สำหรับบริการ Realtime ที่ตั้ง `minReplicaCount: 1` การกันอาการ Scale Flap ระหว่าง `3 → 1` ต้องตั้งค่าใน **`advanced.horizontalPodAutoscalerConfig.behavior.scaleDown.stabilizationWindowSeconds: 300`** ของ HPA!
 
 ---
 
@@ -510,8 +527,8 @@ VERIFY_MODE=cluster bash labs/m5-observability-sre/verify_m5.sh
 
 ### 9.1 รายการไฟล์ส่งมอบใน [`labs/m5-observability-sre/`](../labs/m5-observability-sre/) (Deliverables)
 - `grafana-dashboard-vllm-v1.json` — แดชบอร์ด Grafana 9 แผงครอบคลุม vLLM V1 (Primary `inter_token_latency_seconds_bucket` + Compat Alias, `clamp_min(..., 1e-9)`) & DCGM Metrics (แยกแกน `FB_USED` MiB)
-- `prometheus-alert-rules.yaml` — กฎแจ้งเตือน Multi-Window (`5m` AND `1h`) Burn-Rate SLO (`le="0.75"`) + `VLLMHighITLWarning` + KV-Cache + Preemption Thrashing
-- `keda-vllm-scaledobject.yaml` — Manifest `Deployment` (`mock-vllm-server:1.0.0`, Non-root `HF_HOME=/cache/huggingface`, `readOnlyRootFilesystem: true`) และ `ScaledObject` (`AverageValue` + `Value` กรองด้วย `pod=~"vllm-primary-.*"`)
+- `prometheus-alert-rules.yaml` — กฎแจ้งเตือน 2 กลุ่ม: `vllm_v1_serving_slo.rules` (Multi-Window `5m` AND `1h` Burn-Rate SLO `le="0.75"`, `VLLMHighITLWarning`, KV-Cache, Preemption) + `nvidia_dcgm_hardware.rules` (`NvidiaGPUXidErrorCritical`, `NvidiaGPUECCDoubleBitErrorCritical`, `NvidiaGPUClockThrottleWarning`)
+- `keda-vllm-scaledobject.yaml` และ `mock-vllm-deployment.yaml` — แยก Pure `ScaledObject` (`AverageValue` + `Value` กรองด้วย `pod=~"vllm-primary-.*"`, `scaleDown.stabilizationWindowSeconds: 300`) ออกจาก Local Mock `Deployment` (`app: vllm-serving`, `inference-pool: vllm-qwen-pool`, `HF_HOME=/cache/huggingface`) เพื่อให้ Path B Cloud GPU ปลอดภัย 100%
 - `servicemonitor-vllm.yaml` — `ServiceMonitor` สำหรับ Prometheus Operator ขูด `vllm-serving` และ `nvidia-dcgm-exporter`
 - `chaos/trigger_incident.py` — สคริปต์จำลอง Traffic Surge และคำนวณ Scale Replicas + Burn-Rate Alert
 - `docs/adr-004-observability-and-keda-autoscaling.md`, `docs/runbook-kvcache-saturation-and-high-ttft.md`, `docs/postmortem-001-peak-hour-latency-outage.md` — เอกสาร SRE & ADR ประจำบทที่ 5
@@ -519,8 +536,8 @@ VERIFY_MODE=cluster bash labs/m5-observability-sre/verify_m5.sh
 
 ### 9.2 เกณฑ์ผ่าน (Pass Criteria Checklist)
 - [ ] `grafana-dashboard-vllm-v1.json` มี 9 แผงถูกต้อง แยก Panel `DCGM_FI_DEV_FB_USED` (MiB) ออกจาก `GPU_UTIL`/`SM_ACTIVE`/`DRAM_ACTIVE` (0–1) และใช้ `vllm:inter_token_latency_seconds_bucket` เป็น Primary
-- [ ] `prometheus-alert-rules.yaml` ใช้กฎ Multi-Window (`5m` AND `1h`) burn-rate ที่ `le="0.75"`, `VLLMHighITLWarning`, และ `clamp_min(..., 1e-9)`
-- [ ] `keda-vllm-scaledobject.yaml` แยก `metricType: AverageValue` vs `metricType: Value`, ใช้ `HF_HOME=/cache/huggingface`, และกรองด้วย `pod=~"vllm-primary-.*"` แทน `server_id` ครบทั้ง 2 ทริกเกอร์
+- [ ] `prometheus-alert-rules.yaml` มีทั้งกลุ่ม `vllm_v1_serving_slo.rules` (Multi-Window `5m` AND `1h` burn-rate ที่ `le="0.75"`, `VLLMHighITLWarning`, `clamp_min(..., 1e-9)`) และกลุ่ม `nvidia_dcgm_hardware.rules` (`XID`, `ECC DBE`, `CLOCK_THROTTLE`)
+- [ ] `keda-vllm-scaledobject.yaml` เป็น Pure `ScaledObject` พร้อม `scaleDown.stabilizationWindowSeconds: 300`, แยก `metricType: AverageValue` vs `metricType: Value`, กรองด้วย `pod=~"vllm-primary-.*"`, และแยก Local Mock ไปยัง `mock-vllm-deployment.yaml` (`app: vllm-serving`, `inference-pool: vllm-qwen-pool`, `HF_HOME=/cache/huggingface`)
 - [ ] รัน `VERIFY_MODE=static bash labs/m5-observability-sre/verify_m5.sh` ผ่าน 100% และมีไฟล์ Runbook, Postmortem, ADR-004, `servicemonitor-vllm.yaml` ครบถ้วน
 
 ### 9.3 แหล่งเรียนรู้อ้างอิงประจำบทที่ 5 (Curated Verified Resources)

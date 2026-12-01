@@ -43,18 +43,24 @@ spec:
             - /bin/sh
             - -c
             - |
-              python3 -c '
+              exec python3 -c '
               import os, signal, sys, time
-              ckpt_path = os.path.join(os.environ["CHECKPOINT_DIR"], "latest_step.txt")
-              os.makedirs(os.environ["CHECKPOINT_DIR"], exist_ok=True)
+              ckpt_dir = os.environ["CHECKPOINT_DIR"]
+              hf_home = os.environ["HF_HOME"]
+              ckpt_path = os.path.join(ckpt_dir, "latest_step.txt")
+              tmp_path = ckpt_path + ".tmp"
+              os.makedirs(ckpt_dir, exist_ok=True)
               def handle_sigterm(signum, frame):
-                  with open(ckpt_path, "w", encoding="utf-8") as f:
+                  with open(tmp_path, "w", encoding="utf-8") as f:
                       f.write("checkpoint_saved_on_sigterm\n")
-                  print("[HIGH] SIGTERM received; saved checkpoint cleanly.", flush=True)
-                  sys.exit(0)
+                      f.flush()
+                      os.fsync(f.fileno())
+                  os.replace(tmp_path, ckpt_path)
+                  print("[HIGH] SIGTERM received (PID 1); atomic PVC checkpoint saved; exiting 143 for requeue.", flush=True)
+                  sys.exit(143)
               signal.signal(signal.SIGTERM, handle_sigterm)
               for step in range(1, 6):
-                  print(f"[HIGH] step={step}/5 hf_home={os.environ[\"HF_HOME\"]}", flush=True)
+                  print(f"[HIGH] step={step}/5 hf_home={hf_home} ckpt_dir={ckpt_dir}", flush=True)
                   time.sleep(2)
               print("[HIGH] Training job completed.", flush=True)
               '
@@ -64,7 +70,7 @@ spec:
             - name: VLLM_CACHE_ROOT
               value: /tmp/vllm-cache
             - name: CHECKPOINT_DIR
-              value: /tmp/checkpoints
+              value: /cache/huggingface/checkpoints/training-llm-finetune-high
           resources:
             requests:
               cpu: "250m"
@@ -127,18 +133,24 @@ spec:
             - /bin/sh
             - -c
             - |
-              python3 -c '
+              exec python3 -c '
               import os, signal, sys, time
-              ckpt_path = os.path.join(os.environ["CHECKPOINT_DIR"], "research_preempt.txt")
-              os.makedirs(os.environ["CHECKPOINT_DIR"], exist_ok=True)
+              ckpt_dir = os.environ["CHECKPOINT_DIR"]
+              hf_home = os.environ["HF_HOME"]
+              ckpt_path = os.path.join(ckpt_dir, "research_preempt.txt")
+              tmp_path = ckpt_path + ".tmp"
+              os.makedirs(ckpt_dir, exist_ok=True)
               def handle_sigterm(signum, frame):
-                  with open(ckpt_path, "w", encoding="utf-8") as f:
+                  with open(tmp_path, "w", encoding="utf-8") as f:
                       f.write("preempted_checkpoint_saved\n")
-                  print("[LOW] SIGTERM received (preempted); checkpoint flushed.", flush=True)
-                  sys.exit(0)
+                      f.flush()
+                      os.fsync(f.fileno())
+                  os.replace(tmp_path, ckpt_path)
+                  print("[LOW] SIGTERM received (PID 1, preempted); atomic PVC checkpoint flushed; exiting 143 for requeue.", flush=True)
+                  sys.exit(143)
               signal.signal(signal.SIGTERM, handle_sigterm)
               for step in range(1, 16):
-                  print(f"[LOW] sweep_step={step}/15 hf_home={os.environ[\"HF_HOME\"]}", flush=True)
+                  print(f"[LOW] sweep_step={step}/15 hf_home={hf_home} ckpt_dir={ckpt_dir}", flush=True)
                   time.sleep(2)
               print("[LOW] Research sweep completed.", flush=True)
               '
@@ -148,7 +160,7 @@ spec:
             - name: VLLM_CACHE_ROOT
               value: /tmp/vllm-cache
             - name: CHECKPOINT_DIR
-              value: /tmp/checkpoints
+              value: /cache/huggingface/checkpoints/research-eval-sweep-low
           resources:
             requests:
               cpu: "250m"

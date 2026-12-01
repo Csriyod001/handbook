@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Compile the unabridged AI Infrastructure & Platform Engineering Handbook.
 
-Merges README.md and chapters/00 through 06 without truncating a single line,
+Merges README.md, chapters/00 through 07, PATHWAY_24_WEEKS.md, and
+docs/system-design-playbooks.md without truncating a single line,
 prepends an auto-generated Master Table of Contents with GitHub-compatible
-unique anchors, appends Curated Resources (Modules 0-6) and the 5-DoD
-Verification Matrix, and validates code fences, LaTeX equations, Mermaid syntax,
-and anchor/file links on the final artifact.
+unique anchors, appends Curated Resources (Modules 0-7), the 5-DoD
+Verification Matrix, 24-Week Hybrid Pathway, and System Design Playbooks,
+and validates code fences, LaTeX equations, Mermaid syntax, and anchor/file
+links on the final artifact.
 """
 
 from __future__ import annotations
@@ -29,6 +31,12 @@ SOURCE_FILES: list[tuple[str, str]] = [
     ("CH04", "chapters/04-ai-gateway-governance.md"),
     ("CH05", "chapters/05-observability-autoscaling-sre.md"),
     ("CH06", "chapters/06-capstone-siamshield-ai.md"),
+    ("CH07", "chapters/07-cluster-training-kueue-dra-slurm.md"),
+]
+
+APPENDIX_SOURCES: list[tuple[str, str]] = [
+    ("PATHWAY", "PATHWAY_24_WEEKS.md"),
+    ("PLAYBOOKS", "docs/system-design-playbooks.md"),
 ]
 
 # Official Module 0 tooling and environment references observed in Chapter 00-02 & SPEC.
@@ -91,35 +99,35 @@ FIVE_DOD_ROWS: list[tuple[str, str, str, str, str]] = [
         "**DoD #1**",
         "Architecture Design Document & VRAM/FinOps Math",
         "[`labs/m6-capstone-siamshield/docs/design-doc.md`](../labs/m6-capstone-siamshield/docs/design-doc.md)<br>[`labs/m1-foundations/docs/adr-001...`](../labs/m1-foundations/docs/adr-001-container-and-model-cache-strategy.md), [`adr-002`](../labs/m2-k8s-gpu/docs/adr-002-gpu-sharing-and-scheduling.md), [`adr-003`](../labs/m4-gateway/docs/adr-003-ai-gateway-and-inference-routing.md), [`adr-004`](../labs/m5-observability-sre/docs/adr-004-observability-and-keda-autoscaling.md)",
-        "คำนวณ GQA KV-Cache (`299,593 tokens`), Break-even (`27.1%` Utilization), และมี Trade-off Matrix $\\ge 2$ ทางเลือกครบ 3 การตัดสินใจหลัก",
+        "คำนวณ GQA KV-Cache (`258,773 tokens` ในหน่วย Pure Binary `GiB` บน L4 `22.50 GiB` usable), Break-even (`27.1%` บน 1× L4 / `54.3%` บน 2× L4 HA), และมี Trade-off Matrix $\\ge 2$ ทางเลือกครบ 3 การตัดสินใจหลัก",
         "20 คะแนน",
     ),
     (
         "**DoD #2**",
         "Reproducible IaC, K8s Helm, Gateway & Two-Tier Stack",
-        "[`labs/m6-capstone-siamshield/Makefile`](../labs/m6-capstone-siamshield/Makefile)<br>[`labs/m6-capstone-siamshield/k8s/siamshield-platform.yaml`](../labs/m6-capstone-siamshield/k8s/siamshield-platform.yaml)<br>[`labs/m6-capstone-siamshield/src/siamshield_simulator.py`](../labs/m6-capstone-siamshield/src/siamshield_simulator.py)",
-        "Non-root (`UID 10001`), `readOnlyRootFilesystem: true`, `HF_HOME=/cache/huggingface` PVC, `terminationGracePeriodSeconds: 60`, PDPA `<THAI_ID_REDACTED>`, แยกโควตา Two-Tier (`HTTP 429` บน `tier-batch`)",
+        "[`labs/m6-capstone-siamshield/Makefile`](../labs/m6-capstone-siamshield/Makefile)<br>[`labs/m6-capstone-siamshield/k8s/siamshield-platform.yaml`](../labs/m6-capstone-siamshield/k8s/siamshield-platform.yaml)<br>[`labs/m6-capstone-siamshield/k8s/siamshield-mock-backends.yaml`](../labs/m6-capstone-siamshield/k8s/siamshield-mock-backends.yaml)<br>[`labs/m6-capstone-siamshield/src/siamshield_simulator.py`](../labs/m6-capstone-siamshield/src/siamshield_simulator.py)",
+        "Non-root (`UID 10001`), `readOnlyRootFilesystem: true`, `HF_HOME=/cache/huggingface` PVC, `terminationGracePeriodSeconds: 60`, Layer-1 PDPA Pre-Filter `<THAI_ID_REDACTED>` (Defense-in-Depth), แยกโควตา Two-Tier (`HTTP 429` บน `tier-batch`)",
         "25 คะแนน",
     ),
     (
         "**DoD #3**",
         "Measurable Latency & Throughput Optimization Report",
         "[`labs/m6-capstone-siamshield/reports/capstone-optimization-report.md`](../labs/m6-capstone-siamshield/reports/capstone-optimization-report.md)<br>[`labs/m3-vllm/optimization-report-template.md`](../labs/m3-vllm/optimization-report-template.md)",
-        "แสดง Before vs After (`AWQ 4-bit` + APC + Chunked Prefill + EPP): `tier-realtime` TTFT p95 `< 800 ms`, ITL p95 `< 30 ms`, KV-Cache pool `4.76x` พร้อมอธิบายกลไกฮาร์ดแวร์",
+        "แสดง Before vs After (`AWQ 4-bit` + APC + Chunked Prefill + EPP): `tier-realtime` TTFT p95 `< 800 ms`, ITL p95 `< 30 ms`, KV-Cache pool `4.41×` (`13.82 GiB` / `258,773 tokens`) พร้อมอธิบายกลไกฮาร์ดแวร์",
         "20 คะแนน",
     ),
     (
         "**DoD #4**",
         "SRE Observability, KEDA Autoscaling, Runbook & Blameless Postmortem",
         "[`labs/m6-capstone-siamshield/docs/runbooks/capstone-runbook.md`](../labs/m6-capstone-siamshield/docs/runbooks/capstone-runbook.md)<br>[`labs/m6-capstone-siamshield/docs/postmortems/capstone-postmortem.md`](../labs/m6-capstone-siamshield/docs/postmortems/capstone-postmortem.md)<br>[`labs/m5-observability-sre/grafana-dashboard-vllm-v1.json`](../labs/m5-observability-sre/grafana-dashboard-vllm-v1.json)",
-        "ใช้ Canonical `vLLM` V1 Metrics (`prefix_cache_hits_total`, `kv_cache_usage_perc`, `num_requests_waiting`), Dual-Trigger KEDA (`AverageValue` + `Value`), 4-Step Runbook และ 5 Whys Postmortem",
+        "ใช้ Canonical `vLLM` V1 Metrics (`prefix_cache_hits_total`, `kv_cache_usage_perc`, `num_requests_waiting`), Dual-Trigger KEDA (`AverageValue` + `Value`, `stabilizationWindowSeconds: 300`), 4-Step Runbook และ 5 Whys Postmortem",
         "20 คะแนน",
     ),
     (
         "**DoD #5**",
         "Mid-Level Architecture Defense & Interview Readiness",
-        "[`labs/m6-capstone-siamshield/docs/interview-defense-guide.md`](../labs/m6-capstone-siamshield/docs/interview-defense-guide.md)<br>คำถาม-เฉลย 29 ข้อในบทที่ 1–6",
-        "ตอบคำถามเชิงสถาปัตยกรรม การคำนวณคอขวด (`Prefill` Compute vs `Decode` Memory Bandwidth), FinOps Break-even และการกู้คืนระบบได้อย่างมีเหตุผลเชิงวิศวกรรม",
+        "[`labs/m6-capstone-siamshield/docs/interview-defense-guide.md`](../labs/m6-capstone-siamshield/docs/interview-defense-guide.md)<br>[`docs/system-design-playbooks.md`](../docs/system-design-playbooks.md)<br>คำถาม-เฉลย 34 ข้อในบทที่ 1–7",
+        "ตอบคำถามเชิงสถาปัตยกรรม การคำนวณคอขวด (`Prefill` Compute vs `Decode` Memory Bandwidth), FinOps Break-even (`27.1%` / `54.3%` HA) และการกู้คืนระบบได้อย่างมีเหตุผลเชิงวิศวกรรม",
         "15 คะแนน",
     ),
 ]
@@ -276,7 +284,7 @@ def rewrite_source_links(
             t_start, t_end = match.span(2)
             target = line[t_start:t_end]
             new_target = target
-            if source_id == "README" and target.startswith("./"):
+            if source_id in ("README", "PATHWAY") and target.startswith("./"):
                 new_target = f"../{target[2:]}"
             elif target.startswith("#") and len(target) > 1:
                 local_slug = target[1:]
@@ -318,13 +326,13 @@ def extract_curated_resources(lines: list[str]) -> list[str]:
 
 
 def build_appendix_sections(sources: dict[str, list[str]]) -> list[str]:
-    """Build Appendices A (Curated Resources M0-M6) and B (5 DoDs Verification Matrix)."""
+    """Build Appendices A (Curated Resources M0-M7) and B (5 DoDs Verification Matrix)."""
     out: list[str] = [
         "# ภาคผนวก (Appendices)",
         "",
-        "## ภาคผนวก ก: รวมแหล่งเรียนรู้อ้างอิงฉบับสมบูรณ์ครบทุก Module (Consolidated Curated Verified Resources: M0–M6)",
+        "## ภาคผนวก ก: รวมแหล่งเรียนรู้อ้างอิงฉบับสมบูรณ์ครบทุก Module (Consolidated Curated Verified Resources: M0–M7)",
         "",
-        "ตารางและรายการด้านล่างรวบรวมเอกสารทางการ (Official Documentation), งานวิจัยต้นฉบับ (Whitepapers), และสเปกมาตรฐานที่ใช้จริงในทุกบทตั้งแต่ Module 0 ถึง Module 6 เพื่อให้ใช้อ้างอิงและทบทวนเชิงลึกหลังเรียนจบ:",
+        "ตารางและรายการด้านล่างรวบรวมเอกสารทางการ (Official Documentation), งานวิจัยต้นฉบับ (Whitepapers), และสเปกมาตรฐานที่ใช้จริงในทุกบทตั้งแต่ Module 0 ถึง Module 7 เพื่อให้ใช้อ้างอิงและทบทวนเชิงลึกหลังเรียนจบ:",
         "",
         "### Module 0: สภาพแวดล้อมวิศวกรรม, 16GB RAM Strategy & มาตรฐานกลาง (`chapters/00`)",
     ]
@@ -342,6 +350,7 @@ def build_appendix_sections(sources: dict[str, list[str]]) -> list[str]:
         ("CH04", "### Module 4: `LiteLLM` AI Gateway, K8s `InferencePool`/`EPP` & PDPA Guardrails (`chapters/04`)"),
         ("CH05", "### Module 5: NVIDIA DCGM Telemetry, Prometheus, KEDA & SRE Drills (`chapters/05`)"),
         ("CH06", "### Module 6: Capstone — `Project SiamShield AI` (`chapters/06`)"),
+        ("CH07", "### Module 7: AI Cluster Scheduling — Kueue, DRA & Slurm (`chapters/07`)"),
     ]
     for src_id, heading in module_titles:
         out.append("")
@@ -367,7 +376,7 @@ def build_appendix_sections(sources: dict[str, list[str]]) -> list[str]:
 
     out.extend(
         [
-            "| **รวมทั้งหมด** | **End-to-End AI Platform Readiness** | **ครบทั้ง 6 Labs (`labs/m1`–`labs/m6`)** | **รันชุดสคริปต์ตรวจสอบอัตโนมัติครบทุก Module ผ่าน 100%** | **100 คะแนน** |",
+            "| **รวมทั้งหมด** | **End-to-End AI Platform Readiness** | **ครบทั้ง 7 Labs (`labs/m1`–`labs/m7`)** | **รันชุดสคริปต์ตรวจสอบอัตโนมัติครบทุก Module ผ่าน 100%** | **100 คะแนน** |",
             "",
             "### ชุดคำสั่งตรวจสอบอัตโนมัติครบทั้งเล่ม (Complete Verification Suite Commands)",
             "",
@@ -386,10 +395,13 @@ def build_appendix_sections(sources: dict[str, list[str]]) -> list[str]:
             "# 3. Milestone Gate 3 (Weeks 9-12): Observability/KEDA SRE + Project SiamShield AI Capstone",
             "bash labs/m5-observability-sre/verify_m5.sh",
             "bash labs/m6-capstone-siamshield/verify_capstone.sh",
+            "",
+            "# 4. Module 7 (Weeks 19-21 Track): AI Cluster Scheduling — Kueue, DRA & Slurm",
+            "bash labs/m7-cluster-training/verify_m7.sh",
             "```",
             "",
             "### เงื่อนไขตกอัตโนมัติที่ต้องเฝ้าระวังเป็นพิเศษ (Mandatory Auto-Fail Checklist)",
-            "- [ ] **PDPA Leakage Check:** ห้ามมีเลขบัตรประชาชนไทย 13 หลัก หรือเบอร์โทรศัพท์หลุดรอดโดยไม่ถูกแปลงเป็น `<THAI_ID_REDACTED>` และ `<THAI_PHONE_REDACTED>`",
+            "- [ ] **PDPA Layer-1 Pre-Filter Check:** ห้ามมีเลขบัตรประชาชนไทย 13 หลัก หรือเบอร์โทรศัพท์หลุดรอดจาก Layer-1 Pre-Filter โดยไม่ถูกแปลงเป็น `<THAI_ID_REDACTED>` และ `<THAI_PHONE_REDACTED>` (และต้องออกแบบ Defense-in-Depth เสริมด้วย NER + Output/SSE Guardrail ใน Production)",
             "- [ ] **Model Cache Volume Check:** ทุก Deployment ของโมเดลใน M2, M3, M5, M6 ต้องผูก `HF_HOME=/cache/huggingface` เข้ากับ `hf-model-cache-pvc`",
             "- [ ] **Canonical `vLLM` V1 Metrics Check:** ห้ามใช้ชื่อ Metric เก่าของ V0 (`vllm:gpu_cache_usage_perc`) หรือทำ KEDA Autoscale จาก CPU/Memory เพียงอย่างเดียว",
         ]
@@ -547,7 +559,7 @@ def build_manuscript(check_only: bool = False) -> int:
     raw_sources: dict[str, list[str]] = {}
     source_counts: dict[str, int] = {}
 
-    for src_id, rel_path in SOURCE_FILES:
+    for src_id, rel_path in SOURCE_FILES + APPENDIX_SOURCES:
         file_path = REPO_ROOT / rel_path
         if not file_path.is_file():
             print(f"[ERROR] Missing required source file: {file_path}", file=sys.stderr)
@@ -560,7 +572,7 @@ def build_manuscript(check_only: bool = False) -> int:
     preamble = [
         "# AI Infrastructure & Platform Engineering Handbook (Complete Unabridged Edition)",
         "",
-        "> **ฉบับรวมเล่มสมบูรณ์ (Zero-Truncation Master Manuscript):** รวบรวมเนื้อหาทั้งหมดจาก `README.md`, `บทที่ 0–6`, พร้อม **สารบัญหลักอัตโนมัติ (ToC)** และ **ภาคผนวกครบทั้ง Modules 0–6 และ 5 DoDs Verification Matrix**",
+        "> **ฉบับรวมเล่มสมบูรณ์ (Zero-Truncation Master Manuscript):** รวบรวมเนื้อหาทั้งหมดจาก `README.md`, `บทที่ 0–7`, พร้อม **สารบัญหลักอัตโนมัติ (ToC)** และ **ภาคผนวกครบทั้ง Modules 0–7, 5 DoDs Verification Matrix, 24-Week Hybrid Pathway และ System Design Playbooks**",
         "",
         f"## {toc_heading_title}",
         "",
@@ -579,6 +591,20 @@ def build_manuscript(check_only: bool = False) -> int:
         "CH04": "> **ส่วนที่ 4 — Module 4: AI Gateway, EPP & Multi-Tenant Governance** ([`chapters/04-ai-gateway-governance.md`](../chapters/04-ai-gateway-governance.md))",
         "CH05": "> **ส่วนที่ 5 — Module 5: Observability, KEDA Autoscaling & SRE** ([`chapters/05-observability-autoscaling-sre.md`](../chapters/05-observability-autoscaling-sre.md))",
         "CH06": "> **ส่วนที่ 6 — Module 6: Capstone `Project SiamShield AI`** ([`chapters/06-capstone-siamshield-ai.md`](../chapters/06-capstone-siamshield-ai.md))",
+        "CH07": "> **ส่วนที่ 7 — Module 7: AI Cluster Scheduling & Training Infrastructure (Kueue, DRA & Slurm)** ([`chapters/07-cluster-training-kueue-dra-slurm.md`](../chapters/07-cluster-training-kueue-dra-slurm.md))",
+    }
+
+    appendix_headers = {
+        "PATHWAY": [
+            "## ภาคผนวก ค: แผนการเรียนรู้แบบผสมผสาน 24 สัปดาห์ (24-Week Hybrid Pathway)",
+            "",
+            "> **ภาคผนวก ค — 24-Week Hybrid Pathway** ([`PATHWAY_24_WEEKS.md`](../PATHWAY_24_WEEKS.md))",
+        ],
+        "PLAYBOOKS": [
+            "## ภาคผนวก ง: คู่มือออกแบบระบบระดับ High-Scale (System Design Playbooks)",
+            "",
+            "> **ภาคผนวก ง — High-Scale AI Infrastructure System Design Playbooks** ([`docs/system-design-playbooks.md`](../docs/system-design-playbooks.md))",
+        ],
     }
 
     # Pass 1: Assemble provisional body with untouched chapters to compute global unique slugs.
@@ -595,6 +621,16 @@ def build_manuscript(check_only: bool = False) -> int:
 
     appendix_lines = build_appendix_sections(raw_sources)
     provisional_lines.extend(appendix_lines)
+    provisional_lines.extend(["", "---", ""])
+
+    for src_id, _ in APPENDIX_SOURCES:
+        provisional_lines.extend(appendix_headers[src_id])
+        provisional_lines.append("")
+        start_idx = len(provisional_lines)
+        provisional_lines.extend(raw_sources[src_id])
+        end_idx = len(provisional_lines)
+        chapter_slices[src_id] = (start_idx, end_idx)
+        provisional_lines.extend(["", "---", ""])
 
     global_headings = parse_headings(provisional_lines)
     by_line = {h.line_idx: h for h in global_headings}
@@ -620,6 +656,24 @@ def build_manuscript(check_only: bool = False) -> int:
         final_body.extend(["", "---", ""])
 
     final_body.extend(appendix_lines)
+    final_body.extend(["", "---", ""])
+
+    for src_id, _ in APPENDIX_SOURCES:
+        local_headings = parse_headings(raw_sources[src_id])
+        start_idx, _ = chapter_slices[src_id]
+        local_to_global = {}
+        for lh in local_headings:
+            global_entry = by_line[start_idx + lh.line_idx]
+            local_to_global[lh.slug] = global_entry.slug
+
+        rewritten = rewrite_source_links(src_id, raw_sources[src_id], local_to_global)
+        assert len(rewritten) == source_counts[src_id], (
+            f"Line count mismatch in {src_id}: {len(rewritten)} != {source_counts[src_id]}"
+        )
+        final_body.extend(appendix_headers[src_id])
+        final_body.append("")
+        final_body.extend(rewritten)
+        final_body.extend(["", "---", ""])
 
     # Pass 2: Inject auto-generated ToC at top without shifting heading slug disambiguation.
     placeholder_idx = final_body.index("{{TOC_PLACEHOLDER}}")

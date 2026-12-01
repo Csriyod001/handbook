@@ -36,6 +36,7 @@ EXCLUDE_DIRS = {
 ALLOW_DOT_DIRS = {
     ".github",
     ".devcontainer",
+    ".agent",
 }
 
 EXCLUDE_FILES = {
@@ -57,11 +58,16 @@ EXCLUDE_EXTENSIONS = {
 
 # Deliverables to verify before packaging
 MANDATORY_DELIVERABLES = [
+    ".agent/rules/handbook-ssot.md",
     "dist/AI_Infra_Interactive_Handbook.html",
     "dist/FULL_MANUSCRIPT.md",
     "SPEC_AND_STYLE_GUIDE.md",
+    "PATHWAY_24_WEEKS.md",
+    "PORTABILITY_AND_QUICKSTART.md",
     "README.md",
+    "README.en.md",
     "Makefile",
+    "docs/system-design-playbooks.md",
     "chapters/00-onboarding-and-setup.md",
     "chapters/01-foundations-containers-iac.md",
     "chapters/02-kubernetes-gpu-orchestration.md",
@@ -69,12 +75,38 @@ MANDATORY_DELIVERABLES = [
     "chapters/04-ai-gateway-governance.md",
     "chapters/05-observability-autoscaling-sre.md",
     "chapters/06-capstone-siamshield-ai.md",
+    "chapters/07-cluster-training-kueue-dra-slurm.md",
     "labs/m1-foundations/verify_m1.sh",
     "labs/m2-k8s-gpu/verify_m2.sh",
     "labs/m3-vllm/verify_m3.sh",
     "labs/m4-gateway/verify_m4.sh",
+    "labs/m4-gateway/verify_netpol_live.sh",
+    "labs/m4-gateway/k8s/kyverno-policies.yaml",
+    "labs/m4-gateway/k8s/litellm-gaie-epp-overlay.yaml",
+    "labs/m4-gateway/k8s/litellm-ha-patch.yaml",
     "labs/m5-observability-sre/verify_m5.sh",
+    "labs/m5-observability-sre/mock-vllm-deployment.yaml",
+    "labs/m5-observability-sre/otel-32gb-overlay/README.md",
+    "labs/m5-observability-sre/otel-32gb-overlay/tempo-lightweight.yaml",
+    "labs/m5-observability-sre/otel-32gb-overlay/otel-collector.yaml",
+    "labs/m5-observability-sre/otel-32gb-overlay/litellm-otel-patch.yaml",
     "labs/m6-capstone-siamshield/verify_capstone.sh",
+    "labs/m6-capstone-siamshield/k8s/siamshield-mock-backends.yaml",
+    "labs/m6-capstone-siamshield/gitops/README.md",
+    "labs/m6-capstone-siamshield/gitops/root-app.yaml",
+    "labs/m6-capstone-siamshield/gitops/apps/siamshield-core.yaml",
+    "labs/m6-capstone-siamshield/gitops/apps/siamshield-crds.yaml",
+    "labs/m6-capstone-siamshield/gitops/apps/siamshield-kyverno.yaml",
+    "labs/m6-capstone-siamshield/gitops/apps/siamshield-netpol.yaml",
+    "labs/m7-cluster-training/verify_m7.sh",
+    "labs/m7-cluster-training/kueue/queues.yaml",
+    "labs/m7-cluster-training/kueue/sample-jobs.yaml",
+    "labs/m7-cluster-training/dra/gpu-dra-example.yaml",
+    "labs/m7-cluster-training/slurm-sim/docker-compose.slurm.yml",
+    "labs/m7-cluster-training/slurm-sim/slurm.conf",
+    "labs/m7-cluster-training/slurm-sim/submit_mock_train.sbatch",
+    "labs/m7-cluster-training/docs/adr-005-training-scheduling-kueue-dra-slurm.md",
+    "labs/optional-cloud-aws/verify_aws_optional.sh",
     "scripts/check-env.sh",
     "scripts/build_manuscript.py",
 ]
@@ -320,6 +352,17 @@ def verify_archive(archive_path: Path) -> tuple[bool, list[str]]:
         errors.append(f"Missing root index.html in {archive_path.name}")
     if not has_assets:
         errors.append(f"Missing dist/assets/tailwindcss.min.js in {archive_path.name}")
+
+    for required_rel in (
+        ".agent/rules/handbook-ssot.md",
+        "PATHWAY_24_WEEKS.md",
+        "README.en.md",
+        "docs/system-design-playbooks.md",
+        "chapters/07-cluster-training-kueue-dra-slurm.md",
+        "labs/m7-cluster-training/verify_m7.sh",
+    ):
+        if not any(n == required_rel or n.endswith(f"/{required_rel}") for n in names):
+            errors.append(f"Missing {required_rel} in {archive_path.name}")
 
     return len(errors) == 0, errors
 

@@ -20,10 +20,10 @@
         <div class="space-y-2">
           <div class="flex flex-wrap items-center gap-2">
             <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-500/15 text-sky-500 border border-sky-500/30">
-              12-Week Competency Roadmap
+              24-Week Hybrid Roadmap (8 Blocks)
             </span>
             <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
-              Project SiamShield AI • 5 DoDs
+              Project SiamShield AI • 5 DoDs + M7 Cluster Track
             </span>
             <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--secondary,#e2e8f0)] text-[var(--secondary-foreground,#0f172a)] border border-[var(--border,#cbd5e1)]">
               3-Tier Hybrid: 32GB/RTX 4050 ($0) + L4 / AWS Spot
@@ -33,7 +33,7 @@
             AI Infrastructure &amp; Platform Engineering Handbook
           </h1>
           <p class="text-sm text-[var(--muted-foreground,#475569)] max-w-3xl">
-            คู่มือปฏิบัติการวิศวกรรมฉบับโต้ตอบ: สำรวจสถาปัตยกรรม M0–M6, ติดตามความก้าวหน้า W1–W12, คำนวณ GQA VRAM &amp; Break-even FinOps สด, ประเมิน 5 DoDs, และฝึกสอบสัมภาษณ์ทั้ง 29 ข้อ
+            คู่มือปฏิบัติการวิศวกรรมฉบับโต้ตอบ: สำรวจสถาปัตยกรรม M0–M7, ติดตามความก้าวหน้า 24 สัปดาห์ (8 Blocks), คำนวณ GQA VRAM &amp; Break-even FinOps สด, ประเมิน 5 DoDs, System Design Playbooks, และฝึกสอบสัมภาษณ์ทั้ง 34 ข้อ
           </p>
         </div>
 
@@ -42,7 +42,7 @@
           <div class="bg-[var(--content,#f8fafc)] border border-[var(--border,#cbd5e1)] rounded-xl px-3.5 py-2.5 min-w-[115px]">
             <div class="text-xs text-[var(--muted-foreground,#475569)]">ความคืบหน้า</div>
             <div id="kpi-progress" class="text-lg font-bold tabular-nums text-[var(--foreground,#0f172a)] mt-0.5">0%</div>
-            <div id="kpi-weeks" class="text-xs text-[var(--muted-foreground,#475569)] tabular-nums">0/12 สัปดาห์</div>
+            <div id="kpi-weeks" class="text-xs text-[var(--muted-foreground,#475569)] tabular-nums">0/8 บล็อก (24W)</div>
           </div>
           <div class="bg-[var(--content,#f8fafc)] border border-[var(--border,#cbd5e1)] rounded-xl px-3.5 py-2.5 min-w-[115px]">
             <div class="text-xs text-[var(--muted-foreground,#475569)]">Capstone DoD</div>
@@ -51,7 +51,7 @@
           </div>
           <div class="bg-[var(--content,#f8fafc)] border border-[var(--border,#cbd5e1)] rounded-xl px-3.5 py-2.5 min-w-[115px]">
             <div class="text-xs text-[var(--muted-foreground,#475569)]">สัมภาษณ์คล่อง</div>
-            <div id="kpi-quiz" class="text-lg font-bold tabular-nums text-[var(--foreground,#0f172a)] mt-0.5">0/29</div>
+            <div id="kpi-quiz" class="text-lg font-bold tabular-nums text-[var(--foreground,#0f172a)] mt-0.5">0/34</div>
             <div id="kpi-quiz-pct" class="text-xs text-[var(--muted-foreground,#475569)] tabular-nums">0% Ready</div>
           </div>
         </div>
@@ -60,10 +60,10 @@
       <!-- Primary Portal Navigation -->
       <nav aria-label="Portal sections" class="mt-5 pt-4 border-t border-[var(--border,#cbd5e1)] flex flex-wrap gap-2">
         <button data-tab="explorer" class="nav-tab inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium border transition-colors">
-          <span>1. Roadmap &amp; Chapters (M0–M6)</span>
+          <span>1. Roadmap &amp; Chapters (M0–M7)</span>
         </button>
         <button data-tab="tracker" class="nav-tab inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium border transition-colors">
-          <span>2. Progress &amp; Gate Tracker (W1–W12)</span>
+          <span>2. Progress &amp; Gate Tracker (24W / 8 Blocks)</span>
         </button>
         <button data-tab="calculator" class="nav-tab inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium border transition-colors">
           <span>3. GPU VRAM &amp; FinOps Calculator</span>
@@ -72,7 +72,7 @@
           <span>4. 5-DoD Rubric Self-Grader</span>
         </button>
         <button data-tab="interview" class="nav-tab inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium border transition-colors">
-          <span>5. Interview Flashcards (29 Q&amp;A)</span>
+          <span>5. Interview Flashcards (34 Q&amp;A)</span>
         </button>
       </nav>
     </header>
@@ -99,8 +99,11 @@
         <span class="text-[var(--border,#cbd5e1)]" aria-hidden="true">|</span>
         <div id="footer-repo-links" class="flex flex-wrap items-center gap-3">
           <a href="../dist/FULL_MANUSCRIPT.md" class="underline hover:text-[var(--foreground,#0f172a)]">FULL_MANUSCRIPT.md</a>
+          <a href="../PATHWAY_24_WEEKS.md" class="underline hover:text-[var(--foreground,#0f172a)]">PATHWAY_24_WEEKS.md</a>
+          <a href="../docs/system-design-playbooks.md" class="underline hover:text-[var(--foreground,#0f172a)]">system-design-playbooks.md</a>
           <a href="../SPEC_AND_STYLE_GUIDE.md" class="underline hover:text-[var(--foreground,#0f172a)]">SPEC_AND_STYLE_GUIDE.md</a>
           <a href="../README.md" class="underline hover:text-[var(--foreground,#0f172a)]">README.md</a>
+          <a href="../README.en.md" class="underline hover:text-[var(--foreground,#0f172a)]">README.en.md</a>
         </div>
       </div>
     </footer>
@@ -108,7 +111,7 @@
 
   <script>
     // =========================================================================
-    // 1. Canonical Handbook Data (Verified verbatim from chapters/00-06)
+    // 1. Canonical Handbook Data (Verified verbatim from chapters/00-07)
     // =========================================================================
     function resolveRepoBase() {
       try {
@@ -227,18 +230,18 @@
           },
           {
             name: 'Decode Theoretical Min ITL (Batch=1 บน L4 300 GB/s)',
-            expr: 'Min ITL ≈ M_weights / Bandwidth  →  BF16 (15GB): 50 ms/tok  vs  INT4-AWQ (4.5GB): 15 ms/tok (เร็วขึ้น 3.3×)'
+            expr: 'Min ITL ≈ M_weights / Bandwidth  →  BF16 (14.19 GiB / 15.24 GB): 50.8 ms/tok  vs  INT4-AWQ (5.22 GiB / 5.60 GB): 18.7 ms/tok (เร็วขึ้น 2.7×)'
           }
         ],
         tradeoffs: [
-          ['GPU Time-Slicing', 'รองรับทุกการ์ด (L4/T4)', 'ไม่แยก VRAM/Compute Faults', 'ต้องใส่ --enforce-eager (-1.5GB CUDA Graph tax/pod)'],
+          ['GPU Time-Slicing', 'รองรับทุกการ์ด (L4/T4)', 'ไม่แยก VRAM/Compute Faults', 'ต้องใส่ --enforce-eager (-1.50 GiB CUDA Graph tax/pod)'],
           ['Hardware MIG', 'เฉพาะ A30/A100/H100', 'แยก VRAM + SM ขาดระดับซิลิคอน 100%', 'มาตรฐานสูงสุดสำหรับ Multi-Tenant Enterprise'],
           ['CUDA MPS', 'แชร์ CUDA Context ร่วมกัน', 'ถ้า 1 โปรเซส GPU fault อาจล่มพ่วง', 'เหมาะกับงาน HPC/Latency ต่ำเป็นพิเศษ']
         ],
         localSteps: [
-          'รัน vram_calculator.py และ pytest 7/7 เพื่อคำนวณ Llama-3.1-8B (52.92GB OOM) vs Qwen2.5-7B-AWQ (14.43GB Fits L4) และ RTX 4050 6GB',
+          'รัน vram_calculator.py และ pytest 8/8 เพื่อคำนวณ Pure Binary GiB: Llama-3.1-8B (49.46 GiB OOM) vs Qwen2.5-7B-AWQ (14.72 GiB Fits L4 22.50 GiB usable) และ RTX 4050 6 GiB (2.92 GiB)',
           'โหลด image ai-inference-service:1.0.0 เข้า Kind แล้วติดตั้ง fake-gpu-operator (4 Simulated GPUs)',
-          'ดีพลอย Helm Chart ai-inference-service (Port 8000, HF_HOME PVC, preStop 5s, PriorityClass)'
+          'ดีพลอย Helm Chart ai-inference-service (Port 8000, HF_HOME PVC, preStop 5s, PriorityClass, labels app: vllm-serving + inference-pool: vllm-qwen-pool)'
         ],
         localCmd: `cd ${REPO_BASE}\n./scripts/pytest labs/m2-k8s-gpu/test_vram_calculator.py -v\npython3 labs/m2-k8s-gpu/vram_calculator.py\nbash labs/m2-k8s-gpu/verify_m2.sh`,
         cloudSteps: [
@@ -247,7 +250,7 @@
         ],
         cloudCmd: `curl -sfL https://get.k3s.io | sh -\nkubectl apply -f ${REPO_BASE}/labs/m2-k8s-gpu/gpu-time-slicing-config.yaml\nhelm upgrade --install ai-inference labs/m2-k8s-gpu/charts/ai-inference-service -n ai-platform --create-namespace -f labs/m2-k8s-gpu/charts/ai-inference-service/values-cloud-gpu.yaml`,
         chaosHighlight: 'Drill #1: ตั้ง livenessProbe โดยไม่มี startupProbe ทำให้ Kubelet ฆ่าพอดเกิด CrashLoopBackOff · Drill #2: งาน Batch ถูกถอดถอน (Preempted) อัตโนมัติเมื่อพอด PriorityClass Production ต้องการ GPU',
-        optimizationGain: 'เพิ่ม Max Concurrent บน L4 จาก 0 (OOM ใน BF16 S=8192 C=16) เป็น 64 Concurrent ใน AWQ, Time-Slicing + --enforce-eager ลด Overhead จาก 8.8GB เหลือ 2.8GB (+542 concurrent), ลด 502 Bad Gateway ตอน Rollout จาก 4.8% เหลือ 0.0%',
+        optimizationGain: 'เพิ่ม Max Concurrent บน L4 (22.50 GiB usable) จาก 0 (OOM ใน BF16 S=8192 C=16) เป็น 59 Concurrent ใน AWQ, 4× Time-Slicing + --enforce-eager ลด Overhead จาก 8.80 GiB เหลือ 2.80 GiB (Max C=122/rep, 488 total @ u=0.80), ลด 502 Bad Gateway ตอน Rollout จาก 4.8% เหลือ 0.0%',
         files: ['labs/m2-k8s-gpu/vram_calculator.py', 'labs/m2-k8s-gpu/test_vram_calculator.py', 'labs/m2-k8s-gpu/gpu-time-slicing-config.yaml', 'labs/m2-k8s-gpu/charts/ai-inference-service/values.yaml', 'labs/m2-k8s-gpu/docs/adr-002-gpu-sharing-and-scheduling.md'],
         svgType: 'm2'
       },
@@ -260,27 +263,28 @@
         chapterFile: 'chapters/03-vllm-serving-optimization.md',
         labDir: 'labs/m3-vllm/',
         verifyCmd: 'bash labs/m3-vllm/verify_m3.sh',
-        dods: ['DoD #1 (FinOps 27.1%)', 'DoD #3 (Optimization Report)'],
+        dods: ['DoD #1 (FinOps 27.1% / 54.3% HA)', 'DoD #3 (Optimization Report)'],
         gate: 'ครึ่งแรกของ Gate 2',
-        summary: 'เจาะลึกสถาปัตยกรรม vLLM V1 Engine (แยก APIServer กับ EngineCore, เปิด APC และ Unified Chunked Prefill เป็นค่าเริ่มต้น, ยกเลิก SWAP ไปใช้ RECOMPUTE) พิสูจน์ตัวเลขขยาย KV-Cache Pool 4.76× ด้วย Quantization + --gpu-memory-utilization และวิเคราะห์ Unit Economics ($/1M Tokens)',
+        summary: 'เจาะลึกสถาปัตยกรรม vLLM V1 Engine (แยก APIServer กับ EngineCore, เปิด APC และ Unified Chunked Prefill เป็นค่าเริ่มต้น, ยกเลิก SWAP ไปใช้ RECOMPUTE) พิสูจน์ตัวเลขขยาย KV-Cache Pool 4.41× (Pure Binary GiB บน L4 22.50 GiB ECC-usable) ด้วย Quantization (AWQ 4-bit & Native FP8+FP8KV) + --gpu-memory-utilization และวิเคราะห์ Unit Economics ($/1M Tokens ทั้ง 1× L4 และ 2× L4 HA)',
         formulas: [
           {
-            name: 'V_KV_Pool Expansion (AWQ 4-bit + util 0.92 บน L4 24GB)',
-            expr: 'BF16 (util 0.85): 20.40 - 15.24 - 1.80 = 3.36 GB (62,914 tok)  →  AWQ (util 0.92): 22.08 - 4.42 - 1.66 = 16.00 GB (299,593 tok = 4.76×)'
+            name: 'V_KV_Pool Expansion (Pure Binary GiB บน L4 22.50 GiB ECC-Usable / 24.00 GiB Raw)',
+            expr: 'BF16 (util 0.85): 19.125 - 14.19 - 1.80 = 3.135 GiB (58,700 tok)  →  AWQ (util 0.92): 20.70 - 5.22 - 1.66 = 13.82 GiB (258,773 tok = 4.41×)'
           },
           {
             name: 'Unit Economics & Break-Even Utilization (vs $0.60/1M API)',
-            expr: 'Cost_1M(u) = (277.78 × C_hour) / (T_peak × u)  |  u_break-even(Config C @ 1,450 tok/s, $0.85/h) = 27.1% (vs Config A 93.7%)'
+            expr: 'Cost_1M(u) = (277.78 × C_hour) / (T_peak × u)  |  1× L4 ($0.85/h): BE 27.1% ($0.33/1M, -45.7% @50%)  |  2× L4 HA ($1.70/h): BE 54.3% ($0.41/1M, -32.2% @80%)'
           }
         ],
         tradeoffs: [
-          ['Config A (BF16 --no-enable-prefix-caching)', 'ความแม่นยำ 100% BF16', 'KV Pool เพียง 3.36GB, Preemption @ C=32', 'TTFT p95 6,120ms, 390 tok/s ($1.21/1M @50%)'],
-          ['Config B (BF16 + APC Enabled)', 'Prefix Hit 89%, ไม่เสียความแม่นยำ', 'KV Pool ยังเล็ก (Preemption เมื่อ Prompt ต่างกัน)', 'TTFT p95 1,420ms, 980 tok/s ($0.48/1M @50%)'],
-          ['Config C (AWQ-Marlin + APC + Chunk 2048)', 'ขยาย KV Pool 4.76×, TTFT 640ms, ITL 23.5ms', 'Perplexity เปลี่ยนเล็กน้อย (<1%)', 'Throughput 1,450 tok/s ($0.33/1M @50% util, คุ้มกว่า API)']
+          ['Config A (BF16 --no-enable-prefix-caching)', 'ความแม่นยำ 100% BF16', 'KV Pool 3.135 GiB (58.7k tok), C=1 ITL 55.5ms (FAIL), Preemption @ C=32', 'TTFT p95 6,120ms, ITL 96.0ms, 315 tok/s ($1.50/1M @50%)'],
+          ['Config B (BF16 + APC Enabled)', 'Prefix Hit 89.1%, ไม่เสียความแม่นยำ', 'Decode Roofline ติด 50.8ms/tok (ITL 65.5ms > 30ms SLA)', 'TTFT p95 1,420ms, ITL 65.5ms, 475 tok/s ($0.99/1M @50%, BE 82.8%)'],
+          ['Config C (AWQ-Marlin + APC + Chunk 2048)', 'ขยาย KV Pool 4.41× (13.82 GiB / 258.8k tok), TTFT 640ms, ITL 23.8ms', 'Perplexity เปลี่ยนเล็กน้อย (<1%) — ต้องผ่าน Eval Gate', '1,450 eff tok/s (~1,320 dec + ~130 pref), $0.33/1M (-45.7% @50%, 1× BE 27.1% / 2× HA 54.3%)'],
+          ['Config D (Native FP8 W + FP8 KV-Cache)', '2× KV Capacity (3.3% KV @ C=32) + ไม่ต้องทำ AWQ Calibration', 'ITL 29.2ms ใกล้เพดาน 30ms SLA (Weights 8.11 GiB)', 'TTFT p95 680ms, ITL 29.2ms, 1,040 tok/s ($0.45/1M @50%, BE 37.8%)']
         ],
         localSteps: [
-          'ทดสอบคำสั่ง Baseline & Optimized ในโหมด --local-cpu และ --local-rtx4050 (RTX 4050 6GB: Qwen2.5-3B-AWQ + FP8 KV)',
-          'รันชุดจำลอง Benchmark & FinOps Suite (--simulate) และตรวจคุณภาพภาษาไทยด้วย eval_thai_quality.py --simulate'
+          'ทดสอบคำสั่ง Baseline & Optimized ในโหมด --local-cpu และ --local-rtx4050 (RTX 4050 6 GiB: Qwen2.5-3B-AWQ 1.94 GiB + FP8 KV)',
+          'รันชุดจำลอง Benchmark & FinOps Suite (--simulate บน L4 300 GB/s Roofline) และตรวจคุณภาพภาษาไทยด้วย eval_thai_quality.py --simulate'
         ],
         localCmd: `cd ${REPO_BASE}\nbash labs/m3-vllm/start_vllm_baseline.sh --local-rtx4050 --dry-run\nbash labs/m3-vllm/start_vllm_optimized.sh --local-rtx4050 --dry-run\nbash labs/m3-vllm/run_benchmark_suite.sh --simulate\npython3 labs/m3-vllm/eval_thai_quality.py --simulate`,
         cloudSteps: [
@@ -288,8 +292,8 @@
           'ยิงโหลดทดสอบ Concurrency 1, 8, 16, 32 และเฝ้าดู metrics vLLM V1 ทั้ง 9 ตัว'
         ],
         cloudCmd: `cd ${REPO_BASE}\nbash labs/m3-vllm/start_vllm_baseline.sh --cloud-gpu\nbash labs/m3-vllm/start_vllm_optimized.sh --cloud-gpu`,
-        chaosHighlight: 'Preemption Thrashing Storm: เมื่อ Concurrency=32 บน BF16 ค่า vllm:kv_cache_usage_perc แตะ 1.00 และ vllm:num_preemptions_total พุ่งขึ้น 42 ครั้ง ทำ TTFT p95 ทะลุ 6,120 ms — แก้ด้วย Quantization AWQ + util 0.92 + APC',
-        optimizationGain: 'ที่ Concurrency=32: KV-Cache Pool 3.36GB → 16.00GB (4.76×), TTFT p95 6,120ms → 640ms (-89.5%), Throughput 390 → 1,450 tok/s (+3.7×), Break-even Utilization 93.7% → 27.1%',
+        chaosHighlight: 'Preemption Thrashing Storm: เมื่อ Concurrency=32 บน BF16 (77,824 active tok > 58,700 tok KV Pool) ค่า vllm:kv_cache_usage_perc แตะ 1.00 และ vllm:num_preemptions_total พุ่งขึ้น 42 ครั้ง ทำ TTFT p95 ทะลุ 6,120 ms — แก้ด้วย Quantization AWQ + util 0.92 + APC',
+        optimizationGain: 'ที่ Concurrency=32 (Modeled L4 300 GB/s): KV-Cache Pool 3.135 GiB → 13.82 GiB (4.41× / 258,773 tok), TTFT p95 6,120ms → 640ms (-89.5%), Throughput 315 → 1,450 eff tok/s (+4.6×), Break-even 174.9% (@C=16) → 27.1% (1× L4, -45.7% @50%) / 54.3% (2× L4 HA)',
         files: ['labs/m3-vllm/start_vllm_baseline.sh', 'labs/m3-vllm/start_vllm_optimized.sh', 'labs/m3-vllm/run_benchmark_suite.sh', 'labs/m3-vllm/eval_thai_quality.py', 'labs/m3-vllm/optimization-report-template.md', 'labs/m3-vllm/verify_m3.sh'],
         svgType: 'm3'
       },
@@ -298,13 +302,13 @@
         code: 'M4',
         weeks: 'สัปดาห์ที่ 7–8 (30 ชม.)',
         title: 'บทที่ 4: AI Gateway, EPP Routing & PDPA Governance',
-        subtitle: 'LiteLLM Proxy, Gateway API Inference Extension (EPP), Redis Cache, PDPA Modulo-11 & Failover',
+        subtitle: 'LiteLLM Proxy, Gateway API Inference Extension (EPP v1.0.0), Redis Cache, Layer-1 PDPA & Failover',
         chapterFile: 'chapters/04-ai-gateway-governance.md',
         labDir: 'labs/m4-gateway/',
         verifyCmd: 'bash labs/m4-gateway/verify_m4.sh',
         dods: ['DoD #1 (ADR-003)', 'DoD #2 (Gateway & Guardrail)', 'DoD #4 (Chaos Failover)'],
         gate: 'Milestone Gate 2 (จบ W8)',
-        summary: 'สร้าง AI Gateway หลายผู้เช่าด้วย LiteLLM Proxy + Kubernetes GAIE v1 InferencePool / llm-d InferenceObjective (EPP v1.0.0) พร้อมสูตรคะแนนจัดเส้นทางที่อ่าน kv_cache_usage_perc และ Prefix Cache จริง, ป้องกัน PII ตาม PDPA (เลขบัตรประชาชน 13 หลัก/เบอร์มือถือ) ในชั้น Pre-call ก่อน Redis Cache, ป้องกัน Retry Storm ด้วย stream_timeout: 3.0 และ Zero-Trust NetworkPolicy',
+        summary: 'สร้าง AI Gateway หลายผู้เช่าด้วย LiteLLM Proxy + Kubernetes GAIE v1.0.0 InferencePool (v1) / InferenceObjective (inference.networking.x-k8s.io/v1alpha2, spec.poolRef) พร้อม EPP Overlay และสูตรคะแนนจัดเส้นทางที่อ่าน kv_cache_usage_perc และ Prefix Cache จริง, ป้องกัน PII ตาม PDPA ด้วย Layer-1 Fast Regex Pre-Filter (NFKC/เลขไทย/zero-width + non-streaming output hook ในสถาปัตยกรรม Defense-in-Depth) ก่อน Redis Cache (--maxmemory 96mb + fail-open), Postgres StatefulSet, stream_timeout: 3.0 และ Zero-Trust NetworkPolicy + Kyverno',
         formulas: [
           {
             name: 'Endpoint Picker (EPP) Routing Score',
@@ -317,22 +321,22 @@
         ],
         tradeoffs: [
           ['Round-Robin Service / Least-Conn', 'ง่าย ไม่ต้องติดตั้ง CRD', 'ไม่เห็นขนาด KV-Cache/Prefix จึงยิงเข้าพอดที่ใกล้เต็ม 98%', 'ไม่เหมาะกับ LLM Production'],
-          ['LiteLLM Proxy + K8s EPP (ext_proc)', 'เห็นทั้ง Prefix Cache, Queue และ KV%, แยก Critical vs Sheddable', 'ต้องดูแล Gateway + EPP + Redis เพิ่ม', 'มาตรฐานหลัก Enterprise AI Governance & Failover']
+          ['LiteLLM Proxy + K8s GAIE v1.0.0 EPP (ext_proc)', 'เห็นทั้ง Prefix Cache, Queue และ KV%, แยก Critical (+100) vs Sheddable (-10)', 'Double-proxy เพิ่ม latency ~2–4ms — ใช้ litellm-gaie-epp-overlay.yaml เฉพาะคลัสเตอร์ที่ลง EPP', 'มาตรฐานหลัก Enterprise AI Governance & Failover']
         ],
         localSteps: [
-          'ตรวจสอบโครงสร้าง litellm_config.yaml (qwen2.5-7b -> vllm-primary-svc:8000 fallback -> vllm-secondary-svc:8000, stream_timeout: 3.0)',
-          'รันชุดทดสอบ pytest 7/7 บน mock_vllm_server (<80MB RAM) และ pdpa_guardrail.py',
-          'ตรวจสอบความสอดคล้องของ Core Stack 14 docs (k8s/gateway-stack.yaml), GAIE v1 CRDs (inference-extension-v1.yaml) และ NetworkPolicy'
+          'ตรวจสอบโครงสร้าง litellm_config.yaml (Zero-CRD Local Direct + extra_headers x-gateway-inference-objective + Redis fail-open) และ litellm-gaie-epp-overlay.yaml',
+          'รันชุดทดสอบ pytest 8/8 บน mock_vllm_server (<80MB RAM) และ pdpa_guardrail.py (ทดสอบเลขไทย ๐-๙, ข้อความไทยติดกัน, zero-width, en/em-dash และ output hook)',
+          'ตรวจสอบความสอดคล้องของ Core Stack 14 docs (k8s/gateway-stack.yaml: Postgres StatefulSet + Redis 96mb + SSOT ConfigMaps), GAIE v1.0.0/v1alpha2 CRDs (inference-extension-v1.yaml) และ Kyverno/NetworkPolicy'
         ],
         localCmd: `cd ${REPO_BASE}\n./scripts/pytest labs/m4-gateway/tests/test_gateway_resilience.py -v\nbash labs/m4-gateway/verify_m4.sh`,
         cloudSteps: [
-          'ชี้ vllm-primary-svc:8000 ไปยัง vLLM AWQ Pod บน NVIDIA L4 และติดตั้ง Gateway API Inference Extension v1.0.0 + llm-d CRDs',
-          'ผูก EPP v1.0.0 ให้ดึง Prometheus V1 metrics จริงจากพอร์ต 8000/metrics ของ Pod และเปิด Zero-Trust NetworkPolicies'
+          'ชี้ vllm-primary-svc:8000 ไปยัง vLLM AWQ Pod บน NVIDIA L4 และติดตั้ง Gateway API Inference Extension v1.0.0 (InferencePool v1 + InferenceObjective v1alpha2) + litellm-gaie-epp-overlay.yaml',
+          'ผูก EPP v1.0.0 ให้ดึง Prometheus V1 metrics จริงจากพอร์ต 8000/metrics ของ Pod และเปิด Zero-Trust NetworkPolicies + Kyverno'
         ],
         cloudCmd: `docker build -t mock-vllm-server:1.0.0 -f labs/m4-gateway/mock_vllm_server/Dockerfile labs/m4-gateway\nkubectl apply -f labs/m4-gateway/k8s/gateway-stack.yaml\nkubectl apply -f labs/m4-gateway/k8s/network-policies.yaml\nkubectl apply -f labs/m4-gateway/k8s/inference-extension-v1.yaml`,
-        chaosHighlight: 'Drill #1: ฉีด latency 5,000ms ที่ Primary (> stream_timeout 3.0s) ระบบสลับไป Secondary อัตโนมัติ (Availability 100%) · Drill #2: batch-team โดนสกัดด้วย HTTP 429 และเลขบัตร 1-1007-01234-56-1 ถูก Mask ก่อนเข้า Cache & Model 100%',
-        optimizationGain: 'p99 TTFT ลดจาก 4,850ms เหลือ 720ms (-85.2%), Primary Blackhole Failover 100% ใน ~3s (จากเดิม Timeout 60s), PDPA Leakage 0%, Capacity เพิ่มจาก Redis +33.3% (ที่ Hit 25%)',
-        files: ['labs/m4-gateway/mock_vllm_server/app.py', 'labs/m4-gateway/mock_vllm_server/pdpa_guardrail.py', 'labs/m4-gateway/litellm_config.yaml', 'labs/m4-gateway/k8s/gateway-stack.yaml', 'labs/m4-gateway/k8s/inference-extension-v1.yaml', 'labs/m4-gateway/k8s/network-policies.yaml', 'labs/m4-gateway/tests/test_gateway_resilience.py'],
+        chaosHighlight: 'Drill #1: ฉีด latency 5,000ms ที่ Primary (> stream_timeout 3.0s) ระบบสลับไป Secondary อัตโนมัติ (Availability 100%) · Drill #2: batch-team โดนสกัดด้วย HTTP 429 และ Layer-1 PDPA Pre-Filter แปลงเลขบัตร 1-1007-01234-56-1 เป็น <THAI_ID_REDACTED> ก่อนเข้า Cache & Model (Defense-in-Depth)',
+        optimizationGain: 'p99 TTFT ลดจาก 4,850ms เหลือ 720ms (-85.2%), Primary Blackhole Failover 100% ใน ~3s (จากเดิม Timeout 60s), Layer-1 PDPA Regex Masking (NFKC/เลขไทย/zero-width + Output Hook), Capacity เพิ่มจาก Redis +33.3% (ที่ Hit 25%)',
+        files: ['labs/m4-gateway/mock_vllm_server/app.py', 'labs/m4-gateway/mock_vllm_server/pdpa_guardrail.py', 'labs/m4-gateway/litellm_config.yaml', 'labs/m4-gateway/k8s/litellm-gaie-epp-overlay.yaml', 'labs/m4-gateway/k8s/gateway-stack.yaml', 'labs/m4-gateway/k8s/inference-extension-v1.yaml', 'labs/m4-gateway/k8s/network-policies.yaml', 'labs/m4-gateway/tests/test_gateway_resilience.py'],
         svgType: 'm4'
       },
       {
@@ -340,13 +344,13 @@
         code: 'M5',
         weeks: 'สัปดาห์ที่ 9–10 (30 ชม.)',
         title: 'บทที่ 5: AI Observability, KEDA Autoscaling & SRE',
-        subtitle: 'DCGM SM_ACTIVE vs GPU_UTIL, PromQL V1 + ITL Fallback, Dual-Trigger KEDA & Postmortem',
+        subtitle: 'DCGM SM_ACTIVE/XID/ECC, PromQL V1 + ITL Fallback, Dual-Trigger KEDA (stabilization 300s) & Postmortem',
         chapterFile: 'chapters/05-observability-autoscaling-sre.md',
         labDir: 'labs/m5-observability-sre/',
         verifyCmd: 'bash labs/m5-observability-sre/verify_m5.sh',
         dods: ['DoD #1 (ADR-004)', 'DoD #3 (Grafana & KEDA)', 'DoD #4 (Runbook & Postmortem)'],
         gate: 'ปูทางสู่ Gate 3',
-        summary: 'เปลี่ยนระบบ AI จากความมืดบอด (GPU_UTIL 99% หลอกตา + CPU HPA ที่ไม่สเกล) สู่ Full-Stack AI Observability: DCGM Profiling (SM_ACTIVE vs DRAM_ACTIVE), PromQL มาตรฐานของ vLLM V1 พร้อม or fallback (time_per_output_token / inter_token_latency) และ clamp_min(..., 1e-9), Multi-Window Burn Rate (14.4× 5m+1h), Dual-Trigger KEDA (AverageValue + Value กรอง pod=~"vllm-primary-.*" จาก Prometheus เพื่อรองรับทั้ง Mock และ Real vLLM Pods), Runbook และ Postmortem',
+        summary: 'เปลี่ยนระบบ AI จากความมืดบอด (GPU_UTIL 99% หลอกตา + CPU HPA ที่ไม่สเกล) สู่ Full-Stack AI Observability: DCGM Profiling (SM_ACTIVE vs DRAM_ACTIVE + Hardware Alerts XID/ECC DBE/Clock Throttle), PromQL มาตรฐานของ vLLM V1 พร้อม or fallback (time_per_output_token / inter_token_latency) และ clamp_min(..., 1e-9), Multi-Window Burn Rate (14.4× 5m+1h), Dual-Trigger KEDA (AverageValue + Value + scaleDown.stabilizationWindowSeconds: 300 แยกจาก cooldownPeriod 1→0) พร้อม mock-vllm-deployment.yaml ที่แยกอิสระ, Runbook (Spot Preemption + Synthetic Canary) และ Postmortem',
         formulas: [
           {
             name: 'KEDA Desired Replicas Formula (Queue + KV Dual Triggers)',
@@ -360,22 +364,22 @@
         tradeoffs: [
           ['DCGM_FI_DEV_GPU_UTIL', 'อ่านง่าย 0–100%', 'หลอกตาช่วง Decode Batch=1 (โชว์ 98% ทั้งที่ SM ว่าง 80%)', 'ห้ามใช้ตัดสินใจซื้อ GPU เพิ่มโดยไม่ดู SM_ACTIVE/DRAM_ACTIVE'],
           ['CPU/RAM HPA มาตรฐาน', 'มีใน K8s โดยไม่ต้องลง Operator', 'vLLM จอง VRAM คงที่ + CPU ต่ำ → HPA ไม่เคยสเกลตอนคิวล้น', 'ห้ามใช้กับ GPU Model Serving'],
-          ['KEDA Dual-Trigger + HF_HOME PVC', 'สเกลล่วงหน้าใน <10s, Drain 60s ไม่มีสตรีมหลุด', 'ต้องติดตั้ง KEDA + Prometheus + RWX/Host Cache', 'มาตรฐาน SRE สำหรับ Production vLLM']
+          ['KEDA Dual-Trigger + HF_HOME PVC', 'สเกลล่วงหน้า (Mock <10s; Cloud L4 PVC ~35–75s), stabilizationWindowSeconds: 300 + Drain 60s ไม่มีสตรีมหลุด', 'ต้องติดตั้ง KEDA + Prometheus + RWX/Host Cache (ระวัง 10 GB vllm/vllm-openai image pull บนโหนดใหม่)', 'มาตรฐาน SRE สำหรับ Production vLLM']
         ],
         localSteps: [
-          'ตรวจสอบ JSON แดชบอร์ด Grafana, กฎ Multi-Window Alert และ KEDA ScaledObject (AverageValue + Value)',
-          'รันสคริปต์จำลอง Chaos Traffic Surge 10x (chaos/trigger_incident.py --simulate) ดูการยิง Alert และการสเกล 1 → 3 Replicas (<10s)',
-          'ตรวจเอกสาร ADR-004, Production Runbook (RB-AI-005) และ Blameless Postmortem (PM-2026-1111) ด้วย verify_m5.sh'
+          'ตรวจสอบ JSON แดชบอร์ด Grafana, กฎ Multi-Window + DCGM Hardware Alert (XID/ECC) และ KEDA ScaledObject (แยก mock-vllm-deployment.yaml อิสระ)',
+          'รันสคริปต์จำลอง Chaos Traffic Surge 10x (chaos/trigger_incident.py --simulate) ดูการยิง Alert และการสเกล 1 → 3 Replicas (<10s Mock)',
+          'ตรวจเอกสาร ADR-004, Production Runbook (RB-AI-005: python3 urllib + Spot Preemption + Canary) และ Blameless Postmortem (PM-2026-1111) ด้วย verify_m5.sh'
         ],
         localCmd: `cd ${REPO_BASE}\npython3 labs/m5-observability-sre/chaos/trigger_incident.py --simulate\nbash labs/m5-observability-sre/verify_m5.sh`,
         cloudSteps: [
           'ติดตั้ง kube-prometheus-stack และ dcgm-exporter ใน namespace monitoring + ติดตั้ง kedacore/keda ใน namespace keda',
-          'Import grafana-dashboard-vllm-v1.json และ apply กฎแจ้งเตือน + ScaledObject จริง'
+          'Import grafana-dashboard-vllm-v1.json และ apply กฎแจ้งเตือน + ScaledObject จริง (ไม่ apply mock-vllm-deployment.yaml บน Cloud GPU)'
         ],
         cloudCmd: `helm upgrade --install monitoring prometheus-community/kube-prometheus-stack -n monitoring --create-namespace\nhelm upgrade --install keda kedacore/keda -n keda --create-namespace\nkubectl apply -f ${REPO_BASE}/labs/m5-observability-sre/prometheus-alert-rules.yaml`,
-        chaosHighlight: 'INC-2026-1111: แอปใส่ Dynamic Timestamp บรรทัดแรกสุดของ System Prompt → Prefix Cache Hit ตก 89.4% → 0.0% ทันที, KV Usage แตะ 94%, Preemptions พุ่ง 6 → KEDA สเกล 1→3 pods ด้วยแคช HF_HOME ฟื้น SLO 490ms ภายใน 25 วินาที',
-        optimizationGain: 'Scale-Out Cold-Start 215s → 8.5s (เร็วขึ้น 25.3×), Peak TTFT p95 4,200ms → 490ms (-88.3%), Dropped Streaming ตอน Scale-in 12% → 0% (ด้วย preStop 5s + terminationGracePeriodSeconds 60)',
-        files: ['labs/m5-observability-sre/grafana-dashboard-vllm-v1.json', 'labs/m5-observability-sre/prometheus-alert-rules.yaml', 'labs/m5-observability-sre/keda-vllm-scaledobject.yaml', 'labs/m5-observability-sre/chaos/trigger_incident.py', 'labs/m5-observability-sre/docs/runbook-kvcache-saturation-and-high-ttft.md'],
+        chaosHighlight: 'INC-2026-1111: แอปใส่ Dynamic Timestamp บรรทัดแรกสุดของ System Prompt → Prefix Cache Hit ตก 89.4% → 0.0% ทันที, KV Usage แตะ 94%, Preemptions พุ่ง 6 → KEDA สเกล 1→3 pods ด้วยแคช HF_HOME ลด Surge Peak เหลือ 2,950ms และฟื้น Steady-State SLO 490ms',
+        optimizationGain: 'Scale-Out Cold-Start 215s → 8.5s Mock / ~35–75s Cloud L4 PVC (vs ~180–240s+ uncached), Surge Peak TTFT 6,450ms → 2,950ms & Post-Scale Steady-State 490ms, Dropped Streaming ตอน Scale-in 12% → 0% (stabilizationWindowSeconds: 300 + preStop 5s + Grace 60s)',
+        files: ['labs/m5-observability-sre/grafana-dashboard-vllm-v1.json', 'labs/m5-observability-sre/prometheus-alert-rules.yaml', 'labs/m5-observability-sre/keda-vllm-scaledobject.yaml', 'labs/m5-observability-sre/mock-vllm-deployment.yaml', 'labs/m5-observability-sre/chaos/trigger_incident.py', 'labs/m5-observability-sre/docs/runbook-kvcache-saturation-and-high-ttft.md'],
         svgType: 'm5'
       },
       {
@@ -389,59 +393,99 @@
         verifyCmd: 'bash labs/m6-capstone-siamshield/verify_capstone.sh',
         dods: ['DoD #1 (20 pts)', 'DoD #2 (25 pts)', 'DoD #3 (20 pts)', 'DoD #4 (20 pts)', 'DoD #5 (15 pts)'],
         gate: 'Milestone Gate 3 (100 คะแนน, ผ่าน >= 85)',
-        summary: 'บูรณาการทุกโมดูล (M1–M5) สร้างแพลตฟอร์มระดับองค์กร Project SiamShield AI บนงบ 1–2× NVIDIA L4 เพื่อรองรับทราฟฟิก 2 ระดับพร้อมกัน: tier-realtime (Critical, TTFT p95 <800ms, ITL p95 <30ms, Availability >=99.9%) และ tier-batch (Sheddable, Throughput >=1,000 tok/s) พร้อม PDPA Zero-PII Leakage, Priority-Shaped Shared Pool และชุดตรวจประเมินครบทั้ง 5 DoDs',
+        summary: 'บูรณาการทุกโมดูล (M1–M5) สร้างแพลตฟอร์มระดับองค์กร Project SiamShield AI บนงบ 1–2× NVIDIA L4 เพื่อรองรับทราฟฟิก 2 ระดับพร้อมกัน: tier-realtime (Critical, TTFT p95 <800ms, ITL p95 <30ms, Availability >=99.9%) และ tier-batch (Sheddable, Throughput >=1,000 tok/s) พร้อม Layer-1 PDPA Pre-Filter (Defense-in-Depth), Priority-Shaped Shared Pool (GAIE v1.0.0 / v1alpha2) และชุดตรวจประเมินครบทั้ง 5 DoDs',
         formulas: [
           {
             name: 'End-to-End Realtime Latency Budget (< 800 ms TTFT)',
             expr: 'TTFT_total = T_auth_pdpa (3.5ms) + T_redis (2.0ms) + T_epp (1.5ms) + T_vllm (≤ 793ms) → Tuned Actual: 640 ms'
           },
           {
-            name: 'Chunked Prefill Protection Step Budget',
-            expr: 'T_step(--max-num-batched-tokens 2048) ≈ 22 ms/step บน L4 AWQ → หั่น batch 3,500 tok ไม่ให้ขวาง realtime decode ITL (< 23.5 ms)'
+            name: 'Chunked Prefill L4 Compute Roofline (121 TFLOPS) & ITL Protection',
+            expr: 'T_step(2048) ≈ 260–380 ms บน L4 (121 TFLOPS floor 221–235 ms) → Mixed Realtime+Batch ใช้ --max-num-batched-tokens 256–512 (หรือแยก Batch / Disaggregated PD) เพื่อคง ITL p95 ~23.8 ms (< 30 ms)'
           }
         ],
         tradeoffs: [
           ['Hard Physical Split (1 GPU Realtime + 1 GPU Batch)', 'กันกวนกัน 100%', 'ไม่มี HA ถ้าระบบหลักพัง + GPU ว่างตอนกลางคืน (Util ต่ำ)', 'ไม่ผ่านเกณฑ์ Availability 99.9% & FinOps'],
           ['Unbounded Shared Pool', 'Util สูงช่วงกลางวัน', 'Noisy Neighbor: งาน Batch ทำ Realtime ค้าง >4s', 'ละเมิด SLA ลูกค้าตลอดเวลา'],
-          ['Priority-Shaped Shared Pool + EPP + Chunked Prefill', 'HA 100%, Fleet Util 75–88%, Cutoff เฉพาะ Batch @ KV>85%', 'ต้องปรับจูนครบ 4 ชั้น (Gateway+EPP+vLLM+KEDA)', 'สถาปัตยกรรมที่เลือกใช้จริงใน Project SiamShield AI']
+          ['Priority-Shaped Shared Pool + EPP + Chunked Prefill (256–512 Mixed / PD)', 'HA 100%, Fleet Util 75–88%, Cutoff เฉพาะ Batch @ KV>85%', 'ต้องปรับจูนครบ 4 ชั้น (Gateway+EPP+vLLM+KEDA) และคุม Chunk Budget ไม่ให้ prefill ขวาง decode', 'สถาปัตยกรรมที่เลือกใช้จริงใน Project SiamShield AI']
         ],
         localSteps: [
-          'ตรวจสอบ Core Stack 15 docs (k8s/siamshield-platform.yaml พร้อม Service labels) และ CRD Stack 9 docs (k8s/siamshield-crds.yaml: GAIE v1 + llm-d + KEDA)',
-          'รัน siamshield_simulator.py จำลอง 5 ด่านครบวงจร (VRAM/FinOps, PDPA Redact, Two-Tier Batch Flood Isolation, Failover 59ms, KEDA 1→3 pods)',
+          'ตรวจสอบ Pure Gateway/State Stack 10 docs (k8s/siamshield-platform.yaml: Postgres StatefulSet + Redis 96mb), Local Mock Backends 6 docs (k8s/siamshield-mock-backends.yaml) และ CRD Stack 9 docs (k8s/siamshield-crds.yaml: GAIE v1.0.0 / v1alpha2 + KEDA stabilizationWindowSeconds: 300)',
+          'รัน siamshield_simulator.py จำลอง 5 ด่านครบวงจร (Pure GiB VRAM/FinOps, Layer-1 PDPA Redact, Two-Tier Batch Flood Isolation, Failover ~59.3ms, KEDA 1→3 pods)',
           'รัน verify_capstone.sh ประเมินคะแนนครบทั้ง 5 DoDs (ต้องได้ >= 85/100 คะแนนและไม่ติด Auto-Fail ทั้ง 3 ข้อ)'
         ],
         localCmd: `cd ${REPO_BASE}\npython3 labs/m6-capstone-siamshield/src/siamshield_simulator.py\nbash labs/m6-capstone-siamshield/verify_capstone.sh`,
         cloudSteps: [
-          'ดีพลอย Primary & Secondary vLLM AWQ จาก Helm M2 + OpenTofu M1 (หรือ AWS g6.xlarge Spot ใน labs/optional-cloud-aws/) แล้ว apply siamshield-platform.yaml + siamshield-crds.yaml',
+          'ดีพลอย Primary & Secondary vLLM AWQ จาก Helm M2 + OpenTofu M1 (หรือ AWS g6.xlarge Spot ใน labs/optional-cloud-aws/) แล้ว apply เฉพาะ siamshield-platform.yaml (10 docs) + siamshield-crds.yaml (9 docs) โดยไม่ apply siamshield-mock-backends.yaml',
           'ยิงทดสอบผ่านพอร์ต 4000 ของ litellm-gateway-svc ด้วย --backend openai-chat แล้วทำลายทรัพยากรด้วย tofu destroy ทันทีหลังบันทึกผล'
         ],
-        cloudCmd: `kubectl apply -f ${REPO_BASE}/labs/m6-capstone-siamshield/k8s/siamshield-platform.yaml\nkubectl apply -f ${REPO_BASE}/labs/m6-capstone-siamshield/k8s/siamshield-crds.yaml\nbash labs/m3-vllm/run_benchmark_suite.sh --live --url http://localhost:4000 --backend openai-chat`,
-        chaosHighlight: 'The Perfect Storm (Multi-Fault Compound Incident): Batch Flood + โจมตีเลขบัตรประชาชน + Primary Blackhole (250ms+) + KV-Cache ทะลุ 91% พร้อมกัน → Gateway กวาด PII เป็น <THAI_ID_REDACTED>, สกัด Batch ที่ HTTP 429, Failover ไป Secondary ใน ~59ms และ KEDA ขยาย Primary 1→3 pods ฟื้นฟูครบ 100%',
-        optimizationGain: 'ที่โหลดผสม Realtime + Batch: Realtime TTFT p95 4,180ms → 640ms (-84.7%), ITL p95 86ms → 23.5ms (-72.7%), Failover 60,000ms → 59.8ms, PDPA Leakage 100% → 0.0%, ต้นทุน $1.12 → $0.33 / 1M Tokens',
-        files: ['labs/m6-capstone-siamshield/Makefile', 'labs/m6-capstone-siamshield/k8s/siamshield-platform.yaml', 'labs/m6-capstone-siamshield/k8s/siamshield-crds.yaml', 'labs/m6-capstone-siamshield/src/siamshield_simulator.py', 'labs/m6-capstone-siamshield/docs/design-doc.md', 'labs/m6-capstone-siamshield/reports/capstone-optimization-report.md', 'labs/m6-capstone-siamshield/docs/interview-defense-guide.md', 'labs/optional-cloud-aws/README.md'],
+        cloudCmd: `kubectl apply -f ${REPO_BASE}/labs/m6-capstone-siamshield/k8s/siamshield-platform.yaml\nkubectl apply -f ${REPO_BASE}/labs/m6-capstone-siamshield/k8s/siamshield-crds.yaml\nbash labs/m3-vllm/run_benchmark_suite.sh --live --url http://localhost:4000 --backend openai-chat --model qwen2.5-7b --api-key <VIRTUAL_KEY> --metrics-url http://localhost:8000`,
+        chaosHighlight: 'The Perfect Storm (Multi-Fault Compound Incident): Batch Flood + โจมตีเลขบัตรประชาชน + Primary Blackhole (250ms+) + KV-Cache ทะลุ 91% พร้อมกัน → Gateway Layer-1 Pre-Filter กวาด PII เป็น <THAI_ID_REDACTED>, สกัด Batch ที่ HTTP 429, Failover ไป Secondary ใน ~59.3ms (Mock; ~3.1–3.6s บน Production stream_timeout 3.0s) และ KEDA ขยาย Primary 1→3 pods ฟื้นฟูครบ 100%',
+        optimizationGain: 'ที่โหลดผสม Realtime + Batch (Modeled L4): Realtime TTFT p95 4,180ms → 640ms (-84.7%), ITL p95 86ms → 23.8ms (-72.3%), KV Pool 13.82 GiB (258,773 tok, 4.41×), Failover ~59.3ms (Mock), Layer-1 PDPA Regex Masking (Defense-in-Depth), ต้นทุน $1.50 → $0.33/1M (-45.7% @50% 1× L4; 2× L4 HA BE 54.3%)',
+        files: ['labs/m6-capstone-siamshield/Makefile', 'labs/m6-capstone-siamshield/k8s/siamshield-platform.yaml', 'labs/m6-capstone-siamshield/k8s/siamshield-mock-backends.yaml', 'labs/m6-capstone-siamshield/k8s/siamshield-crds.yaml', 'labs/m6-capstone-siamshield/src/siamshield_simulator.py', 'labs/m6-capstone-siamshield/docs/design-doc.md', 'labs/m6-capstone-siamshield/reports/capstone-optimization-report.md', 'labs/m6-capstone-siamshield/docs/interview-defense-guide.md', 'labs/optional-cloud-aws/README.md'],
         svgType: 'm6'
+      },
+      {
+        id: 'm7',
+        code: 'M7',
+        weeks: 'Block 7: W19–W21',
+        title: 'บทที่ 7: AI Cluster Scheduling & Training — Kueue, DRA & Slurm',
+        subtitle: 'Multi-Tenant Batch GPU Queueing, DRA v1 GA CEL Selection & HPC Slurm Simulation',
+        chapterFile: 'chapters/07-cluster-training-kueue-dra-slurm.md',
+        labDir: 'labs/m7-cluster-training/',
+        verifyCmd: 'VERIFY_MODE=static bash labs/m7-cluster-training/verify_m7.sh',
+        dods: ['ADR-005', 'Advanced Cluster Track'],
+        gate: 'Block 7 Track Completion',
+        summary: 'ขยายสเกลจาก Online Inference สู่ Batch & Distributed Training บนคลัสเตอร์หลายทีมด้วย Kubernetes Kueue (Gang Scheduling, Cohort Borrowing 67%–100%, Preemption + PID-1 exec python3 / PVC Atomic Checkpoint / exit 143), Kubernetes DRA (resource.k8s.io/v1 GA, v1beta1 compat + CEL .compareTo(quantity("20Gi")) >= 0) และ Slurm HPC Simulation (slurm.conf + srun + sinfo/sbatch/scontrol) พร้อมสมการ Young-Daly Optimal Checkpoint Interval และ Ring-AllReduce',
+        formulas: [
+          {
+            name: 'Young-Daly Optimal Checkpoint Interval & Goodput',
+            expr: 'T_opt = √(2 · T_ckpt · MTBF)  →  5m/24h: 120m (66.5%→92.3%)  |  70B AdamW (12 B/param = 0.84 TB, 42s): 31.8m (η=95.78%)'
+          },
+          {
+            name: 'Ring-AllReduce Communication Volume (N GPUs)',
+            expr: 'V_comm = 2 · ((N - 1) / N) · Ψ   (70B TP=2: 83.9 MB / 0.19 ms | 405B TP=8: 462.4 MB / 1.03 ms บน NVLink 450 GB/s uni)'
+          }
+        ],
+        tradeoffs: [
+          ['Default kube-scheduler', 'Pod-by-Pod', 'เสี่ยง Resource Deadlock ใน Multi-Node Training', 'ห้ามใช้กับ Distributed Training'],
+          ['Kubernetes Kueue', 'Gang Admission + Cohort Borrowing (lendingLimit: 4 → 100% burst) + Preemption', 'ต้องมี Kueue Controller CRD + PID-1 PVC Checkpoint (exit 143)', 'เหมาะกับ Shared K8s Inference + Training'],
+          ['Kubernetes DRA (v1 GA / v1beta1)', 'CEL .compareTo(quantity("20Gi")) >= 0 + DeviceClass + CDI', 'GA บน K8s 1.34+ (v1beta1 compat บน 1.31–1.33)', 'เหนือกว่า Device Plugin Time-Slicing'],
+          ['Slurm HPC (slurmctld)', 'Overhead ต่ำ + Topology-aware + srun + --requeue', 'คนละ Control Plane กับ K8s (Local sim ใช้ accounting_storage/none)', 'มาตรฐานศูนย์วิจัย/Neocloud GPU ขนาดใหญ่']
+        ],
+        localSteps: [
+          'ตรวจสอบ Queueing Manifests (ResourceFlavor, WorkloadPriorityClass, ClusterQueue lendingLimit: 4) และ Sample Jobs (UID 10001 + PID-1 exec python3 + PVC os.replace + sys.exit(143))',
+          'ตรวจสอบ Kubernetes DRA DeviceClass + ResourceClaimTemplate (resource.k8s.io/v1 GA, CEL .compareTo(quantity("20Gi")) >= 0) และ ADR-005',
+          'รัน Slurm Simulation Cluster (slurmctld -D + slurm.conf + c1 + c2 + shared hf_cache + srun) ผ่าน docker-compose.slurm.yml หรือตรวจสอบด้วย verify_m7.sh'
+        ],
+        localCmd: `cd ${REPO_BASE}\nVERIFY_MODE=static bash labs/m7-cluster-training/verify_m7.sh`,
+        cloudSteps: [
+          'ติดตั้ง Kueue Controller บน Kind/Cloud K8s แล้ว apply kueue/queues.yaml และ kueue/sample-jobs.yaml เพื่อทดสอบ Preemption',
+          'ทดสอบ Bad GPU Node Drain (Xid 79 / ECC Error) และ Cohort Borrowing Reclaim'
+        ],
+        cloudCmd: `kubectl apply -f ${REPO_BASE}/labs/m7-cluster-training/kueue/queues.yaml\nkubectl apply -f ${REPO_BASE}/labs/m7-cluster-training/kueue/sample-jobs.yaml`,
+        chaosHighlight: 'Bad GPU Node Drain (Xid 79 ECC Error) + Cohort Borrowing Starvation: ตั้ง reclaimWithinCohort: Any และ WorkloadPriorityClass (1000 vs 100) พร้อม PID-1 exec python3 / PVC Atomic Checkpoint + exit 143 (K8s) และ srun + #SBATCH --requeue --signal=B:TERM@30 (Slurm)',
+        optimizationGain: 'ปรับ Checkpoint Interval ตาม Young-Daly จาก 10 นาที → 120 นาที (MTBF 24 ชม.) เพิ่ม Effective Goodput จาก 66.51% เป็น 92.31% (+25.80%); สำหรับ 70B AdamW (12 B/param = 0.84 TB, T_ckpt=42s) ได้ T_opt = 31.8 min, η = 95.78%',
+        files: ['chapters/07-cluster-training-kueue-dra-slurm.md', 'labs/m7-cluster-training/kueue/queues.yaml', 'labs/m7-cluster-training/kueue/sample-jobs.yaml', 'labs/m7-cluster-training/dra/gpu-dra-example.yaml', 'labs/m7-cluster-training/slurm-sim/slurm.conf', 'labs/m7-cluster-training/slurm-sim/docker-compose.slurm.yml', 'labs/m7-cluster-training/slurm-sim/submit_mock_train.sbatch', 'labs/m7-cluster-training/docs/adr-005-training-scheduling-kueue-dra-slurm.md', 'labs/m7-cluster-training/verify_m7.sh'],
+        svgType: 'm7'
       }
     ];
 
     const WEEKS_DATA = [
-      { week: 'W1', module: 'M1', gate: 'gate1', title: 'Production AI Containers (uv) & Bounded Queue', cmd: './scripts/pytest labs/m1-foundations/tests/test_main.py -v', deliverables: 'Dockerfile (Multi-stage, Non-root 10001, readOnly), app/main.py (HTTP 429 Semaphore), .github/workflows/ci.yml (Trivy)' },
-      { week: 'W2', module: 'M1', gate: 'gate1', title: 'Declarative IaC (OpenTofu) & ADR-001', cmd: 'bash labs/m1-foundations/verify_m1.sh', deliverables: 'infra/*.tf (ai-platform-local, HF_HOME cache mount, L4 guardrail variables), docs/adr-001-container-and-model-cache-strategy.md' },
-      { week: 'W3', module: 'M2', gate: 'gate1', title: 'K8s Workloads, 3 Probes & Production Helm Chart', cmd: 'helm lint labs/m2-k8s-gpu/charts/ai-inference-service', deliverables: 'Helm Chart (startupProbe, readinessProbe, livenessProbe, preStop sleep 5, hf-model-cache-pvc, PriorityClass)' },
-      { week: 'W4', module: 'M2', gate: 'gate1', title: 'GPU VRAM Sizing Math, Time-Slicing vs MIG & Gate 1', cmd: 'bash labs/m2-k8s-gpu/verify_m2.sh', deliverables: 'vram_calculator.py + pytest 5/5, gpu-time-slicing-config.yaml (--enforce-eager), adr-002 & Milestone Gate 1 ผ่าน 100%' },
-      { week: 'W5', module: 'M3', gate: 'gate2', title: 'vLLM V1 Internals, PagedAttention & Baseline CPU/GPU', cmd: 'bash labs/m3-vllm/start_vllm_baseline.sh --local-cpu --dry-run', deliverables: 'เข้าใจ APIServer/EngineCore, V1 Defaults (APC + Chunked Prefill), RECOMPUTE Preemption และ Baseline (--no-enable-prefix-caching)' },
-      { week: 'W6', module: 'M3', gate: 'gate2', title: 'Quantization (AWQ/FP8), APC & Unit Economics Report', cmd: 'bash labs/m3-vllm/verify_m3.sh', deliverables: 'start_vllm_optimized.sh (4.76× KV Pool), run_benchmark_suite.sh --simulate (Break-even 27.1%), optimization-report-template.md' },
-      { week: 'W7', module: 'M4', gate: 'gate2', title: 'Enterprise AI Gateway (LiteLLM), Redis & Fallbacks', cmd: './scripts/pytest labs/m4-gateway/tests/test_gateway_resilience.py -v', deliverables: 'mock_vllm_server (<80MB, 9 V1 metrics), litellm_config.yaml (Virtual Keys, Redis Cache, stream_timeout: 3.0)' },
-      { week: 'W8', module: 'M4', gate: 'gate2', title: 'K8s Inference Extension (EPP), PDPA Guardrails & Gate 2', cmd: 'bash labs/m4-gateway/verify_m4.sh', deliverables: 'pdpa_guardrail.py (<THAI_ID_REDACTED> Pre-call), k8s/gateway-stack.yaml (14 docs) + inference-extension-v1.yaml (8 docs: GAIE v1/llm-d) + network-policies.yaml, ADR-003 & Gate 2 ผ่าน 100%' },
-      { week: 'W9', module: 'M5', gate: 'gate3', title: 'AI Observability: Prometheus, Grafana & DCGM Telemetry', cmd: 'python3 -c "import json; json.load(open(\'labs/m5-observability-sre/grafana-dashboard-vllm-v1.json\'))"', deliverables: 'แยก SM_ACTIVE vs DRAM_ACTIVE vs GPU_UTIL, grafana-dashboard-vllm-v1.json (ITL fallback + 1e-9 clamp), OTel GenAI schema' },
-      { week: 'W10', module: 'M5', gate: 'gate3', title: 'KEDA Autoscaling, Chaos Drill, Runbook & Postmortem', cmd: 'bash labs/m5-observability-sre/verify_m5.sh', deliverables: 'keda-vllm-scaledobject.yaml (Queue+KV triggers), prometheus-alert-rules.yaml (Burn Rate 14.4×), chaos/trigger_incident.py, Runbook & PM' },
-      { week: 'W11', module: 'M6', gate: 'gate3', title: 'Capstone Design Doc & SiamShield Full-Stack', cmd: 'python3 labs/m6-capstone-siamshield/src/siamshield_simulator.py', deliverables: 'docs/design-doc.md (3 Decisions + Trade-offs), k8s/siamshield-platform.yaml (20 K8s docs), Two-Tier Critical vs Sheddable Isolation' },
-      { week: 'W12', module: 'M6', gate: 'gate3', title: 'Capstone Chaos, 5-DoD Evaluation & Interview Defense', cmd: 'bash labs/m6-capstone-siamshield/verify_capstone.sh', deliverables: 'capstone-optimization-report.md, capstone-runbook.md, capstone-postmortem.md, interview-defense-guide.md & Gate 3 Score 100/100' }
+      { week: 'B1', module: 'M1', gate: 'gate1', title: 'Block 1 (W1–W3): M1 Foundations & Linux Networking', cmd: 'VERIFY_MODE=static bash labs/m1-foundations/verify_m1.sh', deliverables: 'Dockerfile (Multi-stage, Non-root 10001, readOnly), app/main.py (HTTP 429), OpenTofu + HF_HOME, Trivy CI, ADR-001, iximiuz/SadServers Easy' },
+      { week: 'B2', module: 'M2', gate: 'gate1', title: 'Block 2 (W4–W6): M2 K8s GPU Orchestration (Gate 1)', cmd: 'VERIFY_MODE=static bash labs/m2-k8s-gpu/verify_m2.sh', deliverables: 'Helm Chart (3 Probes + preStop 5s + inference-pool label), vram_calculator.py (Pure GiB 8/8), Time-Slicing vs MIG, fake-gpu-operator, ADR-002 & Milestone Gate 1' },
+      { week: 'B3', module: 'M3', gate: 'gate2', title: 'Block 3 (W7–W9): M3 vLLM V1 Serving & Optimization', cmd: 'VERIFY_MODE=static bash labs/m3-vllm/verify_m3.sh --target examples', deliverables: 'vLLM V1 (APC + Chunked Prefill), AWQ/FP8 (4.41× KV Pool / 258.8k tok), eval_thai_quality.py, Benchmark (27.1% 1× L4 / 54.3% HA Break-even), MIT EfficientML' },
+      { week: 'B4', module: 'M4', gate: 'gate2', title: 'Block 4 (W10–W12): M4 AI Gateway & Governance (Gate 2)', cmd: 'VERIFY_MODE=static bash labs/m4-gateway/verify_m4.sh', deliverables: 'LiteLLM + Bounded Redis + Postgres StatefulSet + Failover, Layer-1 PDPA Masking (<THAI_ID_REDACTED>), GAIE v1.0.0/v1alpha2 EPP Overlay, NetworkPolicies + Kyverno, ADR-003 & Gate 2' },
+      { week: 'B5', module: 'M5', gate: 'gate3', title: 'Block 5 (W13–W15): M5 Observability, KEDA & SRE', cmd: 'VERIFY_MODE=static bash labs/m5-observability-sre/verify_m5.sh', deliverables: 'Grafana 9 Panels (vLLM V1 + DCGM XID/ECC), Multi-window Burn-Rate Alerts, KEDA Dual-Triggers (stabilizationWindowSeconds: 300) + decoupled Mock, OTel 32GB Overlay, Runbook & Postmortem' },
+      { week: 'B6', module: 'M5', gate: 'gate3', title: 'Block 6 (W16–W18): GitOps & LLMOps Bridge', cmd: 'python3 scripts/make verify-static', deliverables: 'Argo CD App-of-Apps (labs/m6-capstone-siamshield/gitops/), CNOE idpbuilder, Made With ML & DataTalks.Club MLOps/LLM Zoomcamp' },
+      { week: 'B7', module: 'M7', gate: 'gate3', title: 'Block 7 (W19–W21): M7 Cluster Training (Kueue, DRA & Slurm)', cmd: 'VERIFY_MODE=static bash labs/m7-cluster-training/verify_m7.sh', deliverables: 'Kueue ClusterQueue/LocalQueue (PID-1 PVC Checkpoint + exit 143), Kubernetes DRA (v1 GA CEL .compareTo), Slurm Docker Sim (slurm.conf + srun), Young-Daly Goodput Math, ADR-005 & CS336' },
+      { week: 'B8', module: 'M6', gate: 'gate3', title: 'Block 8 (W22–W24): M6 Capstone SiamShield AI (Gate 3)', cmd: 'VERIFY_MODE=static bash labs/m6-capstone-siamshield/verify_capstone.sh --target examples', deliverables: 'Two-Tier Realtime vs Batch, siamshield-platform.yaml (10 docs) + mock-backends (6 docs) + crds (9 docs), System Design Playbooks, 5 DoDs 100/100 & 34 Q&A' }
     ];
 
     const MILESTONE_GATES = [
-      { id: 'gate1', name: 'Milestone Gate 1 (จบสัปดาห์ที่ 4)', desc: 'Container Security (UID 10001 + Read-Only) + OpenTofu + Helm Chart 3 Probes + GQA VRAM Math ผ่าน 100%', cmds: 'bash labs/m1-foundations/verify_m1.sh && bash labs/m2-k8s-gpu/verify_m2.sh' },
-      { id: 'gate2', name: 'Milestone Gate 2 (จบสัปดาห์ที่ 8)', desc: 'vLLM V1 Optimization (AWQ 4.76× + Unit Economics 27.1%) + AI Gateway (LiteLLM + EPP + PDPA Pre-call + Failover) ผ่าน 100%', cmds: 'bash labs/m3-vllm/verify_m3.sh && bash labs/m4-gateway/verify_m4.sh' },
-      { id: 'gate3', name: 'Milestone Gate 3 (จบสัปดาห์ที่ 12)', desc: 'Observability V1/DCGM + KEDA Dual Triggers + Capstone Project SiamShield AI ครบ 5 DoDs (>= 85/100 คะแนน) และไม่ติด Auto-Fail', cmds: 'bash labs/m5-observability-sre/verify_m5.sh && bash labs/m6-capstone-siamshield/verify_capstone.sh' }
+      { id: 'gate1', name: 'Milestone Gate 1 (จบสัปดาห์ที่ 6 / Block 2)', desc: 'Container Security (UID 10001 + Read-Only) + OpenTofu + Helm Chart 3 Probes + GQA Pure Binary GiB VRAM Math ผ่าน 100%', cmds: 'bash labs/m1-foundations/verify_m1.sh && bash labs/m2-k8s-gpu/verify_m2.sh' },
+      { id: 'gate2', name: 'Milestone Gate 2 (จบสัปดาห์ที่ 12 / Block 4)', desc: 'vLLM V1 Optimization (AWQ 4.41× + Unit Economics 27.1% / 54.3% HA) + AI Gateway (LiteLLM + GAIE v1.0.0 EPP + Layer-1 PDPA Pre-call + Failover) ผ่าน 100%', cmds: 'bash labs/m3-vllm/verify_m3.sh && bash labs/m4-gateway/verify_m4.sh' },
+      { id: 'gate3', name: 'Milestone Gate 3 (จบสัปดาห์ที่ 24 / Block 8)', desc: 'Observability V1/DCGM + KEDA (stabilization 300s) + M7 Cluster Track + Capstone Project SiamShield AI ครบ 5 DoDs (>= 85/100 คะแนน) และไม่ติด Auto-Fail', cmds: 'bash labs/m5-observability-sre/verify_m5.sh && bash labs/m6-capstone-siamshield/verify_capstone.sh && bash labs/m7-cluster-training/verify_m7.sh' }
     ];
 
     const DOD_RUBRIC = [
@@ -451,7 +495,7 @@
         title: 'System Design & Architecture Trade-Offs',
         artifact: 'labs/m6-capstone-siamshield/docs/design-doc.md + adr-001..004',
         remediate: 'ทบทวนบทที่ 1, 2, 3, 6 และตรวจสอบการคำนวณด้วย labs/m2-k8s-gpu/vram_calculator.py',
-        criteria: 'มีสมการ GPU VRAM Sizing (299,593 tokens บน AWQ), คำนวณจุดคุ้มทุน Break-even 27.1% และเปรียบเทียบทางเลือก >= 2 ทางใน 3 การตัดสินใจหลักครบ',
+        criteria: 'มีสมการ GPU VRAM Sizing (Pure Binary GiB: 258,773 tokens บน AWQ), คำนวณจุดคุ้มทุน Break-even 27.1% (1× L4) / 54.3% (2× L4 HA) และเปรียบเทียบทางเลือก >= 2 ทางใน 3 การตัดสินใจหลักครบ',
         maxPts: 20,
         levels: [
           { key: 'none', label: 'ยังไม่ส่ง (0)', pts: 0 },
@@ -464,9 +508,9 @@
         id: 'dod2',
         code: 'DoD #2',
         title: 'Reproducible IaC, K8s Helm & Gateway Stack',
-        artifact: 'Makefile + k8s/siamshield-platform.yaml (20 Docs) + src/siamshield_simulator.py',
-        remediate: 'ทบทวนบทที่ 1, 2, 4 และตรวจสอบการตั้งค่า Non-root UID 10001, HF_HOME PVC และ PDPA Masking',
-        criteria: 'Multi-stage Non-root UID 10001, readOnlyRootFilesystem: true, ผูก HF_HOME PVC, terminationGracePeriodSeconds: 60, PDPA <THAI_ID_REDACTED> และแยกโควตา Batch 429 จริง',
+        artifact: 'Makefile + k8s/siamshield-platform.yaml (10 Docs) + siamshield-mock-backends.yaml (6 Docs) + src/siamshield_simulator.py',
+        remediate: 'ทบทวนบทที่ 1, 2, 4 และตรวจสอบการตั้งค่า Non-root UID 10001, HF_HOME PVC และ Layer-1 PDPA Masking',
+        criteria: 'Multi-stage Non-root UID 10001, readOnlyRootFilesystem: true, ผูก HF_HOME PVC, terminationGracePeriodSeconds: 60, Layer-1 PDPA Pre-Filter <THAI_ID_REDACTED> (Defense-in-Depth) และแยกโควตา Batch 429 จริง',
         maxPts: 25,
         levels: [
           { key: 'none', label: 'ยังไม่ส่ง (0)', pts: 0 },
@@ -481,7 +525,7 @@
         title: 'Measurable Two-Tier Optimization Report',
         artifact: 'labs/m6-capstone-siamshield/reports/capstone-optimization-report.md',
         remediate: 'ทบทวนบทที่ 3 และ 6 หัวข้อที่ 6 (5-Step Optimization: Baseline → Hypothesis → Fix → Measure → Explain)',
-        criteria: 'แสดงตาราง Before vs After (TTFT p95 640ms < 800ms, ITL p95 23.5ms < 30ms, KV Pool 4.76×, $0.33/1M) พร้อมอธิบายกลไกฮาร์ดแวร์ Prefill/Decode ถูกต้อง',
+        criteria: 'แสดงตาราง Before vs After (TTFT p95 640ms < 800ms, ITL p95 23.8ms < 30ms, KV Pool 4.41× / 13.82 GiB / 258,773 tok, $0.33/1M @50% -45.7%) พร้อมอธิบายกลไกฮาร์ดแวร์ Prefill/Decode ถูกต้อง',
         maxPts: 20,
         levels: [
           { key: 'none', label: 'ยังไม่ส่ง (0)', pts: 0 },
@@ -496,7 +540,7 @@
         title: 'SRE Observability, KEDA, Runbook & Postmortem',
         artifact: 'docs/runbooks/capstone-runbook.md + docs/postmortems/capstone-postmortem.md + M5 JSON/YAML',
         remediate: 'ทบทวนบทที่ 5 และ 6 (Canonical V1 PromQL + Dual-Trigger KEDA + 4-Step Runbook + 5 Whys Postmortem)',
-        criteria: 'ใช้ชื่อ vLLM V1 Metrics ถูกต้อง 100%, KEDA Dual-Triggers (AverageValue queue + Value kv_cache) กรอง pod=~"vllm-primary-.*" จาก Prometheus (ใช้งานได้ทั้ง Mock และ Real vLLM แทน server_id), Runbook 4 ขั้น และ Postmortem 5 Whys สมบูรณ์',
+        criteria: 'ใช้ชื่อ vLLM V1 Metrics ถูกต้อง 100%, KEDA Dual-Triggers (AverageValue queue + Value kv_cache + stabilizationWindowSeconds: 300) กรอง pod=~"vllm-primary-.*" จาก Prometheus, DCGM XID/ECC Alerts, Runbook 4 ขั้น และ Postmortem 5 Whys สมบูรณ์',
         maxPts: 20,
         levels: [
           { key: 'none', label: 'ยังไม่ส่ง (0)', pts: 0 },
@@ -509,9 +553,9 @@
         id: 'dod5',
         code: 'DoD #5',
         title: 'Mid-Level Architecture Defense & Interview Readiness',
-        artifact: 'labs/m6-capstone-siamshield/docs/interview-defense-guide.md + คำถาม 29 ข้อ',
-        remediate: 'ฝึกใช้ Tab 5 (Interview Flashcards) ทบทวนคำถามทั้ง 29 ข้อจนตอบคล่องครบทุกบท',
-        criteria: 'อธิบายเหตุผล Why & Trade-offs, คำนวณ VRAM/Unit Economics สด, และอธิบาย End-to-End Request Lifecycle รวมถึงวิธีสเกล 2 → 20 GPUs ได้ชัดเจน',
+        artifact: 'labs/m6-capstone-siamshield/docs/interview-defense-guide.md + docs/system-design-playbooks.md + คำถาม 34 ข้อ',
+        remediate: 'ฝึกใช้ Tab 5 (Interview Flashcards) ทบทวนคำถามทั้ง 34 ข้อและซ้อม Whiteboard ใน docs/system-design-playbooks.md',
+        criteria: 'อธิบายเหตุผล Why & Trade-offs, คำนวณ VRAM/Unit Economics สด (1× L4 27.1% vs 2× L4 HA 54.3%), และอธิบาย End-to-End Request Lifecycle รวมถึงวิธีสเกล 2 → 20 GPUs ได้ชัดเจน',
         maxPts: 15,
         levels: [
           { key: 'none', label: 'ยังไม่ส่ง (0)', pts: 0 },
@@ -523,12 +567,12 @@
     ];
 
     const AUTO_FAIL_CHECKS = [
-      { id: 'af_pdpa', label: 'มีเลขบัตรประชาชนไทย 13 หลักหลุดรอดเข้าโมเดลหรือ Redis Cache โดยไม่ถูกแปลงเป็น <THAI_ID_REDACTED>' },
+      { id: 'af_pdpa', label: 'มีเลขบัตรประชาชนไทย 13 หลักหลุดรอดจาก Layer-1 Pre-Filter เข้าโมเดลหรือ Redis Cache โดยไม่ถูกแปลงเป็น <THAI_ID_REDACTED>' },
       { id: 'af_hfhome', label: 'ลืมผูกโวลุ่ม HF_HOME=/cache/huggingface (hf-model-cache-pvc) ใน Deployment ของโมเดล' },
       { id: 'af_metrics', label: 'ใช้ชื่อ Prometheus Metric เก่าของ vLLM V0 (เช่น vllm:gpu_cache_usage_perc) หรือตั้ง KEDA สเกลจาก CPU เพียงอย่างเดียว' }
     ];
 
-    // All 29 Interview Questions & Strong Mid-Level Model Answers from Chapters 01–06
+    // All 34 Interview Questions & Strong Mid-Level Model Answers from Chapters 01–07
     const INTERVIEW_QUESTIONS = [
       // Module 1 (4 questions)
       {
@@ -566,26 +610,26 @@
       // Module 2 (5 questions)
       {
         id: 'q5', module: 'M2', topic: 'Live GPU VRAM Sizing & Trade-offs',
-        question: 'จงคำนวณสดให้ดูว่า ถ้าต้องการรันโมเดล 8B parameters (FP16, 32 layers, GQA 8 KV heads, head_dim 128) รองรับ Context 8,192 tokens พร้อมกัน 32 concurrent requests บนการ์ด NVIDIA L4 (24GB VRAM) 1 ใบ จะพอหรือไม่? ถ้าไม่พอ คุณมีทางเลือกเชิงวิศวกรรมอะไรบ้าง?',
+        question: 'จงคำนวณสดให้ดูว่า ถ้าต้องการรันโมเดล 8B parameters (FP16, 32 layers, GQA 8 KV heads, head_dim 128) รองรับ Context 8,192 tokens พร้อมกัน 32 concurrent requests บนการ์ด NVIDIA L4 (24 GiB raw / 22.50 GiB ECC-usable VRAM) 1 ใบ จะพอหรือไม่? ถ้าไม่พอ คุณมีทางเลือกเชิงวิศวกรรมอะไรบ้าง?',
         points: [
-          'คำนวณสด: (1) Weights = 8B × 2B = 16.0 GB, (2) KV/token = 2 × 32 × 8 × 128 × 2B = 131,072 bytes = 128 KiB/token, (3) KV รวม = 128 KiB × 8,192 × 32 = 32 GiB (≈ 34.4 GB), (4) บวก CUDA Overhead ~2.5 GB รวม = 52.9 GB (> 24 GB L4 ถึง 2.2× ไม่พอแน่นอน)',
-          'ทางเลือก & Trade-offs: (1) Weight Quantization → INT4-AWQ (~4.5 GB) หรือ FP8 (~8 GB) แลกกับ Perplexity เปลี่ยนเล็กน้อย (<1%), (2) KV-Cache FP8 (--kv-cache-dtype fp8) ลด KV ลงครึ่งหนึ่ง, (3) ลด --max-model-len (4096) + เปิด APC แชร์ System Prompt'
+          'คำนวณสดใน Pure Binary GiB (1024³ B): (1) Weights = (8.03B × 2B) / 1024³ = 14.96 GiB, (2) KV/token = 2 × 32 × 8 × 128 × 2B = 131,072 bytes = 128 KiB/token, (3) KV รวม = 128 KiB × 8,192 × 32 = 32.00 GiB, (4) บวก CUDA Overhead 2.50 GiB รวม = 49.46 GiB (> 22.50 GiB ECC-usable L4 ถึง 2.2× ไม่พอแน่นอน)',
+          'ทางเลือก & Trade-offs: (1) Weight Quantization → INT4-AWQ (~5.22 GiB untied สำหรับ Qwen2.5-7B / ~5.6 GiB สำหรับ 8B) หรือ FP8 (~8.11 GiB) แลกกับ Perplexity เปลี่ยนเล็กน้อย (<1%), (2) KV-Cache FP8 (--kv-cache-dtype fp8) ลด KV ลงครึ่งหนึ่ง, (3) ลด --max-model-len (4096) + เปิด APC แชร์ System Prompt'
         ]
       },
       {
         id: 'q6', module: 'M2', topic: 'Compute-Bound Prefill vs Memory-BW Decode',
         question: 'ทำไมช่วง Prefill ของ LLM ถึงมักเป็น Compute-bound แต่ช่วง Decode ถึงเป็น Memory-bandwidth-bound? ความเข้าใจนี้ช่วยให้คุณเลือกใช้การ์ดจอระหว่าง L4, A10G และ A100 ได้คุ้มค่าขึ้นอย่างไร?',
         points: [
-          'Arithmetic Intensity: ช่วง Prefill คูณเมทริกซ์ทั้งหมดของ Prompt พร้อมกัน (GEMM) จึงใช้ Tensor Cores คุ้มค่า (Compute-bound) แต่ช่วง Decode สร้างคำตอบทีละ 1 token/req (GEMV) ต้องอ่านน้ำหนักโมเดลทั้งก้อนจาก VRAM ทุกครั้งที่ออก 1 โทเคน จึงติดคอขวด Memory Bandwidth (GB/s)',
-          'การเลือก GPU: สำหรับ Chatbot โมเดล 7B–8B Quantized ที่เน้นความคุ้มค่า L4 (24GB, 300 GB/s, มี FP8) หรือ A10G (600 GB/s) ให้ต้นทุนต่ำสุด แต่สำหรับ Long-Context RAG (32k–128k) หรือ 70B ที่ต้องการ Concurrency สูง ต้องใช้ A100/H100 (HBM 2,000–3,350 GB/s)'
+          'Arithmetic Intensity & L4 Ridge Point: NVIDIA L4 มี Ridge Point = 121 TFLOPS / 300 GB/s ≈ 403 FLOPs/Byte — ช่วง Prefill คูณเมทริกซ์ทั้งหมดของ Prompt พร้อมกัน (GEMM, AI > 403) จึงใช้ Tensor Cores เต็มที่ (Compute-bound) แต่ช่วง Decode สร้างคำตอบทีละ 1 token/req (GEMV, AI ≪ 403) ต้องอ่านน้ำหนักโมเดลทั้งก้อนจาก VRAM ทุกครั้งที่ออก 1 โทเคน จึงติดคอขวด Memory Bandwidth (GB/s)',
+          'การเลือก GPU: สำหรับ Chatbot โมเดล 7B–8B Quantized ที่เน้นความคุ้มค่า L4 (22.50 GiB usable, 300 GB/s, มี FP8) หรือ A10G (600 GB/s) ให้ต้นทุนต่ำสุด แต่สำหรับ Long-Context RAG (32k–128k) หรือ 70B ที่ต้องการ Concurrency สูง ต้องใช้ A100/H100 (HBM 2,000–3,350 GB/s)'
         ]
       },
       {
         id: 'q7', module: 'M2', topic: 'Time-Slicing CUDA Graph Tax & --enforce-eager',
         question: 'ทำไมการรัน vLLM 4 โปรเซสแยกกันบน GPU ใบเดียวด้วย Time-Slicing ถึงกิน VRAM รวมมากกว่าการรัน 1 โปรเซสใหญ่? แฟล็ก --enforce-eager ช่วยประหยัด VRAM ในกรณีนี้ได้อย่างไร และต้องแลกด้วยอะไร?',
         points: [
-          'Per-Process Memory Tax: 4 พอดแยก = 4 Linux/CUDA processes แต่ละตัวจอง CUDA Context (~1.0–1.5 GB) + CUDA Graphs (~1.2–1.8 GB) คูณ 4 ทำให้เสีย VRAM ค่าจัดการระบบถึง 8–12 GB ก่อนจะได้เก็บ KV-Cache',
-          'บทบาท --enforce-eager: ปิดการสร้าง CUDA Graphs ทำให้ PyTorch สั่ง Kernel ผ่าน CPU โดยตรง คืน VRAM ได้ ~1.5 GB/pod (~6 GB สำหรับ 4 pods) โดยแลกกับ CPU launch overhead เพิ่มเล็กน้อยทำให้ ITL ช้าลง ~5–15%'
+          'Per-Process Memory Tax: 4 พอดแยก = 4 Linux/CUDA processes แต่ละตัวจอง CUDA Context + CUDA Graphs (~2.20 GiB/pod ตาม vram_calculator.py) คูณ 4 ทำให้เสีย VRAM ค่าจัดการระบบถึง 8.80 GiB ก่อนจะได้เก็บ KV-Cache — และ Time-Slicing ไม่แยก VRAM/SM Fault Domain (ต่างจาก Hardware MIG บน A30/A100/H100 ที่แยกซิลิคอนขาด หรือ CUDA MPS ที่แชร์ Context แต่ถ้า 1 โปรเซส crash อาจล่มพ่วง)',
+          'บทบาท --enforce-eager: ปิดการสร้าง CUDA Graphs ลด Overhead จาก 2.20 GiB → 0.70 GiB/pod คืน VRAM ได้ 1.50 GiB/pod (6.00 GiB สำหรับ 4 pods เหลือ 2.80 GiB รวม ทำให้ 4× Qwen2.5-0.5B @ u=0.80 รองรับ Max C=122/rep, 488 total) โดยแลกกับ CPU launch overhead เพิ่มเล็กน้อยทำให้ ITL ช้าลง ~5–15%'
         ]
       },
       {
@@ -624,36 +668,36 @@
       },
       {
         id: 'q12', module: 'M3', topic: '--max-model-len vs Quantization Myth',
-        question: 'ในทีมมีวิศวกรเสนอให้ลดค่า --max-model-len จาก 16384 ลงเหลือ 4096 เพื่อเพิ่มพื้นที่ KV-Cache Pool ให้รับผู้ใช้พร้อมกันได้มากขึ้น 4 เท่า คำกล่าวนี้ถูกต้องหรือไม่? หากต้องการขยายขนาด KV-Cache Pool จริงๆ บนการ์ด L4 24GB ต้องปรับอะไรบ้าง?',
+        question: 'ในทีมมีวิศวกรเสนอให้ลดค่า --max-model-len จาก 16384 ลงเหลือ 4096 เพื่อเพิ่มพื้นที่ KV-Cache Pool ให้รับผู้ใช้พร้อมกันได้มากขึ้น 4 เท่า คำกล่าวนี้ถูกต้องหรือไม่? หากต้องการขยายขนาด KV-Cache Pool จริงๆ บนการ์ด L4 (22.50 GiB ECC-usable) ต้องปรับอะไรบ้าง?',
         points: [
-          'คำกล่าวนี้ผิดเรื่องขนาด Pool: ขนาด KV-Cache Pool (V_KV_Pool = V_total × --gpu-memory-utilization - V_weights - V_overhead) ถูกจองเต็มเพดานตั้งแต่ตอน profile_run ตอนเปิดเครื่อง การลด --max-model-len ไม่ได้เพิ่มบล็อกให้ KV-Cache Pool (มีหน้าที่แค่ผ่าน Startup validation และกันคำขอเดี่ยวผูกขาด Pool)',
-          'วิธีขยาย KV-Cache Pool จริง 3–4 เท่า: (1) ทำ Quantization ลด V_weights เช่น AWQ 4-bit (15.24 GB → 4.42 GB) หรือ FP8 (~7.6 GB) คืน VRAM กว่า 8–11 GB เข้าสู่ KV Pool โดยตรง, (2) เพิ่ม --gpu-memory-utilization จาก 0.85 → 0.92 ทำให้ KV Pool บน L4 ขยายจาก 3.36 GB เป็น 16.00 GB (4.76×!)'
+          'คำกล่าวนี้ผิดเรื่องขนาด Pool: ขนาด KV-Cache Pool (V_KV_Pool = V_usable × --gpu-memory-utilization - V_weights - V_overhead) ถูกจองเต็มเพดานตั้งแต่ตอน profile_run ตอนเปิดเครื่อง การลด --max-model-len ไม่ได้เพิ่มบล็อกให้ KV-Cache Pool (มีหน้าที่แค่ผ่าน Startup validation และกันคำขอเดี่ยวผูกขาด Pool)',
+          'วิธีขยาย KV-Cache Pool จริง >4× ใน Pure Binary GiB (บน L4 22.50 GiB ECC-usable): (1) ทำ Quantization ลด V_weights เช่น AWQ 4-bit (14.19 GiB → 5.22 GiB real untied weights) หรือ Native FP8 (8.11 GiB + FP8 KV 2×) คืน VRAM กว่า 6–9 GiB เข้าสู่ KV Pool โดยตรง, (2) เพิ่ม --gpu-memory-utilization จาก 0.85 → 0.92 ทำให้ KV Pool ขยายจาก 3.135 GiB (58,700 tok) เป็น 13.82 GiB (258,773 tok = 4.41×!)'
         ]
       },
       {
         id: 'q13', module: 'M3', topic: 'Unified Chunked Prefill Tuning',
         question: 'ในการตั้งค่า Unified Chunked Prefill ของ vLLM V1 พารามิเตอร์ --max-num-batched-tokens ส่งผลต่อค่า TTFT (Time-To-First-Token) และ ITL (Inter-Token Latency) อย่างไร? คุณจะเลือกตั้งค่านี้อย่างไรระหว่างระบบ Real-time Chat กับ Offline Summarization?',
         points: [
-          'กลไก --max-num-batched-tokens: คืองบประมาณโทเคนรวมต่อ 1 Forward Pass Step (รวมทั้ง Decode 1 token/req และ Prefill chunks)',
-          'Trade-off: ตั้งต่ำ (512–1024) → แต่ละรอบสั้นมาก ITL ต่ำและนิ่งสตรีมลื่น แต่ Prompt ยาวต้องหั่นหลายรอบทำให้ TTFT สูงขึ้น | ตั้งสูง (4096–8192) → GPU อิ่มตัว Compute ประมวลผล Prompt ยาวเร็ว (TTFT ต่ำ + Total Throughput สูง) แต่ Decode batch ต้องรอนานขึ้น (ITL พุ่ง)',
-          'คำแนะนำ: Real-time Chat ใช้ 1024–2048 เพื่อรักษา ITL < 25–30ms | Offline Batch ใช้ 4096–8192 เพื่อรีด Throughput สูงสุด'
+          'กลไก --max-num-batched-tokens & L4 121 TFLOPS Roofline: คืองบประมาณโทเคนรวมต่อ 1 Forward Pass Step — บน L4 การประมวลผล 2,048 โทเคน (Qwen2.5-7B) ใช้ ~31.1 TFLOPs ซึ่งติด Compute Floor 221–235 ms (จริง T_step(2048) ≈ 260–380 ms)',
+          'Trade-off: ตั้งต่ำ (256–512) → แต่ละรอบสั้นมาก (~32–48 ms) ปกป้อง ITL ของแชตเรียลไทม์ไม่ให้กระตุก แต่ Prompt ยาวต้องหั่นหลายรอบทำให้ TTFT สูงขึ้น | ตั้งสูง (2048–8192) → GPU อิ่มตัว Compute ประมวลผล Prompt ยาวเร็ว (TTFT ต่ำ + Throughput สูง) แต่หากปนกับ Realtime Decode จะเกิด ITL Spike 260–380 ms',
+          'คำแนะนำ: Mixed Realtime+Batch บน GPU เดียวกันใช้ 256–512 (หรือแยก Dedicated Batch / Disaggregated PD) เพื่อรักษา ITL < 30 ms | Offline Batch ใช้ 2048–8192 เพื่อรีด Throughput สูงสุด'
         ]
       },
       {
         id: 'q14', module: 'M3', topic: 'Unit Economics & Build vs Buy',
         question: 'ผู้บริหารถามว่า "ทำไมเราต้องดูแลคลัสเตอร์ vLLM บนการ์ด L4 เอง ในเมื่อเรียกใช้ Commercial API จ่ายตามจริงแค่ $0.60 ต่อ 1 ล้านโทเคน?" คุณจะใช้ตัวเลขจากผลการทดสอบและสมการ Unit Economics ตอบคำถามนี้อย่างไร?',
         points: [
-          'สมการ Cost_1M(u) = (C_hour × 1,000,000) / (T_peak × 3,600 × u): ด้วย L4 ($0.85/hr) โหมด Config C ทำ Goodput ผ่าน SLA ได้ T_peak = 1,450 tok/s (สูงสุด 5.22M tokens/hr → ที่ 100% util จ่ายเพียง $0.163/1M tokens ถูกกว่า API เกือบ 4 เท่า)',
-          'Break-even Utilization = 27.1% (~1.42M tokens/hr): หากองค์กรใช้เกิน 27.1% ของความจุ 1 L4 (หรือติดข้อกำหนด PDPA ห้ามส่งข้อมูลออกนอกองค์กร) การโฮสต์เองประหยัด 45%–73% โดยใช้ KEDA หดเครื่องช่วงกลางคืนและใช้ AI Gateway Fallback ไป API เฉพาะ Burst Traffic'
+          'สมการ Cost_1M(u) = (C_hour × 1,000,000) / (T_peak × 3,600 × u): ด้วย 1× L4 ($0.85/hr) โหมด Config C ทำ Effective Throughput T_peak = 1,450 eff tok/s (~1,320 dec + ~130 pref → Break-even = 27.1%, ที่ u=50% จ่าย $0.33/1M ประหยัด 45.7%); แต่ถ้าคิด 2× L4 Warm-Standby HA ($1.70/hr) จุดคุ้มทุนจะเพิ่มเป็น 54.3% (ที่ u=80% จ่าย $0.41/1M ประหยัด 32.2%) และต้องบวก Platform TCO อีก +15–25%',
+          'ความจริงตลาดปี 2026: Serverless 7B API ปัจจุบันลดราคาลงเหลือ $0.05–$0.20/1M ดังนั้นการโฮสต์ L4 เองไม่ได้ชนะแค่เรื่องราคาต่อโทเคน แต่ชนะขาดด้าน PDPA/Data Sovereignty (ห้ามส่ง PII ออกนอกองค์กร) + Dedicated Latency SLA + Sustained Volume ที่ใช้ KEDA หดเครื่องช่วงกลางคืนและใช้ Gateway Fallback เฉพาะ Burst'
         ]
       },
       // Module 4 (4 questions)
       {
         id: 'q15', module: 'M4', topic: 'EPP vs Round-Robin / Least-Conn',
-        question: 'ทำไมการกระจายโหลดด้วย Kubernetes Service (Round-Robin) หรือ NGINX (Least-Connections) จึงมักทำให้ค่า p99 Latency ของคลัสเตอร์ vLLM พุ่งสูงผิดปกติ? และสถาปัตยกรรม Kubernetes Gateway API Inference Extension (InferencePool v1, llm-d InferenceObjective, Endpoint Picker) แก้ปัญหานี้อย่างไร?',
+        question: 'ทำไมการกระจายโหลดด้วย Kubernetes Service (Round-Robin) หรือ NGINX (Least-Connections) จึงมักทำให้ค่า p99 Latency ของคลัสเตอร์ vLLM พุ่งสูงผิดปกติ? และสถาปัตยกรรม Kubernetes Gateway API Inference Extension (GAIE v1.0.0: InferencePool v1, InferenceObjective v1alpha2, Endpoint Picker) แก้ปัญหานี้อย่างไร?',
         points: [
           'ความล้มเหลวของ LB แบบเดิม: (1) Request Cost Asymmetry คำขอ 100 tok กับ 4,000 tok นับเป็น 1 Connection เท่ากันแต่กิน KV-Cache ต่างกัน 40×, (2) KV-Cache & Prefix Blindness ไม่รู้ว่าพอดไหน KV แตะ 98% หรือมี Prefix แคชชุดเดียวกันรออยู่',
-          'กลไก Gateway API Inference Extension (v1) + llm-d: แยก InferenceObjective (เดิมคือ InferenceModel กำหนด signed priority +100 Critical vs -10 Sheddable) บนกลุ่ม InferencePool ให้ Endpoint Picker (EPP ผ่าน ext_proc) อ่าน kv_cache_usage_perc, num_requests_waiting และ Prefix Cache Affinity เพื่อเลือก Pod ที่มีคะแนนสูงสุด รวมถึงตัด Sheddable Batch เมื่อคลัสเตอร์ตึง (>85% KV)'
+          'กลไก GAIE v1.0.0: แยก InferenceObjective (inference.networking.x-k8s.io/v1alpha2, spec.poolRef กำหนด signed priority +100 Critical vs -10 Sheddable; ต่างจาก llm-d ที่ใช้ llm-d.ai/v1 + poolRefs) บน InferencePool (v1) ให้ EPP (ext_proc) อ่าน kv_cache_usage_perc, num_requests_waiting และ Prefix Cache Affinity เพื่อตัด Batch เมื่อ KV > 85% — หมายเหตุ: หากวาง LiteLLM Proxy หน้า Envoy Gateway (litellm-gaie-epp-overlay.yaml) ต้องคำนึงถึง Double-Proxy Trade-off (~2–4ms overhead)'
         ]
       },
       {
@@ -661,7 +705,7 @@
         question: 'ในการตั้งค่า Automated Failover ระหว่าง vllm-primary-svc กับ vllm-secondary-svc หากเราใช้ HTTP Timeout ปกติที่ 60 วินาทีและเปิด Retry ทั้งที่ฝั่ง Client SDK และที่ฝั่ง Gateway จะเกิดปัญหาอะไรขึ้นเมื่อ Primary ค้าง? เราควรออกแบบ Timeout และ Retry Budget สำหรับการสตรีม LLM อย่างไร?',
         points: [
           '2 ปัญหาใหญ่: (1) รอ 60s กว่าจะสลับเรพลิกานานเกินรับได้สำหรับแชตบอต, (2) Nested Retry Amplification (เช่น SDK 3 × Gateway 3 × Mesh 3 → 4×4×4 = 64× คำขอถล่มพอดสำรองให้ล่มตามเป็น Cascading Failure)',
-          'แนวทางที่ถูกต้อง: แยก stream_timeout (TTFT timeout เช่น 3.0s ที่ LiteLLM Proxy) ออกจาก total timeout เพื่อตรวจจับ Primary ค้างแล้วสลับไป Secondary ทันทีใน 3 วินาที, ปิด Client retry (max_retries=0) ให้ Gateway retry จุดเดียว (num_retries=1) + Circuit Breaker (allowed_fails=3, cooldown_time=30s)'
+          'แนวทางที่ถูกต้อง: แยก stream_timeout (TTFT timeout เช่น 3.0s ที่ LiteLLM Proxy) ออกจาก total timeout เพื่อตรวจจับ Primary ค้างแล้วสลับไป Secondary ทันทีใน ~3.1–3.6 วินาที, ปิด Client retry (max_retries=0) ให้ Gateway retry จุดเดียว (num_retries=1) + Circuit Breaker (allowed_fails=3, cooldown_time=30s)'
         ]
       },
       {
@@ -669,15 +713,15 @@
         question: 'ในการบริหารจัดการผู้เช่าหลายทีมบน AI Gateway การจำกัดโควตาด้วย RPM (Requests Per Minute) เพียงอย่างเดียวมีช่องโหว่อย่างไร? ทำไมเราจึงต้องใช้ทั้ง RPM และ TPM (Tokens Per Minute) ร่วมกัน และ Redis จัดการนับค่าเหล่านี้แบบ Distributed ได้อย่างไร?',
         points: [
           'ช่องโหว่ RPM อย่างเดียว: ทีมที่ถูกจำกัด 10 RPM ยังส่ง 10 คำขอที่แนบเอกสารละ 8,000 โทเคน (80,000 TPM) ซึ่งกิน GPU Compute และ KV-Cache มากกว่าแชตสั้นๆ 100 RPM หลายเท่า',
-          'ต้องใช้ RPM + TPM คู่กัน (RPM กัน connection/scheduler flood, TPM คุมการใช้ GPU/VRAM จริง) โดยหลาย Replica ของ LiteLLM ซิงก์ตัวนับผ่าน Redis กลาง (redis-svc:6379) ด้วยคำสั่ง Atomic (INCRBY + EXPIRE / Lua Sliding Window): เช็ก Input Tokens ตอน Pre-call แล้วบวก Output Tokens จริงหลังสตรีมจบ'
+          'Streaming TPM Accounting & Redis Fail-Open: ใช้ RPM + TPM คู่กันผ่าน Redis กลาง (redis-svc:6379, --maxmemory 96mb --maxmemory-policy allkeys-lru) ด้วย Lua Sliding Window: Pre-call Estimation ประมาณการ input + max_tokens เพื่อกันยิงทะลุโควตา แล้ว Post-call Reconciliation หัก/คืนส่วนต่างจาก usage จริงหลังจบ SSE stream พร้อมตั้ง socket_timeout: 2.0 + redis_startup_check: false เพื่อให้ Gateway Fail-Open ไม่ล่มตาม Redis'
         ]
       },
       {
         id: 'q18', module: 'M4', topic: 'PDPA PII Masking & OWASP LLM02:2025',
-        question: 'องค์กรในประเทศไทยต้องการป้องกันไม่ให้เลขบัตรประชาชน 13 หลักและเบอร์โทรศัพท์ของลูกค้าหลุดเข้าไปในโมเดล LLM หรือถูกบันทึกลงใน Redis Cache ตามกฎหมาย PDPA คุณจะวางตำแหน่งของ PII Masking ไว้ที่จุดใดในไปป์ไลน์ของ AI Gateway และมีวิธีตรวจสอบความถูกต้องของเลขบัตรประชาชนไทยอย่างไร?',
+        question: 'องค์กรในประเทศไทยต้องการป้องกันไม่ให้เลขบัตรประชาชน 13 หลักและเบอร์โทรศัพท์ของลูกค้าหลุดเข้าไปในโมเดล LLM หรือถูกบันทึกลงใน Redis Cache ตามกฎหมาย PDPA คุณจะวางตำแหน่งของ PII Masking ไว้ที่จุดใดในไปป์ไลน์ของ AI Gateway และมีวิธีออกแบบ Defense-in-Depth อย่างไร?',
         points: [
-          'ตำแหน่งในไปป์ไลน์: ต้องวางที่ Pre-call Hook ก่อนชั้น Redis Cache Lookup และก่อน Model Router เสมอ มิฉะนั้น Prompt ที่มีเลขบัตรดิบจะถูกแคชเป็น Key หรือถูก Log ลง Redis/Postgres (ขัดต่อ PDPA & OWASP LLM02:2025) และการ Redact ให้เป็น <THAI_ID_REDACTED> ก่อนช่วยเพิ่มอัตรา Cache Hit กับคำถามลูกค้าคนอื่นได้อีกด้วย',
-          'การตรวจสอบเลขบัตร 13 หลัก: จับด้วย Regex ทั้งแบบมีขีดและติดกันร่วมกับสมการ Modulo-11: d_13 = (11 - (Σ d_i×(14-i) mod 11)) mod 10 โดยใน Production Guardrail ใช้โหมด Fail-safe Redaction แปลงตัวเลข 13 หลักทุกชุดที่ตรงโครงสร้างทันทีเผื่อกรณีลูกค้าพิมพ์ Check digit ผิด 1 หลัก'
+          'ตำแหน่งในไปป์ไลน์: ต้องวาง Layer-1 Fast Regex Pre-Filter ที่ Pre-call Hook ก่อนชั้น Redis Cache Lookup และก่อน Model Router เสมอ มิฉะนั้น Prompt ที่มีเลขบัตรดิบจะถูกแคชเป็น Key หรือถูก Log ลง Redis/Postgres (ขัดต่อ PDPA & OWASP LLM02:2025) และการ Redact ให้เป็น <THAI_ID_REDACTED> ก่อนช่วยเพิ่มอัตรา Cache Hit กับคำถามลูกค้าคนอื่นได้อีกด้วย',
+          'Hardening & Defense-in-Depth: ใช้ (?<!\\d)...(?!\\d) แทน \\b (เพราะ \\b พลาดข้อความภาษาไทยติดกันเช่น "เลขบัตร11007...ครับ"), ทำ NFKC + strip zero-width (\\u200b) + แปลงเลขไทย (๐-๙→0-9) + normalize en/em-dash ก่อนจับคู่ + ตรวจ Modulo-11 + async_post_call_success_hook ฝั่ง output — และใน Production ต้องซ้อน Layer-2 NER (ชื่อ-นามสกุล/ที่อยู่/บัญชี) + Layer-3 SSE Streaming Chunk Buffering ไม่พึ่ง Regex ชั้นเดียว'
         ]
       },
       // Module 5 (5 questions)
@@ -698,11 +742,11 @@
         ]
       },
       {
-        id: 'q21', module: 'M5', topic: 'Fast Scale-Out (<10s) & Zero-Downtime Scale-In',
+        id: 'q21', module: 'M5', topic: 'Fast Scale-Out & Zero-Downtime Scale-In',
         question: 'เมื่อ KEDA สั่งขยายพอดของ vLLM จาก 1 เป็น 3 ตัว ปัญหาที่พบบ่อยที่สุดคือพอดใหม่ใช้เวลาบูตนานเกิน 3 นาทีจนโหลดพีคผ่านไปแล้ว และตอนที่ KEDA สั่งลดจำนวนพอดกลับเป็น 1 ตัว ผู้ใช้ที่กำลังสตรีมคำตอบอยู่มักเกิดอาการข้อความขาดหาย คุณออกแบบสถาปัตยกรรมแก้ปัญหาทั้งขาขึ้นและขาลงนี้อย่างไร?',
         points: [
-          'ขาขึ้น (Fast Cold-Start): แยกไฟล์โมเดลจาก Container Image (~200MB) แล้วผูก Shared Cache hf-model-cache-pvc (HF_HOME=/cache/huggingface) ร่วมกับ AWQ 4-bit (4.42GB) ทำให้พอดใหม่ข้าม Network download 100% และโหลด Weights เข้า VRAM เสร็จใน < 10 วินาที (Mock Pod) / ~35–75 วินาที (Cloud L4 GPU เทียบ ~180–240+ วินาทีเมื่อโหลดใหม่)',
-          'ขาลง (Zero-Downtime Graceful Drain): ตั้ง preStop sleep 5 เพื่อถอนพอดจาก EndpointSlice ก่อนรับ SIGTERM, ตั้ง terminationGracePeriodSeconds: 60 ให้สตรีมคำขอที่ค้างอยู่จนจบ ([DONE]) และตั้ง cooldownPeriod: 120 ใน KEDA เพื่อกันอาการสเกลแกว่ง (Flapping)'
+          'ขาขึ้น (Fast Cold-Start): แยกไฟล์โมเดลออกจาก Container Image (หมายเหตุ: อิมเมจ vllm/vllm-openai จริง ~10 GB ต้อง Pre-bake/Image-Cache บนโหนด ต่างจาก M1 wrapper 215 MB) แล้วผูก Shared Cache hf-model-cache-pvc (HF_HOME=/cache/huggingface) ร่วมกับ AWQ 4-bit (5.22 GiB / 5.60 GB) ทำให้พอดใหม่ข้าม Network download 100% และโหลดเข้า VRAM เสร็จใน < 10 วินาที (Mock Pod) / ~35–75 วินาที (Cloud L4 GPU เทียบ ~180–240+ วินาทีเมื่อโหลดใหม่)',
+          'ขาลง (Zero-Downtime Graceful Drain & Flapping Guard): ตั้ง preStop sleep 5 เพื่อถอนพอดจาก EndpointSlice ก่อนรับ SIGTERM, ตั้ง terminationGracePeriodSeconds: 60 ให้สตรีมคำขอที่ค้างอยู่จนจบ ([DONE]) และตั้ง HPA behavior.scaleDown.stabilizationWindowSeconds: 300 ใน KEDA (คุมการลด 3→1 ไม่ให้แกว่ง; ต่างจาก cooldownPeriod ซึ่งคุมเฉพาะ scale-to-zero 1→0)'
         ]
       },
       {
@@ -727,7 +771,7 @@
         question: 'ในโปรเจกต์ SiamShield AI คุณมีงบเช่าการ์ดจอ NVIDIA L4 เพียง 2 ใบ แต่ต้องรองรับทั้งแชตบอตลูกค้า (tier-realtime ที่ห้ามช้าเกิน 800ms) และงานสรุปเอกสารหลังบ้าน (tier-batch ที่ส่งงานมาเป็นก้อนใหญ่) ทำไมคุณไม่แบ่งการ์ดจอใบที่ 1 ให้ Realtime และใบที่ 2 ให้ Batch แบบแยกขาดจากกันไปเลย?',
         points: [
           'ข้อเสียของ Hard Physical Split: (1) สูญเสีย High Availability (Single Point of Failure ถ้าการ์ด 1 พังหรือต้องอัปเดต ลูกค้า Realtime ล่มทันที), (2) Fleet Utilization ต่ำช่วงนอกเวลาทำการ (การ์ด 1 ว่างงานกลางคืนแต่ช่วยรับ Batch ไม่ได้)',
-          'สถาปัตยกรรมที่เลือก (Priority-Shaped Shared Pool): คุมโหลด 3 ชั้นให้ทั้ง 2 การ์ดรับงานร่วมกันได้อย่างปลอดภัย — (1) LiteLLM จำกัดโควตา batch-team, (2) EPP + llm-d แยก InferenceObjective (เดิม InferenceModel) priority +100 Critical vs -10 Sheddable ตัด Batch ทิ้งด้วย 429 ทันทีเมื่อ KV > 85%, (3) vLLM --max-num-batched-tokens 2048 หั่น Prompt ยาวของ Batch ไม่ให้บล็อก Realtime'
+          'สถาปัตยกรรมที่เลือก (Priority-Shaped Shared Pool): คุมโหลด 3 ชั้นให้ทั้ง 2 การ์ดรับงานร่วมกันได้อย่างปลอดภัย — (1) LiteLLM จำกัดโควตา batch-team, (2) GAIE v1.0.0 EPP + InferenceObjective (v1alpha2, spec.poolRef) แยก priority +100 Critical vs -10 Sheddable ตัด Batch ทิ้งด้วย 429 ทันทีเมื่อ KV > 85%, (3) vLLM Chunked Prefill ใช้ --max-num-batched-tokens 256–512 ในโหมด Mixed (เพราะ T_step(2048) ≈ 260–380ms บน L4 121 TFLOPS) หรือแยก Dedicated Batch / Disaggregated PD เมื่อสเกลเกิน 2 GPUs'
         ]
       },
       {
@@ -750,8 +794,8 @@
         id: 'q27', module: 'M6', topic: 'Defending KEDA LLM Autoscaling Skepticism',
         question: 'ถ้าผู้สัมภาษณ์ถามคุณว่า "การสเกลพอดของ LLM ด้วย KEDA บน Kubernetes ใช้งานจริงไม่ได้หรอก เพราะกว่าพอดใหม่จะโหลดอิมเมจและโหลดโมเดลเสร็จ โหลดพีคก็ซาไปแล้ว แถมตอนลดพอดก็ทำให้สตรีมของลูกค้าหลุด" คุณจะใช้ตัวเลขและการตั้งค่าในโปรเจกต์ SiamShield AI โต้แย้งอย่างไร?',
         points: [
-          'โต้แย้งด้วยสถาปัตยกรรม 3 จุดที่แก้ปัญหาครบแล้ว: (1) Image เล็ก (uv multi-stage) + โมเดล AWQ 4-bit (4.42GB) บน Shared PVC hf-model-cache-pvc (HF_HOME=/cache/huggingface) ทำให้พอดใหม่บูตจบใน ~8.5–10s (Mock Pod) หรือ ~35–75s บน Cloud GPU (เทียบกับโหลดข้ามเน็ต ~180–240s+)',
-          '(2) KEDA สเกลล่วงหน้าจาก vllm:kv_cache_usage_perc > 0.80 และ num_requests_waiting > 5 ทุก 15 วินาทีก่อน KV เต็ม, (3) ขาลงตั้ง preStop sleep 5 + terminationGracePeriodSeconds: 60 ทำให้สตรีมที่ค้างอยู่จบสมบูรณ์ [DONE] 100% ไม่มีคำขอหลุด'
+          'โต้แย้งด้วยสถาปัตยกรรม 3 จุดที่แก้ปัญหาครบแล้ว: (1) Image caching บนโหนด (สำหรับ vllm/vllm-openai ~10 GB) + โมเดล AWQ 4-bit (5.22 GiB) บน Shared PVC hf-model-cache-pvc (HF_HOME=/cache/huggingface) ทำให้พอดใหม่บูตจบใน ~8.5–10s (Mock Pod) หรือ ~35–75s บน Cloud GPU (เทียบกับโหลดข้ามเน็ต ~180–240s+)',
+          '(2) KEDA สเกลล่วงหน้าจาก vllm:kv_cache_usage_perc > 0.80 และ num_requests_waiting > 5 ทุก 15 วินาทีก่อน KV เต็ม, (3) ขาลงตั้ง HPA behavior.scaleDown.stabilizationWindowSeconds: 300 + preStop sleep 5 + terminationGracePeriodSeconds: 60 ทำให้สตรีมที่ค้างอยู่จบสมบูรณ์ [DONE] 100% ไม่มีคำขอหลุด'
         ]
       },
       {
@@ -759,15 +803,55 @@
         question: 'หากธุรกิจเติบโตขึ้น 10 เท่าในอีก 6 เดือนข้างหน้า คุณจะยังคงใช้สถาปัตยกรรมเดิมบนการ์ด NVIDIA L4 หรือเปลี่ยนไปใช้การ์ดรุ่นอื่น และจุดคุ้มทุนทางเศรษฐศาสตร์จะเปลี่ยนไปอย่างไร?',
         points: [
           'เลือกฮาร์ดแวร์ตามโมเดลและคอขวด: ถ้ายังรัน 7B–8B (Quantized, Context 2k–4k) การ Scale-out แนวนอนด้วย L4/L40S ยังให้ Cost/1M Tokens ต่ำสุดและ Fault Isolation ดีที่สุด แต่ถ้าขยับเป็น 70B+ (ต้องใช้ NVLink Tensor Parallelism) หรือ Long-Context 32k–128k (ต้องการ HBM 2–3.35 TB/s) จึงย้ายพูลนั้นไป A100/H100 พร้อม Hardware MIG หรือ Disaggregated Serving',
-          'Fleet FinOps ระดับ 20 GPUs: แบ่งเป็น Base Capacity 60% ใช้ Reserved/Committed Instances (ลดราคา C_hour ลง 35%–45% ดึงจุดคุ้มทุน Break-even จาก 27.1% ลงเหลือ ~16%) ร่วมกับ Burst Capacity 40% ที่ขยายด้วย KEDA+Karpenter Spot และมี Managed API เป็น Safety Net'
+          'Fleet FinOps ระดับ 20 GPUs: จากฐาน On-Demand Break-even 27.1% (1× L4) / 54.3% (2× L4 HA) เมื่อแบ่งเป็น Base Capacity 60% ใช้ Reserved/Committed Instances (ลด C_hour ลง 35%–45%) ร่วมกับ Burst Capacity 40% ที่ขยายด้วย KEDA+Karpenter Spot และมี Managed API เป็น Safety Net จะกดต้นทุนรวมได้ต่ำกว่าจุดคุ้มทุนชัดเจนแม้รวม +15–25% Platform TCO'
         ]
       },
       {
         id: 'q29', module: 'M3', topic: 'Disaggregated Prefill–Decode (PD) & Quantization Eval Gate',
         question: 'บริษัทเริ่มให้บริการ Long-Context RAG (Prompt ยาว 32k tokens) จนทำให้ ITL ของแชตบอตกระตุกแม้ตั้ง --max-num-batched-tokens แล้ว และลูกค้าบ่นว่าโมเดล AWQ ตอบภาษาไทยเพี้ยนบางกรณี คุณจะออกแบบสถาปัตยกรรมและกระบวนการตรวจสอบอย่างไร?',
         points: [
-          'แก้ Prefill Interference ด้วย Disaggregated Prefill–Decode (PD): แยก Cluster ออกเป็น Prefill Pool (จูน Compute-bound Throughput สำหรับ Prompt 32k) และ Decode Pool (จูน Memory-Bandwidth-bound รักษา ITL < 25ms) แล้วส่งต่อ KV-Cache ผ่าน RDMA/NIXL หรือ Shared KV Store (เช่น llm-d + LMCache)',
-          'แก้คุณภาพหลังบีบอัดด้วย Quantization Eval Gate: ห้ามวัดแค่ TTFT/TPS แต่ต้องรัน Automated Eval Gate วัด JSON Schema Validity และความถูกต้องภาษาไทย (eval_thai_quality.py) ก่อน Promote และหาก INT4-AWQ สูญเสียความแม่นยำ >2% บน Ada/Hopper ให้สลับไปใช้ Native FP8 (--quantization fp8 --kv-cache-dtype fp8)'
+          'แก้ Prefill Interference ด้วย Disaggregated Prefill–Decode (PD) + KV Transfer Math: แยก Prefill Pool และ Decode Pool ออกจากกัน — สำหรับ Qwen2.5-7B (56 KiB/tok) Prompt 32k มี KV-Cache 32,768 × 56 KiB = 1.75 GiB ซึ่งส่งผ่าน 10GbE ใช้เวลา ~1.4–1.5 วินาที (ช้าเกินไป!) จึงต้องส่งผ่าน 400GbE RDMA / InfiniBand (~35–38 ms) ด้วย NIXL / LMCache',
+          'แก้คุณภาพหลังบีบอัดด้วย Quantization Eval Gate: ห้ามวัดแค่ TTFT/TPS แต่ต้องรัน Automated Eval Gate วัด JSON Schema Validity และความถูกต้องภาษาไทย (eval_thai_quality.py) ก่อน Promote และหาก INT4-AWQ (ที่อาศัย calibration dataset) สูญเสียความแม่นยำ >2% บน Ada/Hopper ให้สลับไปใช้ Native FP8 (Config D: --quantization fp8 --kv-cache-dtype fp8 ไม่ต้องทำ calibration และได้ 2× KV capacity)'
+        ]
+      },
+      {
+        id: 'q30', module: 'M7', topic: 'Kueue Gang Scheduling vs Default kube-scheduler Deadlock',
+        question: 'ทำไม Default Kubernetes Scheduler ถึงเกิด Deadlock กับ Multi-Node Training และ Kueue แก้ปัญหานี้อย่างไร?',
+        points: [
+          'Default kube-scheduler จัดตารางแบบ Pod-by-Pod ไม่ใช่ Gang Scheduling (All-or-Nothing): หากงาน Distributed Training ต้องการ 4 Pods แต่เหลือ GPU ว่าง 2 ใบ kube-scheduler จะรัน 2 Pods แรกค้างไว้ (ถือ GPU 2 ใบโดยเทรนไม่ได้เพราะรอ Rank 2-3) หากมี 2 งานทำแบบนี้พร้อมกันจะเกิด Resource Deadlock ทันที',
+          'การแก้ด้วย Kueue + JobSet/PodGroup + PID-1 PVC Checkpointing: ตั้ง spec.suspend: true + waitForPodsReady.timeout บน Kueue เพื่อให้ประเมินโควตาทั้ง Workload ก่อน Unsuspend และในตัว Container ต้องรัน exec python3 เป็น PID 1 เพื่อรับ SIGTERM เขียน Atomic Checkpoint (os.replace) ลง Persistent PVC (ไม่ใช่ emptyDir) แล้วออกด้วย sys.exit(143) ให้ Kueue Requeue ได้จริง'
+        ]
+      },
+      {
+        id: 'q31', module: 'M7', topic: 'Kueue Cohort Borrowing & Preemption',
+        question: 'การตั้ง borrowingLimit และ reclaimWithinCohort: Any มีความสำคัญอย่างไรในคลัสเตอร์หลายทีม?',
+        points: [
+          'หากอนุญาตให้ยืมข้ามทีมโดยไม่มีกลไกทวงคืน (reclaimWithinCohort: Never) ทีมที่ส่ง Sweeps จำนวนมาก (เช่น research-team) จะยึด GPU ของทีมอื่นไว้ได้ถาวรจนเกิด Starvation แต่ถ้าไม่ให้ยืมเลย GPU จะว่างเปล่า (<40% Utilization)',
+          'ทางออก: ใช้ cohort: gpu-shared-cohort ตั้ง lendingLimit: "4" / borrowingLimit: "4" (ปลดล็อก 67%–100% burst สูงสุด 6/6 GPUs) แต่ตั้ง reclaimWithinCohort: Any คู่กับ WorkloadPriorityClass (1000 vs 100) เพื่อให้เจ้าของโควตาทวงคืน GPU กลับมาได้ภายใน terminationGracePeriodSeconds'
+        ]
+      },
+      {
+        id: 'q32', module: 'M7', topic: 'Kubernetes DRA vs Device Plugin Time-Slicing',
+        question: 'Kubernetes DRA (resource.k8s.io/v1 GA, v1beta1 compat) เหนือกว่า NVIDIA Device Plugin Time-Slicing อย่างไร?',
+        points: [
+          'NVIDIA Device Plugin มองทรัพยากรเป็นเพียงตัวเลขจำนวนเต็ม (nvidia.com/gpu: 4) ไม่สามารถระบุเงื่อนไขละเอียดระดับ Job เช่น ขนาด VRAM ขั้นต่ำ, รุ่นสถาปัตยกรรม, หรือการปรับสัดส่วน MIG/MPS ต่อ Pod ได้',
+          'Kubernetes DRA (GA ใน K8s 1.34+, v1beta1 บน 1.31–1.33) แยกส่วนการนิยามอุปกรณ์ออกเป็น DeviceClass และ ResourceClaimTemplate ที่ใช้ CEL Expressions กรองคุณสมบัติฮาร์ดแวร์อย่างแม่นยำด้วย device.capacity["gpu.nvidia.com"].memory.compareTo(quantity("20Gi")) >= 0 และส่งพารามิเตอร์ให้ Driver ผ่าน Container Device Interface (CDI) โดยตรง'
+        ]
+      },
+      {
+        id: 'q33', module: 'M7', topic: 'Why Slurm Still Matters Alongside Kubernetes',
+        question: 'ทำไมการฝึก Slurm (sinfo, sbatch, scontrol) จึงยังจำเป็นสำหรับ AI Infrastructure Engineer ในยุค Kubernetes?',
+        points: [
+          'ในองค์กรและศูนย์วิจัย AI ขนาดใหญ่ (รวมถึง Neocloud GPU Providers) คลัสเตอร์เทรนขนาดใหญ่ระดับหลายร้อยถึงหลายพัน GPUs ยังคงนิยมใช้ Slurm เพราะมี Overhead ต่ำ, รองรับ Topology-aware Scheduling และ Fairshare/Accounting (slurmdbd ใน Prod; Local sim ใช้ AccountingStorageType=accounting_storage/none เพื่อประหยัด RAM)',
+          'ในขณะที่ฝั่ง Online Inference นิยมใช้ Kubernetes (vLLM + KEDA) ดังนั้นวิศวกรระดับ Mid-Level ต้องดูแลได้ทั้ง 2 โลก รวมถึงจัดการ Node Drain (scontrol update NodeName=... State=DRAIN) และเขียน Job Distributed Script (srun --ntasks=2 --ntasks-per-node=1 + #SBATCH --requeue + --signal=B:TERM@30 + exit 143) ได้คล่องตัว'
+        ]
+      },
+      {
+        id: 'q34', module: 'M7', topic: 'Training Goodput Recovery via Young-Daly Equation',
+        question: 'หากคำนวณพบว่า Effective Goodput ตกเหลือ 66% ทั้งที่ GPU ไม่ได้ช้าลง คุณจะตรวจสอบและจูนค่าใดเป็นอันดับแรก?',
+        points: [
+          'ตรวจสอบ Checkpoint Overhead (T_ckpt) เทียบกับ Checkpoint Interval ตามสมการ Young-Daly (T_opt = √(2 · T_ckpt · MTBF)) ทันที อาการ Goodput ตกมักเกิดจากการตั้งระยะเวลาเซฟ Checkpoint ถี่เกินไป (เช่น เซฟทุก 10 นาทีทั้งที่ใช้เวลาเขียน 5 นาที) หรือไม่ได้ใช้ Asynchronous Checkpointing',
+          'จากตัวอย่างคำนวณในบทที่ 7 เมื่อปรับระยะห่างเป็น T_opt = 120 นาที (MTBF = 24 ชม.) Effective Goodput ฟื้นจาก 66.51% เป็น 92.31%; และในสเกล 70B AdamW Persisted Checkpoint (12 B/param ไม่รวม gradient ที่เป็นศูนย์ = 0.84 TB, T_ckpt = 42s @ 20 GB/s) ได้ T_opt = 31.8 นาที และ η = 95.78% (95.14% เมื่อคิด T_restart = 300s)'
         ]
       }
     ];
@@ -795,9 +879,10 @@
       flashNotes: {},
       calc: {
         preset: 'qwen7b_awq',
-        gpuVramGb: 24,
+        gpuVramGb: 22.5,
         gpuUtil: 0.92,
-        paramsB: 7.615,
+        paramsB: 7.62,
+        unquantFp16B: 1.090,
         weightPrec: 'int4_awq',
         kvPrec: 'fp16',
         layers: 28,
@@ -905,8 +990,11 @@
       if (!container) return;
       const docs = [
         ['dist/FULL_MANUSCRIPT.md', 'FULL_MANUSCRIPT.md'],
+        ['PATHWAY_24_WEEKS.md', 'PATHWAY_24_WEEKS.md'],
+        ['docs/system-design-playbooks.md', 'system-design-playbooks.md'],
         ['SPEC_AND_STYLE_GUIDE.md', 'SPEC_AND_STYLE_GUIDE.md'],
-        ['README.md', 'README.md']
+        ['README.md', 'README.md'],
+        ['README.en.md', 'README.en.md']
       ];
       container.innerHTML = docs
         .map(([path, title]) => renderRepoLinkHtml(path, title, 'underline hover:text-[var(--foreground,#0f172a)]'))
@@ -961,7 +1049,7 @@
               renderApp();
               const weeks = WEEKS_DATA.filter((w) => state.weeksDone[w.week]).length;
               const fluent = INTERVIEW_QUESTIONS.filter((q) => state.quizFluent[q.id]).length;
-              setSyncStatus(`Imported (${weeks}/12W, ${fluent}/28 Q&A)`);
+              setSyncStatus(`Imported (${weeks}/${WEEKS_DATA.length}B, ${fluent}/${INTERVIEW_QUESTIONS.length} Q&A)`);
             } catch (_e) {
               setSyncStatus('ไฟล์ JSON ไม่ถูกต้อง', true);
             } finally {
@@ -1000,36 +1088,47 @@
     }
 
     // =========================================================================
-    // 3. Domain Math (Matches labs/m2-k8s-gpu/vram_calculator.py & Chapter 3)
+    // 3. Domain Math (Pure Binary GiB — Matches labs/m2-k8s-gpu/vram_calculator.py & Ch3)
     // =========================================================================
-    const PREC_BYTES = { fp32: 4.0, fp16: 2.0, bf16: 2.0, fp8: 1.0, int8: 1.0, int4_awq: 0.58, int4_raw: 0.50 };
+    const GIB = 1024 ** 3;
+    const PREC_BYTES = { fp32: 4.0, fp16: 2.0, bf16: 2.0, fp8: 1.0, int8: 1.0, int4_awq: 0.525, int4_raw: 0.50 };
 
     function computeVramAndFinops(c) {
       const bParam = PREC_BYTES[c.weightPrec] ?? 2.0;
       const bKv = PREC_BYTES[c.kvPrec] ?? 2.0;
       const numReplicas = Math.max(1, Number(c.replicas) || 1);
-      const gpuVram = Math.max(1, Number(c.gpuVramGb) || 24);
-      const util = Math.min(0.99, Math.max(0.50, Number(c.gpuUtil) || 0.92));
+      const gpuVramGib = Math.max(1, Number(c.gpuVramGb) || 22.5);
+      const util = Math.min(1.0, Math.max(0.50, Number(c.gpuUtil) || 0.92));
 
-      const weightsGb = (c.paramsB * 1e9 * bParam * numReplicas) / 1e9;
+      const paramsB = Math.max(0.1, Number(c.paramsB) || 7.62);
+      const unquantFp16B = Math.max(0, Math.min(paramsB, Number(c.unquantFp16B) || 0));
+      const isQuant = c.weightPrec === 'int4_awq' || c.weightPrec === 'fp8' || c.weightPrec === 'int8';
+      const weightsBytesPerRep = (isQuant && unquantFp16B > 0)
+        ? (unquantFp16B * 1e9 * 2.0) + ((paramsB - unquantFp16B) * 1e9 * bParam)
+        : (paramsB * 1e9 * bParam);
+      const weightsPerRepGib = weightsBytesPerRep / GIB;
+      const weightsGib = weightsPerRepGib * numReplicas;
+
       const kvBytesPerToken = 2 * c.layers * c.kvHeads * c.headDim * bKv;
       const kvKiBPerToken = kvBytesPerToken / 1024;
-      const kvCacheGb = (kvBytesPerToken * c.seqLen * c.concurrency * numReplicas) / 1e9;
+      const kvCacheGib = (kvBytesPerToken * c.seqLen * c.concurrency * numReplicas) / GIB;
 
-      let perRepOverhead = c.enforceEager ? 0.70 : 2.20;
-      if (numReplicas === 1 && !c.enforceEager) perRepOverhead = 2.50;
-      const overheadGb = perRepOverhead * numReplicas;
+      let perRepOverheadGib = c.enforceEager ? 0.70 : 2.20;
+      if (numReplicas === 1 && !c.enforceEager) perRepOverheadGib = 2.50;
+      const overheadGib = perRepOverheadGib * numReplicas;
 
-      const totalVramGb = weightsGb + kvCacheGb + overheadGb;
-      const totalVramGib = (totalVramGb * 1e9) / (1024 ** 3);
-      const usableVramGb = gpuVram * util;
-      const fitsGpu = totalVramGb <= usableVramGb;
-      const fitsPhysical = totalVramGb <= gpuVram;
+      const totalVramGib = weightsGib + kvCacheGib + overheadGib;
+      const totalVramGb = (totalVramGib * GIB) / 1e9;
+      const usableVramGib = gpuVramGib * util;
+      const fitsGpu = totalVramGib <= usableVramGib;
+      const fitsPhysical = totalVramGib <= gpuVramGib;
 
-      const availForKvGb = Math.max(0, usableVramGb - weightsGb - overheadGb);
+      const usablePerRepGib = usableVramGib / numReplicas;
+      const availKvPerRepGib = Math.max(0, usablePerRepGib - weightsPerRepGib - perRepOverheadGib);
+      const availForKvGib = availKvPerRepGib * numReplicas;
       const bytesPerSeq = Math.max(1, kvBytesPerToken * c.seqLen);
-      const maxConcurrentAgg = Math.floor((availForKvGb * 1e9) / bytesPerSeq);
-      const maxConcurrentPerRep = Math.floor(maxConcurrentAgg / numReplicas);
+      const maxConcurrentPerRep = Math.floor((availKvPerRepGib * GIB) / bytesPerSeq);
+      const maxConcurrentAgg = maxConcurrentPerRep * numReplicas;
 
       // FinOps Unit Economics (Chapter 3.4)
       const u = Math.max(0.01, Math.min(1.0, (Number(c.fleetUtilPct) || 50) / 100));
@@ -1039,25 +1138,27 @@
 
       const costPer1M = (cHour * 1e6) / (tPeak * 3600 * u);
       const breakEvenUtil = ((cHour * 1e6) / (tPeak * 3600 * pApi)) * 100;
+      const breakEvenUtilHa = breakEvenUtil * 2;
       const savingsPct = ((pApi - costPer1M) / pApi) * 100;
 
       return {
-        weightsGb,
+        weightsGib,
         kvBytesPerToken,
         kvKiBPerToken,
-        kvCacheGb,
-        overheadGb,
-        totalVramGb,
+        kvCacheGib,
+        overheadGib,
         totalVramGib,
-        usableVramGb,
-        gpuVram,
-        availForKvGb,
+        totalVramGb,
+        usableVramGib,
+        gpuVramGib,
+        availForKvGib,
         fitsGpu,
         fitsPhysical,
         maxConcurrentAgg,
         maxConcurrentPerRep,
         costPer1M,
         breakEvenUtil,
+        breakEvenUtilHa,
         savingsPct,
         pApi,
         cHour,
@@ -1087,7 +1188,7 @@
       const doneGates = MILESTONE_GATES.filter((g) => state.gatesDone[g.id]).length;
       const pct = Math.round(((doneWeeks + doneGates) / (WEEKS_DATA.length + MILESTONE_GATES.length)) * 100);
       document.getElementById('kpi-progress').textContent = `${pct}%`;
-      document.getElementById('kpi-weeks').textContent = `${doneWeeks}/12 สัปดาห์ · ${doneGates}/3 Gates`;
+      document.getElementById('kpi-weeks').textContent = `${doneWeeks}/${WEEKS_DATA.length} บล็อก (24W) · ${doneGates}/${MILESTONE_GATES.length} Gates`;
 
       const dod = computeDodSummary();
       document.getElementById('kpi-dod-score').textContent = `${dod.total}/100`;
@@ -1187,10 +1288,10 @@
             <text x="426" y="44" fill="var(--foreground,#0f172a)" font-size="13" font-weight="700">GPU Sharing: Time-Slicing vs MIG</text>
             <rect x="426" y="58" width="306" height="44" rx="8" fill="var(--card,#ffffff)" stroke="var(--primary,#0284c7)"/>
             <text x="579" y="77" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12" font-weight="600">L4 Time-Slicing (replicas: 4)</text>
-            <text x="579" y="94" text-anchor="middle" fill="var(--muted-foreground,#475569)" font-size="12">ใส่ --enforce-eager ลด CUDA Graph ~6GB</text>
+            <text x="579" y="94" text-anchor="middle" fill="var(--muted-foreground,#475569)" font-size="12">ใส่ --enforce-eager ลด CUDA Graph 6.0 GiB</text>
             <rect x="426" y="114" width="306" height="44" rx="8" fill="var(--card,#ffffff)" stroke="#10b981"/>
             <text x="579" y="133" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12" font-weight="600">VRAM = Weights + GQA KV + Overhead</text>
-            <text x="579" y="150" text-anchor="middle" fill="var(--muted-foreground,#475569)" font-size="12">Max Concurrent C แก้ด้วย AWQ (4.42GB)</text>
+            <text x="579" y="150" text-anchor="middle" fill="var(--muted-foreground,#475569)" font-size="12">Max Concurrent C แก้ด้วย AWQ (5.22 GiB)</text>
           </svg>`,
         m3: `
           <svg viewBox="0 0 760 190" class="w-full h-auto" role="img" aria-label="vLLM V1 Architecture and KV-Cache Expansion">
@@ -1207,12 +1308,12 @@
             <text x="216" y="142" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">PagedAttention 16-tok Physical KV Blocks (0% External Frag.)</text>
 
             <rect x="440" y="18" width="308" height="154" rx="12" fill="var(--content,#f8fafc)" stroke="var(--border,#cbd5e1)"/>
-            <text x="456" y="44" fill="var(--foreground,#0f172a)" font-size="13" font-weight="700">NVIDIA L4 KV-Cache Pool Expansion</text>
+            <text x="456" y="44" fill="var(--foreground,#0f172a)" font-size="13" font-weight="700">NVIDIA L4 (22.50 GiB Usable) KV Pool</text>
             <rect x="456" y="60" width="276" height="36" rx="8" fill="var(--card,#ffffff)" stroke="#ef4444"/>
-            <text x="594" y="83" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">BF16 (util 0.85): 3.36 GB KV (62.9k tok)</text>
+            <text x="594" y="83" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">BF16 (util 0.85): 3.135 GiB KV (58.7k tok)</text>
             <rect x="456" y="106" width="276" height="48" rx="8" fill="var(--card,#ffffff)" stroke="#10b981"/>
-            <text x="594" y="126" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12" font-weight="700">AWQ 4-bit (util 0.92): 16.00 GB (4.76×)</text>
-            <text x="594" y="144" text-anchor="middle" fill="var(--muted-foreground,#475569)" font-size="12">299.6k tok | Break-even: 27.1% Util</text>
+            <text x="594" y="126" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12" font-weight="700">AWQ 4-bit (util 0.92): 13.82 GiB (4.41×)</text>
+            <text x="594" y="144" text-anchor="middle" fill="var(--muted-foreground,#475569)" font-size="12">258.8k tok | BE: 27.1% (1×) / 54.3% (HA)</text>
             <defs><marker id="arrow3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary,#0284c7)"/></marker></defs>
           </svg>`,
         m4: `
@@ -1220,12 +1321,12 @@
             <rect x="12" y="34" width="160" height="122" rx="10" fill="var(--content,#f8fafc)" stroke="var(--primary,#0284c7)"/>
             <text x="92" y="62" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12" font-weight="700">LiteLLM Proxy :4000</text>
             <text x="92" y="86" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">1. Virtual Keys (RPM/TPM)</text>
-            <text x="92" y="108" text-anchor="middle" fill="#10b981" font-size="12" font-weight="600">2. Pre-call PDPA Mask</text>
+            <text x="92" y="108" text-anchor="middle" fill="#10b981" font-size="12" font-weight="600">2. Layer-1 PDPA Mask</text>
             <text x="92" y="130" text-anchor="middle" fill="var(--muted-foreground,#475569)" font-size="12">3. Redis Lookup (&lt;5ms)</text>
 
             <path d="M176 95 L220 95" stroke="var(--primary,#0284c7)" stroke-width="2" marker-end="url(#arrow4)"/>
             <rect x="224" y="24" width="224" height="142" rx="10" fill="var(--content,#f8fafc)" stroke="#0ea5e9"/>
-            <text x="336" y="50" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12" font-weight="700">K8s InferencePool + EPP :9002</text>
+            <text x="336" y="50" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12" font-weight="700">GAIE v1.0.0 Pool + EPP :9002</text>
             <text x="336" y="76" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">S(i) = HitRatio - Queue - KV%</text>
             <rect x="240" y="90" width="192" height="28" rx="6" fill="var(--card,#ffffff)" stroke="#10b981"/>
             <text x="336" y="108" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">Critical (realtime) → Always Pass</text>
@@ -1249,7 +1350,7 @@
             <text x="105" y="76" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">vLLM V1 (:8000/metrics)</text>
             <text x="105" y="96" text-anchor="middle" fill="var(--muted-foreground,#475569)" font-size="12">kv_cache_usage_perc</text>
             <text x="105" y="114" text-anchor="middle" fill="var(--muted-foreground,#475569)" font-size="12">prefix_cache_hits_total</text>
-            <text x="105" y="138" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">DCGM (:9400) SM/DRAM</text>
+            <text x="105" y="138" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">DCGM (:9400) SM/XID/ECC</text>
             <text x="105" y="156" text-anchor="middle" fill="var(--muted-foreground,#475569)" font-size="12">LiteLLM OTel GenAI Schema</text>
 
             <path d="M202 95 L248 95" stroke="var(--primary,#0284c7)" stroke-width="2" marker-end="url(#arrow5)"/>
@@ -1265,7 +1366,7 @@
             <text x="636" y="48" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12" font-weight="700">KEDA ScaledObject</text>
             <text x="636" y="74" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">Waiting &gt; 5 (AverageValue)</text>
             <text x="636" y="96" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">KV Usage &gt; 0.80 (Value)</text>
-            <text x="636" y="118" text-anchor="middle" fill="#10b981" font-size="12" font-weight="600">Scale 1 → 3 Pods (&lt;10s Cache)</text>
+            <text x="636" y="118" text-anchor="middle" fill="#10b981" font-size="12" font-weight="600">Scale 1 → 3 (stabilization 300s)</text>
             <text x="636" y="142" text-anchor="middle" fill="var(--muted-foreground,#475569)" font-size="12">Drain 60s + preStop 5s</text>
             <defs><marker id="arrow5" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary,#0284c7)"/></marker></defs>
           </svg>`,
@@ -1282,19 +1383,45 @@
             <path d="M182 141 L228 110" stroke="#f59e0b" stroke-width="2" marker-end="url(#arrow6)"/>
             <rect x="232" y="18" width="218" height="158" rx="12" fill="var(--content,#f8fafc)" stroke="var(--primary,#0284c7)"/>
             <text x="341" y="44" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12" font-weight="700">SiamShield Gateway + EPP</text>
-            <text x="341" y="70" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">Pre-call PDPA &lt;THAI_ID_REDACTED&gt;</text>
-            <text x="341" y="94" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">Redis Cache + Batch RPM/TPM Guard</text>
-            <text x="341" y="118" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">EPP Cuts Batch When KV &gt; 85%</text>
-            <text x="341" y="144" text-anchor="middle" fill="#10b981" font-size="12" font-weight="600">Failover ~59.8ms (Primary Blackhole)</text>
+            <text x="341" y="70" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">Layer-1 PDPA &lt;THAI_ID_REDACTED&gt;</text>
+            <text x="341" y="94" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">Redis 96mb + Batch RPM/TPM Guard</text>
+            <text x="341" y="118" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">GAIE v1.0.0 Cuts Batch @ KV &gt; 85%</text>
+            <text x="341" y="144" text-anchor="middle" fill="#10b981" font-size="12" font-weight="600">Failover ~59.3ms (Mock Blackhole)</text>
 
             <path d="M454 96 L496 96" stroke="var(--primary,#0284c7)" stroke-width="2" marker-end="url(#arrow6)"/>
             <rect x="500" y="18" width="248" height="158" rx="12" fill="var(--content,#f8fafc)" stroke="#10b981"/>
             <text x="624" y="44" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12" font-weight="700">vLLM V1 AWQ + KEDA + HF_HOME</text>
-            <text x="624" y="70" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">Primary &amp; Secondary (16GB KV Pool)</text>
-            <text x="624" y="94" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">Chunked Prefill (--max-num-batched 2048)</text>
+            <text x="624" y="70" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">Primary &amp; Secondary (13.82 GiB KV)</text>
+            <text x="624" y="94" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">Chunked Prefill (256–512 Mixed / PD)</text>
             <text x="624" y="118" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">UID 10001 + ReadOnly + Grace 60s</text>
-            <text x="624" y="144" text-anchor="middle" fill="#10b981" font-size="12" font-weight="700">Cost $0.33/1M @ 50% | Score 100/100</text>
+            <text x="624" y="144" text-anchor="middle" fill="#10b981" font-size="12" font-weight="700">$0.33/1M (-45.7%) | 2× HA BE 54.3%</text>
             <defs><marker id="arrow6" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary,#0284c7)"/></marker></defs>
+          </svg>`,
+        m7: `
+          <svg viewBox="0 0 760 200" class="w-full h-auto" role="img" aria-label="AI Cluster Scheduling with Kueue, Kubernetes DRA and Slurm">
+            <rect x="12" y="18" width="210" height="158" rx="12" fill="var(--content,#f8fafc)" stroke="var(--primary,#0284c7)"/>
+            <text x="117" y="44" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12" font-weight="700">Kueue Multi-Tenant Admission</text>
+            <text x="117" y="70" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">LocalQueue (prod / research)</text>
+            <text x="117" y="94" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">Cohort Borrow (lendingLimit: 4)</text>
+            <text x="117" y="118" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">PID-1 PVC Ckpt + exit 143</text>
+            <text x="117" y="144" text-anchor="middle" fill="#10b981" font-size="12" font-weight="600">Gang Scheduling (No Deadlock)</text>
+
+            <path d="M226 96 L268 96" stroke="var(--primary,#0284c7)" stroke-width="2" marker-end="url(#arrow7)"/>
+            <rect x="272" y="18" width="224" height="158" rx="12" fill="var(--content,#f8fafc)" stroke="#10b981"/>
+            <text x="384" y="44" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12" font-weight="700">Kubernetes DRA (v1 GA / v1beta1)</text>
+            <text x="384" y="70" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">DeviceClass + ResourceClaim</text>
+            <text x="384" y="94" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">CEL: .compareTo("20Gi") &gt;= 0</text>
+            <text x="384" y="118" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">CDI Driver Injection</text>
+            <text x="384" y="144" text-anchor="middle" fill="#10b981" font-size="12" font-weight="600">UID 10001 + ReadOnly + HF_HOME</text>
+
+            <path d="M500 96 L542 96" stroke="var(--primary,#0284c7)" stroke-width="2" marker-end="url(#arrow7)"/>
+            <rect x="546" y="18" width="202" height="158" rx="12" fill="var(--card,#ffffff)" stroke="#f59e0b"/>
+            <text x="647" y="44" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12" font-weight="700">Slurm HPC &amp; Goodput</text>
+            <text x="647" y="70" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">slurmctld + slurm.conf + c1/c2</text>
+            <text x="647" y="94" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">srun / sbatch --requeue</text>
+            <text x="647" y="118" text-anchor="middle" fill="var(--foreground,#0f172a)" font-size="12">Young-Daly T_opt = 120m / 31.8m</text>
+            <text x="647" y="144" text-anchor="middle" fill="#10b981" font-size="12" font-weight="700">Goodput 92.3% / 70B 95.8%</text>
+            <defs><marker id="arrow7" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary,#0284c7)"/></marker></defs>
           </svg>`
       };
       return diagrams[type] || '';
@@ -1313,7 +1440,7 @@
           <aside class="lg:col-span-4 xl:col-span-3 space-y-2.5">
             <div class="bg-[var(--card,#ffffff)] border border-[var(--border,#cbd5e1)] rounded-2xl p-3.5 space-y-1.5">
               <div class="px-2 py-1 text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground,#475569)]">
-                โครงสร้างหลักสูตร (Chapters 00–06)
+                โครงสร้างหลักสูตร (Chapters 00–07)
               </div>
               ${MODULES.map((mod) => {
                 const active = mod.id === m.id;
@@ -1340,6 +1467,16 @@
               <button data-copy="${escapeHtml(m.verifyCmd)}" class="copy-btn w-full py-1.5 px-3 rounded-lg text-xs font-medium bg-[var(--secondary,#e2e8f0)] text-[var(--secondary-foreground,#0f172a)] border border-[var(--border,#cbd5e1)] hover:opacity-90">
                 Copy Verification Command
               </button>
+            </div>
+
+            <!-- 24-Week Pathway & System Design Playbooks Quick Links -->
+            <div class="bg-[var(--card,#ffffff)] border border-[var(--border,#cbd5e1)] rounded-2xl p-4 space-y-2">
+              <div class="text-xs font-semibold text-[var(--foreground,#0f172a)]">เอกสารเส้นทาง 24 สัปดาห์ &amp; Playbooks</div>
+              <div class="flex flex-col gap-1.5 text-xs">
+                ${renderRepoLinkHtml('PATHWAY_24_WEEKS.md', '24-Week Hybrid Pathway (8 Blocks)', 'underline text-sky-500 hover:opacity-80')}
+                ${renderRepoLinkHtml('docs/system-design-playbooks.md', 'High-Scale System Design Playbooks', 'underline text-sky-500 hover:opacity-80')}
+                ${renderRepoLinkHtml('README.en.md', 'English Portfolio Summary (README.en.md)', 'underline text-sky-500 hover:opacity-80')}
+              </div>
             </div>
           </aside>
 
@@ -1472,12 +1609,12 @@
     }
 
     // =========================================================================
-    // 6. Render Tab 2: Progress & Milestone Gate Tracker (W1-W12)
+    // 6. Render Tab 2: Progress & Milestone Gate Tracker (24W / 8 Blocks)
     // =========================================================================
     const GATE_WEEKS = {
-      gate1: ['W1', 'W2', 'W3', 'W4'],
-      gate2: ['W5', 'W6', 'W7', 'W8'],
-      gate3: ['W9', 'W10', 'W11', 'W12']
+      gate1: ['B1', 'B2'],
+      gate2: ['B3', 'B4'],
+      gate3: ['B5', 'B6', 'B7', 'B8']
     };
 
     function getTrackerGateStatus(gateId) {
@@ -1485,7 +1622,7 @@
       const wDone = weeks.filter((w) => state.weeksDone[w]).length;
       const gPassed = !!state.gatesDone[gateId];
       if (gPassed && wDone === weeks.length) return { label: 'Gate Passed', cls: 'bg-emerald-500/15 text-emerald-500 border-emerald-500/30' };
-      if (wDone > 0 || gPassed) return { label: `In Progress (${wDone}/${weeks.length}W)`, cls: 'bg-amber-500/15 text-amber-500 border-amber-500/30' };
+      if (wDone > 0 || gPassed) return { label: `In Progress (${wDone}/${weeks.length}B)`, cls: 'bg-amber-500/15 text-amber-500 border-amber-500/30' };
       return { label: 'Not Started', cls: 'bg-[var(--secondary,#e2e8f0)] text-[var(--muted-foreground,#475569)] border-[var(--border,#cbd5e1)]' };
     }
 
@@ -1496,7 +1633,7 @@
       const overallPct = Math.round(((doneWeeks + doneGates) / totalItems) * 100);
 
       const lblEl = document.getElementById('tracker-overall-label');
-      if (lblEl) lblEl.textContent = `Overall Readiness: ${doneWeeks}/12 Weeks · ${doneGates}/3 Gates`;
+      if (lblEl) lblEl.textContent = `Overall Readiness: ${doneWeeks}/${WEEKS_DATA.length} Blocks (24W) · ${doneGates}/${MILESTONE_GATES.length} Gates`;
       const pctEl = document.getElementById('tracker-overall-pct');
       if (pctEl) pctEl.textContent = `${overallPct}%`;
       const barEl = document.getElementById('tracker-overall-bar');
@@ -1536,8 +1673,10 @@
           <div class="bg-[var(--card,#ffffff)] border border-[var(--border,#cbd5e1)] rounded-2xl p-5 sm:p-6 space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div>
-                <h2 class="text-lg font-bold text-[var(--foreground,#0f172a)]">แผนติดตามความคืบหน้า 12 สัปดาห์ &amp; 3 Milestone Gates</h2>
-                <p class="text-sm text-[var(--muted-foreground,#475569)]">บันทึกอัตโนมัติลงเบราว์เซอร์ (localStorage) พร้อมคำสั่งตรวจเช็กแต่ละสัปดาห์</p>
+                <h2 class="text-lg font-bold text-[var(--foreground,#0f172a)]">แผนติดตามความคืบหน้า 24-Week Hybrid Roadmap (8 บล็อก) &amp; 3 Milestone Gates</h2>
+                <p class="text-sm text-[var(--muted-foreground,#475569)]">
+                  บันทึกอัตโนมัติลงเบราว์เซอร์ (localStorage) · อ้างอิง ${renderRepoLinkHtml('PATHWAY_24_WEEKS.md', 'PATHWAY_24_WEEKS.md', 'underline text-sky-500')} และ ${renderRepoLinkHtml('docs/system-design-playbooks.md', 'docs/system-design-playbooks.md', 'underline text-sky-500')}
+                </p>
               </div>
               <div class="flex flex-wrap gap-2">
                 <button id="tracker-check-all" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary,#e2e8f0)] text-[var(--secondary-foreground,#0f172a)] border border-[var(--border,#cbd5e1)] hover:opacity-90">
@@ -1551,7 +1690,7 @@
 
             <div class="space-y-2">
               <div class="flex items-center justify-between text-xs font-semibold">
-                <span id="tracker-overall-label" class="text-[var(--foreground,#0f172a)]">Overall Readiness: ${doneWeeks}/12 Weeks · ${doneGates}/3 Gates</span>
+                <span id="tracker-overall-label" class="text-[var(--foreground,#0f172a)]">Overall Readiness: ${doneWeeks}/${WEEKS_DATA.length} Blocks (24W) · ${doneGates}/${MILESTONE_GATES.length} Gates</span>
                 <span id="tracker-overall-pct" class="tabular-nums text-[var(--primary,#0284c7)]">${overallPct}%</span>
               </div>
               <div class="w-full h-3 rounded-full bg-[var(--content,#f8fafc)] border border-[var(--border,#cbd5e1)] overflow-hidden">
@@ -1669,21 +1808,21 @@
     }
 
     function renderCalculatorTelemetry(r) {
-      const scaleMax = Math.max(r.gpuVram, r.totalVramGb);
-      const wPct = (r.weightsGb / scaleMax) * 100;
-      const kPct = (r.kvCacheGb / scaleMax) * 100;
-      const oPct = (r.overheadGb / scaleMax) * 100;
-      const gpuMarkerPct = (r.gpuVram / scaleMax) * 100;
-      const usableMarkerPct = (r.usableVramGb / scaleMax) * 100;
+      const scaleMax = Math.max(r.gpuVramGib, r.totalVramGib);
+      const wPct = (r.weightsGib / scaleMax) * 100;
+      const kPct = (r.kvCacheGib / scaleMax) * 100;
+      const oPct = (r.overheadGib / scaleMax) * 100;
+      const gpuMarkerPct = (r.gpuVramGib / scaleMax) * 100;
+      const usableMarkerPct = (r.usableVramGib / scaleMax) * 100;
 
       return `
         <!-- VRAM Status Banner & Breakdown -->
         <div class="bg-[var(--card,#ffffff)] border ${r.fitsGpu ? 'border-emerald-500/40' : 'border-rose-500/50'} rounded-2xl p-5 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
             <div>
-              <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground,#475569)]">GPU Memory Sizing Result</div>
+              <div class="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground,#475569)]">GPU Memory Sizing Result (Pure Binary GiB)</div>
               <div class="text-2xl font-bold tabular-nums text-[var(--foreground,#0f172a)]">
-                ${r.totalVramGb.toFixed(2)} GB <span class="text-sm font-medium text-[var(--muted-foreground,#475569)]">(${r.totalVramGib.toFixed(2)} GiB)</span>
+                ${r.totalVramGib.toFixed(2)} GiB <span class="text-sm font-medium text-[var(--muted-foreground,#475569)]">(${r.totalVramGb.toFixed(2)} GB dec)</span>
               </div>
             </div>
             <div class="px-3.5 py-2 rounded-xl text-xs font-bold border ${
@@ -1693,10 +1832,10 @@
             }">
               ${
                 r.fitsGpu
-                  ? `PASS — พอดีในงบ ${r.usableVramGb.toFixed(2)} GB (จาก ${r.gpuVram} GB)`
+                  ? `PASS — พอดีในงบ ${r.usableVramGib.toFixed(2)} GiB (จาก ${r.gpuVramGib} GiB)`
                   : r.fitsPhysical
-                    ? `WARN — เกิน --gpu-memory-utilization (${r.usableVramGb.toFixed(2)} GB)`
-                    : `OOM ALERT — เกินขนาดการ์ดจริง ${r.gpuVram} GB (ขาดอีก ${(r.totalVramGb - r.usableVramGb).toFixed(2)} GB)!`
+                    ? `WARN — เกิน --gpu-memory-utilization (${r.usableVramGib.toFixed(2)} GiB)`
+                    : `OOM ALERT — เกินขนาดการ์ดจริง ${r.gpuVramGib} GiB (ขาดอีก ${(r.totalVramGib - r.usableVramGib).toFixed(2)} GiB)!`
               }
             </div>
           </div>
@@ -1704,23 +1843,23 @@
           <!-- Stacked Memory Allocation Bar -->
           <div class="space-y-1.5">
             <div class="relative w-full h-7 rounded-xl bg-[var(--content,#f8fafc)] border border-[var(--border,#cbd5e1)] overflow-hidden flex">
-              <div class="h-full bg-sky-600 flex items-center justify-center text-xs font-semibold text-white overflow-hidden" style="width: ${wPct.toFixed(1)}%" title="Weights ${r.weightsGb.toFixed(2)} GB">
-                ${wPct > 12 ? `W: ${r.weightsGb.toFixed(1)}G` : ''}
+              <div class="h-full bg-sky-600 flex items-center justify-center text-xs font-semibold text-white overflow-hidden" style="width: ${wPct.toFixed(1)}%" title="Weights ${r.weightsGib.toFixed(2)} GiB">
+                ${wPct > 12 ? `W: ${r.weightsGib.toFixed(1)}G` : ''}
               </div>
-              <div class="h-full bg-emerald-600 flex items-center justify-center text-xs font-semibold text-white overflow-hidden" style="width: ${kPct.toFixed(1)}%" title="KV-Cache ${r.kvCacheGb.toFixed(2)} GB">
-                ${kPct > 14 ? `KV: ${r.kvCacheGb.toFixed(1)}G` : ''}
+              <div class="h-full bg-emerald-600 flex items-center justify-center text-xs font-semibold text-white overflow-hidden" style="width: ${kPct.toFixed(1)}%" title="KV-Cache ${r.kvCacheGib.toFixed(2)} GiB">
+                ${kPct > 14 ? `KV: ${r.kvCacheGib.toFixed(1)}G` : ''}
               </div>
-              <div class="h-full bg-amber-600 flex items-center justify-center text-xs font-semibold text-white overflow-hidden" style="width: ${oPct.toFixed(1)}%" title="Overhead ${r.overheadGb.toFixed(2)} GB">
+              <div class="h-full bg-amber-600 flex items-center justify-center text-xs font-semibold text-white overflow-hidden" style="width: ${oPct.toFixed(1)}%" title="Overhead ${r.overheadGib.toFixed(2)} GiB">
                 ${oPct > 10 ? `OH` : ''}
               </div>
-              <div class="absolute top-0 bottom-0 border-r-2 border-dashed border-rose-500" style="left: ${Math.min(99, gpuMarkerPct).toFixed(1)}%" title="Physical GPU Limit (${r.gpuVram} GB)"></div>
-              <div class="absolute top-0 bottom-0 border-r-2 border-dotted border-amber-400" style="left: ${Math.min(98, usableMarkerPct).toFixed(1)}%" title="Usable Budget (${r.usableVramGb.toFixed(1)} GB)"></div>
+              <div class="absolute top-0 bottom-0 border-r-2 border-dashed border-rose-500" style="left: ${Math.min(99, gpuMarkerPct).toFixed(1)}%" title="GPU Capacity (${r.gpuVramGib} GiB)"></div>
+              <div class="absolute top-0 bottom-0 border-r-2 border-dotted border-amber-400" style="left: ${Math.min(98, usableMarkerPct).toFixed(1)}%" title="Usable Budget (${r.usableVramGib.toFixed(2)} GiB)"></div>
             </div>
             <div class="flex flex-wrap justify-between text-xs text-[var(--muted-foreground,#475569)] gap-2">
-              <span>Weights: <strong class="text-sky-500">${r.weightsGb.toFixed(2)} GB</strong></span>
-              <span>KV-Cache (${r.kvKiBPerToken.toFixed(1)} KiB/tok): <strong class="text-emerald-500">${r.kvCacheGb.toFixed(2)} GB</strong></span>
-              <span>Overhead: <strong class="text-amber-500">${r.overheadGb.toFixed(2)} GB</strong></span>
-              <span>เส้นปะแดง: <strong>${r.gpuVram} GB Card Limit</strong></span>
+              <span>Weights: <strong class="text-sky-500">${r.weightsGib.toFixed(2)} GiB</strong></span>
+              <span>KV-Cache (${r.kvKiBPerToken.toFixed(1)} KiB/tok): <strong class="text-emerald-500">${r.kvCacheGib.toFixed(2)} GiB</strong></span>
+              <span>Overhead: <strong class="text-amber-500">${r.overheadGib.toFixed(2)} GiB</strong></span>
+              <span>เส้นปะแดง: <strong>${r.gpuVramGib} GiB Limit</strong></span>
             </div>
           </div>
 
@@ -1728,7 +1867,7 @@
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-1">
             <div class="bg-[var(--content,#f8fafc)] border border-[var(--border,#cbd5e1)] rounded-xl p-3">
               <div class="text-xs text-[var(--muted-foreground,#475569)]">KV Pool Headroom สูงสุด</div>
-              <div class="text-base font-bold tabular-nums text-[var(--foreground,#0f172a)] mt-0.5">${r.availForKvGb.toFixed(2)} GB</div>
+              <div class="text-base font-bold tabular-nums text-[var(--foreground,#0f172a)] mt-0.5">${r.availForKvGib.toFixed(2)} GiB</div>
             </div>
             <div class="bg-[var(--content,#f8fafc)] border border-[var(--border,#cbd5e1)] rounded-xl p-3">
               <div class="text-xs text-[var(--muted-foreground,#475569)]">Max Concurrent / Replica</div>
@@ -1747,7 +1886,7 @@
           ` : ''}
 
           <div class="p-3 rounded-xl bg-[var(--content,#f8fafc)] border border-[var(--border,#cbd5e1)] text-xs text-[var(--muted-foreground,#475569)] leading-relaxed">
-            <strong class="text-[var(--foreground,#0f172a)]">หมายเหตุ Sizing Margin:</strong> Overhead <code>2.50 GB</code> (1 replica) / <code>2.20 GB</code> (multi-replica) หรือ <code>0.70 GB</code> (เมื่อเปิด <code>--enforce-eager</code>) เป็นค่า <strong>Conservative Sizing Margin</strong> ตาม <code>vram_calculator.py</code> (ได้ KV Headroom <code>15.16 GB</code> / Max <code>64</code> Concurrent บน L4 AWQ); ส่วนตัวเลข <code>1.66 GB</code> (<code>16.00 GB</code> KV Pool / <code>299,593</code> tokens) ในบทที่ 3 คือ Runtime Overhead ที่วัดได้หลัง <code>vLLM</code> V1 จูน <code>profile_run</code> แล้ว
+            <strong class="text-[var(--foreground,#0f172a)]">หมายเหตุ Sizing Margin (Pure Binary GiB):</strong> Overhead <code>2.50 GiB</code> (1 replica) / <code>2.20 GiB</code> (multi-replica) หรือ <code>0.70 GiB</code> (เมื่อเปิด <code>--enforce-eager</code>) เป็นค่า <strong>Conservative Sizing Margin</strong> ตาม <code>vram_calculator.py</code> บน NVIDIA L4 <code>22.50 GiB</code> ECC-Usable (ได้ KV Headroom <code>12.98 GiB</code> / Max <code>59</code> Concurrent บน L4 AWQ ที่ Weights <code>5.22 GiB</code>); ส่วนตัวเลข <code>1.66 GiB</code> (<code>13.82 GiB</code> KV Pool / <code>258,773</code> tokens / <code>4.41×</code>) ในบทที่ 3 คือ Runtime Overhead ที่วัดได้หลัง <code>vLLM</code> V1 จูน <code>profile_run</code> แล้ว
           </div>
         </div>
 
@@ -1781,12 +1920,15 @@
             <div class="bg-[var(--content,#f8fafc)] border border-[var(--border,#cbd5e1)] rounded-xl p-3">
               <div class="text-xs text-[var(--muted-foreground,#475569)]">Break-even Util</div>
               <div class="text-lg font-bold tabular-nums text-emerald-500 mt-0.5">${r.breakEvenUtil.toFixed(1)}%</div>
-              <div class="text-xs text-[var(--muted-foreground,#475569)]">Utilization ขั้นต่ำ</div>
+              <div class="text-xs text-[var(--muted-foreground,#475569)]">2× HA: ${r.breakEvenUtilHa.toFixed(1)}%</div>
             </div>
           </div>
 
           <div class="bg-[var(--content,#f8fafc)] border border-[var(--border,#cbd5e1)] rounded-xl p-3">
             ${renderFinopsChartSvg(r)}
+          </div>
+          <div class="text-xs text-[var(--muted-foreground,#475569)] leading-relaxed">
+            หมายเหตุ FinOps: กราฟแสดงต้นทุน 1× GPU ($${r.cHour.toFixed(2)}/hr → BE ${r.breakEvenUtil.toFixed(1)}%); สำหรับคลัสเตอร์ <strong>2× Warm-Standby HA</strong> ($${(r.cHour * 2).toFixed(2)}/hr) จุดคุ้มทุนจะอยู่ที่ <strong>${r.breakEvenUtilHa.toFixed(1)}%</strong> และควรบวก Platform TCO อีก +15–25% (ขณะที่ 2026 Serverless 7B APIs อยู่ที่ $0.05–$0.20/1M จึงเน้นชนะด้าน PDPA/Sovereignty + Sustained Volume)
           </div>
         </div>
       `;
@@ -1809,8 +1951,8 @@
                 <button data-calc-preset="llama8b_fp16" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary,#e2e8f0)] text-[var(--secondary-foreground,#0f172a)] border border-[var(--border,#cbd5e1)] hover:opacity-90">Llama-3.1-8B FP16 (OOM Test)</button>
                 <button data-calc-preset="qwen7b_bf16" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[var(--secondary,#e2e8f0)] text-[var(--secondary-foreground,#0f172a)] border border-[var(--border,#cbd5e1)] hover:opacity-90">Qwen2.5-7B BF16 Baseline</button>
                 <button data-calc-preset="qwen7b_awq" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 hover:opacity-90">Qwen2.5-7B-AWQ Tuned</button>
-                <button data-calc-preset="qwen7b_fp8" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 hover:opacity-90">L4 24GB: Qwen2.5-7B FP8 (W+KV)</button>
-                <button data-calc-preset="rtx4050_3b_awq" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-500/15 text-amber-600 border border-amber-500/30 hover:opacity-90">RTX 4050 6GB: Qwen2.5-3B-AWQ + FP8 KV</button>
+                <button data-calc-preset="qwen7b_fp8" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-500/15 text-emerald-500 border border-emerald-500/30 hover:opacity-90">L4 22.5 GiB: Qwen2.5-7B FP8 (W+KV)</button>
+                <button data-calc-preset="rtx4050_3b_awq" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-amber-500/15 text-amber-600 border border-amber-500/30 hover:opacity-90">RTX 4050 6 GiB: Qwen2.5-3B-AWQ + FP8 KV</button>
                 <button data-calc-preset="timeslice_05b" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-sky-500/15 text-sky-500 border border-sky-500/30 hover:opacity-90">4× Time-Slice Qwen 0.5B</button>
               </div>
             </div>
@@ -1825,19 +1967,20 @@
 
               <div class="grid grid-cols-2 gap-3 text-xs">
                 <label class="space-y-1 block">
-                  <span class="font-semibold text-[var(--muted-foreground,#475569)]">GPU Hardware VRAM (GB)</span>
+                  <span class="font-semibold text-[var(--muted-foreground,#475569)]">GPU Hardware VRAM (GiB)</span>
                   <select data-calc-field="gpuVramGb" class="w-full px-2.5 py-2 rounded-lg bg-[var(--content,#f8fafc)] border border-[var(--border,#cbd5e1)] text-[var(--foreground,#0f172a)] text-xs">
-                    <option value="6" ${Number(c.gpuVramGb) === 6 ? 'selected' : ''}>6 GB (NVIDIA RTX 4050 Laptop)</option>
-                    <option value="16" ${Number(c.gpuVramGb) === 16 ? 'selected' : ''}>16 GB (NVIDIA T4)</option>
-                    <option value="24" ${Number(c.gpuVramGb) === 24 ? 'selected' : ''}>24 GB (NVIDIA L4 / A10G)</option>
-                    <option value="48" ${Number(c.gpuVramGb) === 48 ? 'selected' : ''}>48 GB (NVIDIA L40S)</option>
-                    <option value="80" ${Number(c.gpuVramGb) === 80 ? 'selected' : ''}>80 GB (A100 / H100)</option>
+                    <option value="6" ${Number(c.gpuVramGb) === 6 ? 'selected' : ''}>6.00 GiB (NVIDIA RTX 4050 Laptop)</option>
+                    <option value="15" ${Number(c.gpuVramGb) === 15 ? 'selected' : ''}>15.00 GiB (NVIDIA T4 ECC-Usable)</option>
+                    <option value="22.5" ${Number(c.gpuVramGb) === 22.5 ? 'selected' : ''}>22.50 GiB (NVIDIA L4 ECC-Usable / 24 GiB Raw)</option>
+                    <option value="24" ${Number(c.gpuVramGb) === 24 ? 'selected' : ''}>24.00 GiB (NVIDIA L4 / A10G Raw)</option>
+                    <option value="45" ${Number(c.gpuVramGb) === 45 ? 'selected' : ''}>45.00 GiB (NVIDIA L40S ECC-Usable)</option>
+                    <option value="75" ${Number(c.gpuVramGb) === 75 ? 'selected' : ''}>75.00 GiB (A100 / H100 80 GiB ECC-Usable)</option>
                   </select>
                 </label>
 
                 <label class="space-y-1 block">
                   <span class="font-semibold text-[var(--muted-foreground,#475569)]">--gpu-memory-utilization</span>
-                  <input type="number" step="0.01" min="0.50" max="0.98" data-calc-field="gpuUtil" value="${c.gpuUtil}" class="w-full px-2.5 py-2 rounded-lg bg-[var(--content,#f8fafc)] border border-[var(--border,#cbd5e1)] text-[var(--foreground,#0f172a)] text-xs tabular-nums" />
+                  <input type="number" step="0.01" min="0.50" max="1.00" data-calc-field="gpuUtil" value="${c.gpuUtil}" class="w-full px-2.5 py-2 rounded-lg bg-[var(--content,#f8fafc)] border border-[var(--border,#cbd5e1)] text-[var(--foreground,#0f172a)] text-xs tabular-nums" />
                 </label>
 
                 <label class="space-y-1 block">
@@ -1849,8 +1992,8 @@
                   <span class="font-semibold text-[var(--muted-foreground,#475569)]">Weight Precision</span>
                   <select data-calc-field="weightPrec" class="w-full px-2.5 py-2 rounded-lg bg-[var(--content,#f8fafc)] border border-[var(--border,#cbd5e1)] text-[var(--foreground,#0f172a)] text-xs">
                     <option value="fp16" ${c.weightPrec === 'fp16' ? 'selected' : ''}>FP16 / BF16 (2.0 B)</option>
-                    <option value="fp8" ${c.weightPrec === 'fp8' ? 'selected' : ''}>FP8 / INT8 (1.0 B)</option>
-                    <option value="int4_awq" ${c.weightPrec === 'int4_awq' ? 'selected' : ''}>INT4-AWQ (~0.58 B)</option>
+                    <option value="fp8" ${c.weightPrec === 'fp8' ? 'selected' : ''}>FP8 / INT8 (1.0 B + FP16 Emb)</option>
+                    <option value="int4_awq" ${c.weightPrec === 'int4_awq' ? 'selected' : ''}>INT4-AWQ (0.525 B + FP16 Emb)</option>
                     <option value="fp32" ${c.weightPrec === 'fp32' ? 'selected' : ''}>FP32 (4.0 B)</option>
                   </select>
                 </label>
@@ -2103,7 +2246,7 @@
     }
 
     // =========================================================================
-    // 9. Render Tab 5: Interview Trade-off Flashcards & Quiz Mode (All 29 Q&A)
+    // 9. Render Tab 5: Interview Trade-off Flashcards & Quiz Mode (All 34 Q&A)
     // =========================================================================
     function getFilteredQuestions() {
       const qSearch = (state.quizSearch || '').trim().toLowerCase();
@@ -2133,7 +2276,7 @@
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div>
                 <h2 class="text-lg font-bold text-[var(--foreground,#0f172a)]">Mid-Level Interview Trade-off Flashcards &amp; Quiz Mode (ครบทั้ง ${INTERVIEW_QUESTIONS.length} ข้อ)</h2>
-                <p class="text-xs text-[var(--muted-foreground,#475569)]">ดึงข้อมูลจากบทที่ 1–6 หัวข้อที่ 8 ครบทุกข้อ (ตอบคล่องแล้ว ${fluentTotal}/${INTERVIEW_QUESTIONS.length} ข้อ)</p>
+                <p class="text-xs text-[var(--muted-foreground,#475569)]">ดึงข้อมูลจากบทที่ 1–7 หัวข้อที่ 8 ครบทุกข้อ (ตอบคล่องแล้ว ${fluentTotal}/${INTERVIEW_QUESTIONS.length} ข้อ)</p>
               </div>
               <div class="inline-flex rounded-xl p-1 bg-[var(--content,#f8fafc)] border border-[var(--border,#cbd5e1)] shrink-0">
                 <button data-quiz-mode="flashcard" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold ${state.quizMode === 'flashcard' ? 'bg-[var(--primary,#0284c7)] text-[var(--primary-foreground,#ffffff)]' : 'text-[var(--muted-foreground,#475569)]'}">
@@ -2148,7 +2291,7 @@
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
               <!-- Module Filters -->
               <div class="flex flex-wrap gap-1.5">
-                ${['ALL', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6'].map((mod) => {
+                ${['ALL', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7'].map((mod) => {
                   const cnt = mod === 'ALL' ? INTERVIEW_QUESTIONS.length : INTERVIEW_QUESTIONS.filter((x) => x.module === mod).length;
                   const active = state.quizFilterMod === mod;
                   return `
@@ -2407,17 +2550,17 @@
         el.addEventListener('click', () => {
           const p = el.dataset.calcPreset;
           if (p === 'llama8b_fp16') {
-            Object.assign(state.calc, { preset: p, gpuVramGb: 24, gpuUtil: 0.92, paramsB: 8.03, weightPrec: 'fp16', kvPrec: 'fp16', layers: 32, kvHeads: 8, headDim: 128, seqLen: 8192, concurrency: 32, replicas: 1, enforceEager: false, gpuHourlyUsd: 0.85, throughputTokSec: 390, fleetUtilPct: 50, apiPricePer1M: 0.60 });
+            Object.assign(state.calc, { preset: p, gpuVramGb: 22.5, gpuUtil: 1.00, paramsB: 8.03, unquantFp16B: 1.051, weightPrec: 'fp16', kvPrec: 'fp16', layers: 32, kvHeads: 8, headDim: 128, seqLen: 8192, concurrency: 32, replicas: 1, enforceEager: false, gpuHourlyUsd: 0.85, throughputTokSec: 315, fleetUtilPct: 50, apiPricePer1M: 0.60 });
           } else if (p === 'qwen7b_bf16') {
-            Object.assign(state.calc, { preset: p, gpuVramGb: 24, gpuUtil: 0.85, paramsB: 7.615, weightPrec: 'fp16', kvPrec: 'fp16', layers: 28, kvHeads: 4, headDim: 128, seqLen: 8192, concurrency: 16, replicas: 1, enforceEager: false, gpuHourlyUsd: 0.85, throughputTokSec: 420, fleetUtilPct: 50, apiPricePer1M: 0.60 });
+            Object.assign(state.calc, { preset: p, gpuVramGb: 22.5, gpuUtil: 0.85, paramsB: 7.62, unquantFp16B: 1.090, weightPrec: 'fp16', kvPrec: 'fp16', layers: 28, kvHeads: 4, headDim: 128, seqLen: 8192, concurrency: 16, replicas: 1, enforceEager: false, gpuHourlyUsd: 0.85, throughputTokSec: 225, fleetUtilPct: 50, apiPricePer1M: 0.60 });
           } else if (p === 'qwen7b_awq') {
-            Object.assign(state.calc, { preset: p, gpuVramGb: 24, gpuUtil: 0.92, paramsB: 7.615, weightPrec: 'int4_awq', kvPrec: 'fp16', layers: 28, kvHeads: 4, headDim: 128, seqLen: 4096, concurrency: 32, replicas: 1, enforceEager: false, gpuHourlyUsd: 0.85, throughputTokSec: 1450, fleetUtilPct: 50, apiPricePer1M: 0.60 });
+            Object.assign(state.calc, { preset: p, gpuVramGb: 22.5, gpuUtil: 0.92, paramsB: 7.62, unquantFp16B: 1.090, weightPrec: 'int4_awq', kvPrec: 'fp16', layers: 28, kvHeads: 4, headDim: 128, seqLen: 4096, concurrency: 32, replicas: 1, enforceEager: false, gpuHourlyUsd: 0.85, throughputTokSec: 1450, fleetUtilPct: 50, apiPricePer1M: 0.60 });
           } else if (p === 'qwen7b_fp8') {
-            Object.assign(state.calc, { preset: p, gpuVramGb: 24, gpuUtil: 0.92, paramsB: 7.615, weightPrec: 'fp8', kvPrec: 'fp8', layers: 28, kvHeads: 4, headDim: 128, seqLen: 4096, concurrency: 32, replicas: 1, enforceEager: false, gpuHourlyUsd: 0.85, throughputTokSec: 1380, fleetUtilPct: 50, apiPricePer1M: 0.60 });
+            Object.assign(state.calc, { preset: p, gpuVramGb: 22.5, gpuUtil: 0.92, paramsB: 7.62, unquantFp16B: 1.090, weightPrec: 'fp8', kvPrec: 'fp8', layers: 28, kvHeads: 4, headDim: 128, seqLen: 4096, concurrency: 32, replicas: 1, enforceEager: false, gpuHourlyUsd: 0.85, throughputTokSec: 1040, fleetUtilPct: 50, apiPricePer1M: 0.60 });
           } else if (p === 'rtx4050_3b_awq') {
-            Object.assign(state.calc, { preset: p, gpuVramGb: 6, gpuUtil: 0.85, paramsB: 3.09, weightPrec: 'int4_awq', kvPrec: 'fp8', layers: 36, kvHeads: 2, headDim: 128, seqLen: 2048, concurrency: 8, replicas: 1, enforceEager: true, gpuHourlyUsd: 0.10, throughputTokSec: 320, fleetUtilPct: 50, apiPricePer1M: 0.60 });
+            Object.assign(state.calc, { preset: p, gpuVramGb: 6, gpuUtil: 0.85, paramsB: 3.09, unquantFp16B: 0.311, weightPrec: 'int4_awq', kvPrec: 'fp8', layers: 36, kvHeads: 2, headDim: 128, seqLen: 2048, concurrency: 8, replicas: 1, enforceEager: true, gpuHourlyUsd: 0.10, throughputTokSec: 320, fleetUtilPct: 50, apiPricePer1M: 0.60 });
           } else if (p === 'timeslice_05b') {
-            Object.assign(state.calc, { preset: p, gpuVramGb: 24, gpuUtil: 0.92, paramsB: 0.494, weightPrec: 'fp16', kvPrec: 'fp16', layers: 24, kvHeads: 2, headDim: 64, seqLen: 2048, concurrency: 16, replicas: 4, enforceEager: true, gpuHourlyUsd: 0.85, throughputTokSec: 980, fleetUtilPct: 50, apiPricePer1M: 0.60 });
+            Object.assign(state.calc, { preset: p, gpuVramGb: 22.5, gpuUtil: 0.80, paramsB: 0.494, unquantFp16B: 0.136, weightPrec: 'fp16', kvPrec: 'fp16', layers: 24, kvHeads: 2, headDim: 64, seqLen: 2048, concurrency: 8, replicas: 4, enforceEager: true, gpuHourlyUsd: 0.85, throughputTokSec: 980, fleetUtilPct: 50, apiPricePer1M: 0.60 });
           }
           saveState();
           renderApp();
