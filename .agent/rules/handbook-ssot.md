@@ -17,4 +17,7 @@
 6. **Planning & Verification Gate:**
    - เสนอ Implementation Plan พร้อมรายชื่อไฟล์ที่จะสร้าง/แก้ให้ผู้ใช้ยืนยันก่อนลงมือเขียนโค้ดทุกครั้ง
    - ห้ามลบหรือลดความเข้มงวดของ Assertion ใน `verify_*.sh` เพื่อหนี Error
-   - ปิดงานทุก Wave ด้วยการรัน `python3 scripts/make verify-static` จนผ่าน 100%
+   - ปิดงานทุก Wave ด้วยการรันชุดตรวจสอบตาม CI ให้ผ่าน 100%:
+     - `python3 scripts/make verify-static`
+     - `python3 scripts/build_manuscript.py --check`
+     - `python3 tests/e2e/test_runner.py`
