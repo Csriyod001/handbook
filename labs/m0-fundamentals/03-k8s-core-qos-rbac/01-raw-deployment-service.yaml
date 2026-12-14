@@ -1,0 +1,91 @@
+# Raw Kubernetes Manifests (No Helm) for Learning Core Objects & Guaranteed QoS
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: m0-app-config
+  namespace: ai-platform
+data:
+  MODEL_MODE: "mock-fundamentals"
+  LOG_LEVEL: "INFO"
+---
+# WARNING: Kubernetes Secrets are only Base64-encoded by default, NOT encrypted!
+# In Production, use External Secrets Operator (ESO) + AWS Secrets Manager / Vault / KMS.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: m0-app-secret
+  namespace: ai-platform
+type: Opaque
+stringData:
+  DEMO_API_TOKEN: "replace-with-vault-or-eso-in-prod"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: m0-raw-inference-demo
+  namespace: ai-platform
+  labels:
+    app: m0-raw-inference-demo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: m0-raw-inference-demo
+  template:
+    metadata:
+      labels:
+        app: m0-raw-inference-demo
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        fsGroup: 10001
+      containers:
+        - name: sse-demo
+          image: python:3.12-slim
+          command: ["python3", "-m", "http.server", "8000", "--directory", "/tmp"]
+          ports:
+            - containerPort: 8000
+              name: http
+          envFrom:
+            - configMapRef:
+                name: m0-app-config
+          env:
+            - name: DEMO_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: m0-app-secret
+                  key: DEMO_API_TOKEN
+          # requests == limits on both CPU & Memory -> Guaranteed QoS Class
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "64Mi"
+            limits:
+              cpu: "100m"
+              memory: "64Mi"
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp-dir
+              mountPath: /tmp
+      volumes:
+        - name: tmp-dir
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: m0-raw-inference-svc
+  namespace: ai-platform
+spec:
+  type: ClusterIP
+  selector:
+    app: m0-raw-inference-demo
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000

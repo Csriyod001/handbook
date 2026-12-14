@@ -36,9 +36,40 @@
     - [4.3 กฎเหล็ก 3 ข้อก่อนกดสร้าง Cloud GPU ทุกครั้ง (Zero-Surprise Billing Protocol)](#43-กฎเหล็ก-3-ข้อก่อนกดสร้าง-cloud-gpu-ทุกครั้ง-zero-surprise-billing-protocol)
   - [5. การตรวจสอบความพร้อมของเครื่องด้วย `make check-env`](#5-การตรวจสอบความพร้อมของเครื่องด้วย-make-check-env)
     - [5.1 เกณฑ์ผ่านของบทที่ 0 (Pass Criteria ก่อนเริ่มบทที่ 1)](#51-เกณฑ์ผ่านของบทที่-0-pass-criteria-ก่อนเริ่มบทที่-1)
-- [บทที่ 1: รากฐานระบบ AI ที่สร้างซ้ำได้จริง — Production Containers, Bounded Concurrency, CI/CD & Infrastructure as Code (Module 1)](#บทที่-1-รากฐานระบบ-ai-ที่สร้างซ้ำได้จริง--production-containers-bounded-concurrency-cicd--infrastructure-as-code-module-1)
+    - [5.2 แบบประเมินความพร้อมก่อนเริ่ม (Pre-Flight Self-Assessment สำหรับผู้เปลี่ยนสาย)](#52-แบบประเมินความพร้อมก่อนเริ่ม-pre-flight-self-assessment-สำหรับผู้เปลี่ยนสาย)
+- [บทที่ 0ข: รากฐานวิศวกรรมระบบสำหรับผู้เปลี่ยนสาย (Module 0: Core Infrastructure & AI Systems Fundamentals)](#บทที่-0ข-รากฐานวิศวกรรมระบบสำหรับผู้เปลี่ยนสาย-module-0-core-infrastructure--ai-systems-fundamentals)
   - [1. ภาพรวมบทเรียนและเป้าหมายเชิงสมรรถนะ (Chapter Overview & Learning Objectives)](#1-ภาพรวมบทเรียนและเป้าหมายเชิงสมรรถนะ-chapter-overview--learning-objectives)
     - [เป้าหมายเชิงสมรรถนะที่วัดผลได้ (Verifiable Learning Objectives)](#เป้าหมายเชิงสมรรถนะที่วัดผลได้-verifiable-learning-objectives)
+  - [2. แผนภาพสถาปัตยกรรมรากฐานทั้ง 3 ชั้น (Core Architecture Diagrams)](#2-แผนภาพสถาปัตยกรรมรากฐานทั้ง-3-ชั้น-core-architecture-diagrams)
+    - [2.1 สถาปัตยกรรม Container Isolation & PID 1 Signal Flow (Linux Kernel Layer)](#21-สถาปัตยกรรม-container-isolation--pid-1-signal-flow-linux-kernel-layer)
+    - [2.2 สถาปัตยกรรม Kubernetes Control Plane vs Worker Node](#22-สถาปัตยกรรม-kubernetes-control-plane-vs-worker-node)
+    - [2.3 สถาปัตยกรรมลำดับชั้นหน่วยความจำการ์ดจอ (GPU Hardware & Memory Hierarchy)](#23-สถาปัตยกรรมลำดับชั้นหน่วยความจำการ์ดจอ-gpu-hardware--memory-hierarchy)
+  - [3. ทฤษฎีเจาะลึก คณิตศาสตร์วิศวกรรม และตาราง Trade-offs](#3-ทฤษฎีเจาะลึก-คณิตศาสตร์วิศวกรรม-และตาราง-trade-offs)
+    - [3.1 Linux Containers, PID 1 Signals และ OOM Killer](#31-linux-containers-pid-1-signals-และ-oom-killer)
+    - [3.2 Networking & Protocols สำหรับระบบ AI (TCP, DNS, SSE, gRPC, TLS)](#32-networking--protocols-สำหรับระบบ-ai-tcp-dns-sse-grpc-tls)
+    - [3.3 Kubernetes Core, QoS Classes, CPU Throttling, RBAC และ Secrets](#33-kubernetes-core-qos-classes-cpu-throttling-rbac-และ-secrets)
+    - [3.4 GPU Hardware & Transformer 101 (คณิตศาสตร์ก่อนเข้าบทที่ 2–3)](#34-gpu-hardware--transformer-101-คณิตศาสตร์ก่อนเข้าบทที่-23)
+    - [3.5 Infrastructure as Code (IaC) Core: OpenTofu State & Drift](#35-infrastructure-as-code-iac-core-opentofu-state--drift)
+  - [4. ปฏิบัติการ Hands-On Lab แบบ Step-by-Step (`labs/m0-fundamentals/`)](#4-ปฏิบัติการ-hands-on-lab-แบบ-step-by-step-labsm0-fundamentals)
+    - [4.1 แล็บที่ 1: Linux PID 1 `SIGTERM` & cgroup OOMKiller (`01-linux-container-signals/`)](#41-แล็บที่-1-linux-pid-1-sigterm--cgroup-oomkiller-01-linux-container-signals)
+    - [4.2 แล็บที่ 2: REST vs SSE Token Streaming (`02-networking-sse-dns/`)](#42-แล็บที่-2-rest-vs-sse-token-streaming-02-networking-sse-dns)
+    - [4.3 แล็บที่ 3: Raw Kubernetes YAML, QoS & RBAC (`03-k8s-core-qos-rbac/`)](#43-แล็บที่-3-raw-kubernetes-yaml-qos--rbac-03-k8s-core-qos-rbac)
+    - [4.4 แล็บที่ 4: Zero-GPU Transformer KV-Cache & Precision Lab (`04-transformer-kv-precision/`)](#44-แล็บที่-4-zero-gpu-transformer-kv-cache--precision-lab-04-transformer-kv-precision)
+    - [4.5 แล็บที่ 5: OpenTofu State & Configuration Drift (`05-iac-state-drift/`)](#45-แล็บที่-5-opentofu-state--configuration-drift-05-iac-state-drift)
+  - [5. การจำลองความล้มเหลวและการกู้คืน (Failure Injection & Chaos Drills)](#5-การจำลองความล้มเหลวและการกู้คืน-failure-injection--chaos-drills)
+  - [6. Mid-Level Interview Fundamental Q&A (5 ข้อพร้อมเฉลย)](#6-mid-level-interview-fundamental-qa-5-ข้อพร้อมเฉลย)
+    - [คำถามข้อที่ 1: ทำไมการตั้ง `CMD python3 app.py` ใน Dockerfile ถึงทำให้ระบบ AI เสียคำขอตอน Rolling Update?](#คำถามข้อที่-1-ทำไมการตั้ง-cmd-python3-apppy-ใน-dockerfile-ถึงทำให้ระบบ-ai-เสียคำขอตอน-rolling-update)
+    - [คำถามข้อที่ 2: ทำไมผู้เชี่ยวชาญถึงแนะนำให้ตั้ง `memory requests == limits` แต่ระมัดระวังการตั้ง `cpu limits` บน AI Gateway / Tokenizer?](#คำถามข้อที่-2-ทำไมผู้เชี่ยวชาญถึงแนะนำให้ตั้ง-memory-requests--limits-แต่ระมัดระวังการตั้ง-cpu-limits-บน-ai-gateway--tokenizer)
+    - [คำถามข้อที่ 3: อธิบายด้วยภาษาเข้าใจง่ายว่า KV-Cache คืออะไร และทำไมภาษาไทยถึงกิน KV-Cache มากกว่าภาษาอังกฤษ?](#คำถามข้อที่-3-อธิบายด้วยภาษาเข้าใจง่ายว่า-kv-cache-คืออะไร-และทำไมภาษาไทยถึงกิน-kv-cache-มากกว่าภาษาอังกฤษ)
+    - [คำถามข้อที่ 4: ทำไม Production LLM Inference ถึงนิยม `BF16` มากกว่า `FP16` และ `AWQ` เหนือกว่า Naive `INT4` อย่างไร?](#คำถามข้อที่-4-ทำไม-production-llm-inference-ถึงนิยม-bf16-มากกว่า-fp16-และ-awq-เหนือกว่า-naive-int4-อย่างไร)
+    - [คำถามข้อที่ 5: Kubernetes `Secret` ปลอดภัยแค่ไหนใน Production และ `OpenTofu` `terraform.tfstate` มีความเสี่ยงด้าน Security อย่างไร?](#คำถามข้อที่-5-kubernetes-secret-ปลอดภัยแค่ไหนใน-production-และ-opentofu-terraformtfstate-มีความเสี่ยงด้าน-security-อย่างไร)
+  - [7. ตรวจสอบความสำเร็จของบทที่ 0ข (Verification, Deliverables & Resources)](#7-ตรวจสอบความสำเร็จของบทที่-0ข-verification-deliverables--resources)
+    - [7.1 รายการไฟล์ส่งมอบใน `labs/m0-fundamentals/` (Deliverables)](#71-รายการไฟล์ส่งมอบใน-labsm0-fundamentals-deliverables)
+    - [7.2 เกณฑ์ผ่าน (Pass Criteria Checklist)](#72-เกณฑ์ผ่าน-pass-criteria-checklist)
+    - [7.3 แหล่งเรียนรู้อ้างอิงประจำบทที่ 0ข (Curated Verified Resources)](#73-แหล่งเรียนรู้อ้างอิงประจำบทที่-0ข-curated-verified-resources)
+- [บทที่ 1: รากฐานระบบ AI ที่สร้างซ้ำได้จริง — Production Containers, Bounded Concurrency, CI/CD & Infrastructure as Code (Module 1)](#บทที่-1-รากฐานระบบ-ai-ที่สร้างซ้ำได้จริง--production-containers-bounded-concurrency-cicd--infrastructure-as-code-module-1)
+  - [1. ภาพรวมบทเรียนและเป้าหมายเชิงสมรรถนะ (Chapter Overview & Learning Objectives)](#1-ภาพรวมบทเรียนและเป้าหมายเชิงสมรรถนะ-chapter-overview--learning-objectives-1)
+    - [เป้าหมายเชิงสมรรถนะที่วัดผลได้ (Verifiable Learning Objectives)](#เป้าหมายเชิงสมรรถนะที่วัดผลได้-verifiable-learning-objectives-1)
   - [2. แผนภาพสถาปัตยกรรมและบริบทของระบบ (Architecture Diagram & System Context)](#2-แผนภาพสถาปัตยกรรมและบริบทของระบบ-architecture-diagram--system-context)
     - [2.1 สถาปัตยกรรมการแยกชั้น Container Image, Read-Only RootFS และ Shared Model Cache (`HF_HOME`)](#21-สถาปัตยกรรมการแยกชั้น-container-image-read-only-rootfs-และ-shared-model-cache-hf_home)
     - [2.2 สายพานอัตโนมัติ CI/CD และ Declarative OpenTofu Workflow](#22-สายพานอัตโนมัติ-cicd-และ-declarative-opentofu-workflow)
@@ -72,8 +103,8 @@
     - [9.4 แหล่งเรียนรู้อ้างอิงประจำบทที่ 1 (Curated Verified Resources)](#94-แหล่งเรียนรู้อ้างอิงประจำบทที่-1-curated-verified-resources)
     - [Paired Free External Labs & Unseen Drills](#paired-free-external-labs--unseen-drills)
 - [บทที่ 2: การจัดการคลัสเตอร์ Kubernetes สำหรับงาน AI และการจัดสรรทรัพยากร GPU (Module 2)](#บทที่-2-การจัดการคลัสเตอร์-kubernetes-สำหรับงาน-ai-และการจัดสรรทรัพยากร-gpu-module-2)
-  - [1. ภาพรวมบทเรียนและเป้าหมายเชิงสมรรถนะ (Chapter Overview & Learning Objectives)](#1-ภาพรวมบทเรียนและเป้าหมายเชิงสมรรถนะ-chapter-overview--learning-objectives-1)
-    - [เป้าหมายเชิงสมรรถนะที่วัดผลได้ (Verifiable Learning Objectives)](#เป้าหมายเชิงสมรรถนะที่วัดผลได้-verifiable-learning-objectives-1)
+  - [1. ภาพรวมบทเรียนและเป้าหมายเชิงสมรรถนะ (Chapter Overview & Learning Objectives)](#1-ภาพรวมบทเรียนและเป้าหมายเชิงสมรรถนะ-chapter-overview--learning-objectives-2)
+    - [เป้าหมายเชิงสมรรถนะที่วัดผลได้ (Verifiable Learning Objectives)](#เป้าหมายเชิงสมรรถนะที่วัดผลได้-verifiable-learning-objectives-2)
   - [2. แผนภาพสถาปัตยกรรมและบริบทของระบบ (Architecture Diagram & System Context)](#2-แผนภาพสถาปัตยกรรมและบริบทของระบบ-architecture-diagram--system-context-1)
     - [2.1 วงจรชีวิตของ AI Pod บน Kubernetes: Probes ทั้ง 3 ชนิด และ Graceful Shutdown (`preStop`)](#21-วงจรชีวิตของ-ai-pod-บน-kubernetes-probes-ทั้ง-3-ชนิด-และ-graceful-shutdown-prestop)
     - [2.2 เปรียบเทียบสถาปัตยกรรม GPU Time-Slicing (L4/A10G) vs Hardware MIG (A100/H100)](#22-เปรียบเทียบสถาปัตยกรรม-gpu-time-slicing-l4a10g-vs-hardware-mig-a100h100)
@@ -315,7 +346,7 @@
   - [2. รูทีนการเรียนรายสัปดาห์ (12–15 ชม./สัปดาห์)](#2-รูทีนการเรียนรายสัปดาห์-1215-ชมสัปดาห์)
   - [3. ตารางแผนการเรียนรู้ 24 สัปดาห์ (8 บล็อก)](#3-ตารางแผนการเรียนรู้-24-สัปดาห์-8-บล็อก)
   - [4. เช็กลิสต์ติดตามผลรายบล็อก (Static Pass vs Cluster + Workspace Pass)](#4-เช็กลิสต์ติดตามผลรายบล็อก-static-pass-vs-cluster--workspace-pass)
-    - [Block 1 (W1–W3): M1 Foundations & Linux Networking](#block-1-w1w3-m1-foundations--linux-networking)
+    - [Block 1 (W1–W3): M0 Core Fundamentals, M1 Foundations & Linux Networking](#block-1-w1w3-m0-core-fundamentals-m1-foundations--linux-networking)
     - [Block 2 (W4–W6): M2 Kubernetes & GPU Orchestration (Milestone Gate 1)](#block-2-w4w6-m2-kubernetes--gpu-orchestration-milestone-gate-1)
     - [Block 3 (W7–W9): M3 vLLM V1 Serving & Optimization](#block-3-w7w9-m3-vllm-v1-serving--optimization)
     - [Block 4 (W10–W12): M4 Enterprise AI Gateway & Governance (Milestone Gate 2)](#block-4-w10w12-m4-enterprise-ai-gateway--governance-milestone-gate-2)
@@ -469,6 +500,7 @@ flowchart LR
 | **SSOT** | [**`SPEC_AND_STYLE_GUIDE.md`**](../SPEC_AND_STYLE_GUIDE.md)<br>*(มาตรฐานโครงสร้างบท ตัวแปรกลาง และกฎความถูกต้องทางวิศวกรรม 12 ข้อ)* | — | อ้างอิงตลอดเล่ม | พร้อมใช้งาน |
 | **Pathway** | [**`PATHWAY_24_WEEKS.md`**](../PATHWAY_24_WEEKS.md)<br>*(แผนการเรียน 24 สัปดาห์ 8 บล็อก, รูทีน 12–15 ชม./สัปดาห์, เช็กลิสต์ Static/Cluster & Verified Free External Labs)* | — | สัปดาห์ที่ 1–24 | พร้อมใช้งาน |
 | **บทที่ 0** | [**`chapters/00-onboarding-and-setup.md`**](../chapters/00-onboarding-and-setup.md)<br>*การเตรียมเครื่อง Local 16GB–32GB (รองรับ RTX 4050 6GB & Containerized Lab), การติดตั้งเครื่องมือ (`Docker`, `kind`, `kubectl`, `helm`, `tofu`, `uv`) และวิธีป้องกันเครื่องค้าง* | [`Makefile`](../Makefile) (`make check-env`) | 2 ชม. (ก่อนเริ่ม W1) | พร้อมใช้งาน |
+| **บทที่ 0ข** | [**`chapters/00b-core-fundamentals.md`**](../chapters/00b-core-fundamentals.md)<br>*Pre-Flight สำหรับผู้เปลี่ยนสาย: Linux/cgroups/PID 1, REST vs SSE vs gRPC, K8s Core/QoS/RBAC, GPU/Transformer 101 (KV-Cache/Precision) & OpenTofu State/Drift* | [`labs/m0-fundamentals/`](../labs/m0-fundamentals/) | 4–10 ชม. (Pre-Flight) | พร้อมใช้งาน |
 | **บทที่ 1** | [**`chapters/01-foundations-containers-iac.md`**](../chapters/01-foundations-containers-iac.md)<br>*Production AI Containers (`uv`, Multi-stage, Non-root), FastAPI Bounded Queue, GitHub Actions CI (`Trivy`), OpenTofu IaC & Cilium eBPF/Hubble* | [`labs/m1-foundations/`](../labs/m1-foundations/) | สัปดาห์ที่ 1–2 (30 ชม.) | พร้อมใช้งาน |
 | **บทที่ 2** | [**`chapters/02-kubernetes-gpu-orchestration.md`**](../chapters/02-kubernetes-gpu-orchestration.md)<br>*Kubernetes Probes สำหรับ LLM, Helm Chart, Shared `HF_HOME` Cache, GPU VRAM Math (GQA), Time-Slicing vs MIG & Fake GPU* | [`labs/m2-k8s-gpu/`](../labs/m2-k8s-gpu/) | สัปดาห์ที่ 3–4 (30 ชม.) | พร้อมใช้งาน |
 | **บทที่ 3** | [**`chapters/03-vllm-serving-optimization.md`**](../chapters/03-vllm-serving-optimization.md)<br>*เจาะลึก `vLLM` V1 Engine, PagedAttention, Continuous Batching, Prefix Caching (APC), Quantization (AWQ/FP8), Thai Eval Gate & Unit Economics* | [`labs/m3-vllm/`](../labs/m3-vllm/) | สัปดาห์ที่ 5–6 (30 ชม.) | พร้อมใช้งาน |
@@ -542,7 +574,7 @@ docker compose -f docker-compose.lab.yml run --rm --service-ports lab
    ```bash
    python3 scripts/make check-env
    ```
-3. **รันชุดตรวจสอบอัตโนมัติฉบับเต็มตาม CI (`Static M1–M7 + Optional AWS`, `Manuscript Check`, `51-Test E2E Suite`):**
+3. **รันชุดตรวจสอบอัตโนมัติฉบับเต็มตาม CI (`Static M0–M7 + Optional AWS`, `Manuscript Check`, `51-Test E2E Suite`):**
    ```bash
    python3 scripts/make verify-static
    python3 scripts/build_manuscript.py --check
@@ -790,7 +822,352 @@ python3 scripts/make verify-static
 ### 5.1 เกณฑ์ผ่านของบทที่ 0 (Pass Criteria ก่อนเริ่มบทที่ 1)
 - [ ] คำสั่ง `make check-env` แสดงสถานะ `[OK]` สำหรับการตรวจสอบ RAM, พื้นที่ดิสก์ และโฟลเดอร์แคช
 - [ ] อ่านและเข้าใจไฟล์มาตรฐานกลาง [**`SPEC_AND_STYLE_GUIDE.md`**](../SPEC_AND_STYLE_GUIDE.md) โดยเฉพาะตารางตัวแปรกลาง (Namespace `ai-platform`, ชื่อโมเดล, และชื่อ Prometheus Metrics ของ `vLLM` V1)
-- [ ] พร้อมเข้าสู่ **บทที่ 1: Reproducible AI Foundations — Containers, CI/CD & Infrastructure as Code** (`chapters/01-foundations-containers-iac.md`)
+
+### 5.2 แบบประเมินความพร้อมก่อนเริ่ม (Pre-Flight Self-Assessment สำหรับผู้เปลี่ยนสาย)
+ก่อนเข้าสู่บทที่ 1 ให้ลองตอบคำถาม 6 ข้อนี้ด้วยตัวเอง:
+1. อธิบายความต่างระหว่าง `CMD python3 app.py` กับ `ENTRYPOINT ["python3", "app.py"]` ต่อการรับสัญญาณ `SIGTERM` ของ PID 1 ได้หรือไม่?
+2. รู้หรือไม่ว่าทำไม `ExitCode 137` (`OOMKilled`) ถึงเกิดขึ้น และ `cgroup` จำกัด RAM อย่างไร?
+3. อธิบายความต่างของ `REST` vs `Server-Sent Events (SSE)` vs `gRPC` และเหตุผลที่ L4 Load Balancer มีปัญหากับ HTTP/2 ได้หรือไม่?
+4. แยก `requests` vs `limits` บน Kubernetes (`Guaranteed` vs `Burstable` QoS), ปัญหา **CPU CFS Throttling**, และหลักการ **RBAC** (`ServiceAccount` / `Role` / `RoleBinding`) ได้หรือไม่?
+5. เข้าใจหรือไม่ว่าทำไมการแคช **K และ V (KV-Cache)** จึงลดงานช่วง Decode จาก $O(S^2)$ เหลือ $O(S)$ และทำไม `FP16` ถึง Overflow ง่ายกว่า `BF16`?
+6. รู้หรือไม่ว่า `OpenTofu` `terraform.tfstate` เก็บอะไร และเกิดอะไรขึ้นเมื่อมี **Configuration Drift**?
+
+> [!TIP]
+> **หากยังตอบไม่ได้ตั้งแต่ 2 ข้อขึ้นไป:** แนะนำให้เรียน [**บทที่ 0ข: Core Fundamentals (`chapters/00b-core-fundamentals.md`)**](../chapters/00b-core-fundamentals.md) และทำแล็บ 5 ชุดใน [`labs/m0-fundamentals/`](../labs/m0-fundamentals/) (ใช้เวลา 4–6 ชม. สำหรับสาย SWE หรือ 8–10 ชม. สำหรับผู้เริ่ม Infra ใหม่, งบ \$0) ให้ครบก่อน แล้วค่อยเริ่ม **บทที่ 1** ([`chapters/01-foundations-containers-iac.md`](../chapters/01-foundations-containers-iac.md)) จะช่วยให้เข้าใจบทที่ 1–7 ลื่นไหลขึ้นมากครับ:
+> - **สาย Data Scientist / ML (ติดข้อ 1–4 หรือข้อ 6):** เน้นทำ **Lab 01 (PID 1/OOM), Lab 02 (SSE), Lab 03 (K8s QoS/RBAC), และ Lab 05 (OpenTofu Drift)**
+> - **สาย SWE / Backend Dev (ติดข้อ 5):** เน้นทำ **Lab 04 (KV-Cache, Thai Token Fertility, FP16 vs BF16, และ RTN vs AWQ)**
+
+---
+
+> **ส่วนที่ 0ข — Module 0: Core Infrastructure & AI Systems Fundamentals** ([`chapters/00b-core-fundamentals.md`](../chapters/00b-core-fundamentals.md))
+
+# บทที่ 0ข: รากฐานวิศวกรรมระบบสำหรับผู้เปลี่ยนสาย (Module 0: Core Infrastructure & AI Systems Fundamentals)
+
+> **เวลาที่ใช้:** 4–6 ชั่วโมง (SWE ที่มีพื้นฐาน Docker) / 8–10 ชั่วโมง (ผู้เริ่มต้น Infra ใหม่จากสาย Data) — Pre-Flight Foundation ก่อนเริ่มบทที่ 1  
+> **ค่าใช้จ่าย:** \$0.00 (รันบนเครื่อง Local 16GB RAM 100% — ไม่ต้องใช้ GPU)  
+> **เป้าหมายของบทนี้:** ปิดช่องว่างความรู้ ("หน้าผาความรู้") สำหรับผู้เรียนสาย SWE / Data ที่ยังไม่เคยดูแลระบบ Production Infrastructure ให้เข้าใจกลไกต้นน้ำครบทั้ง **5 เสาหลัก** (Linux & Containers, Networking & Streaming, Kubernetes Core/QoS/RBAC, GPU Hardware & Transformer 101, และ IaC State/Drift) พร้อมลงมือทำแล็บจริง 5 ชุดใน [`labs/m0-fundamentals/`](../labs/m0-fundamentals/) ก่อนเข้าสู่บทที่ 1–7
+
+---
+
+## 1. ภาพรวมบทเรียนและเป้าหมายเชิงสมรรถนะ (Chapter Overview & Learning Objectives)
+
+ในบทที่ 1–7 ของหนังสือเล่มนี้ คุณจะได้ลงมือสร้างระบบระดับ Production เช่น Read-Only Container, Cilium eBPF, Helm Charts, PagedAttention บน `vLLM` V1, Gateway API Inference Extension (`EPP`), และ KEDA Autoscaling แต่หากคุณมาจากสายพัฒนาซอฟต์แวร์ (SWE) หรือ Data Science โดยที่ยังไม่เคยสัมผัสการทำงานระดับระบบปฏิบัติการและคลัสเตอร์มาก่อน การกระโดดเข้าสู่เครื่องมือเหล่านั้นทันทีอาจทำให้เกิดอาการ **"รันคำสั่งผ่าน แต่ดีบักเองไม่ได้เมื่อระบบพัง"**
+
+บทที่ 0ข จึงทำหน้าที่เป็น **สะพานเชื่อม (Pre-Flight Bridge)** ที่สรุปเฉพาะแก่นวิศวกรรมที่ต้องใช้จริงในหน้างาน AI Infrastructure โดยไม่เสียเวลาอ้อมไปเรื่องที่ไม่เกี่ยวกับ AI Serving
+
+### เป้าหมายเชิงสมรรถนะที่วัดผลได้ (Verifiable Learning Objectives)
+1. **Linux & Container Primitives:** อธิบายการทำงานของ Namespaces, cgroups, OverlayFS, ปัญหา **PID 1 Signal Swallowing** (`CMD` shell-form vs `ENTRYPOINT` exec-form), และสาเหตุของ **`OOMKilled` (`ExitCode 137`)** พร้อมจำลองเหตุการณ์จริงได้
+2. **Networking & Streaming Protocols:** แยกแยะ **REST vs Server-Sent Events (SSE) vs gRPC**, TCP/DNS/CoreDNS, TLS Termination, และเหตุผลที่ L4 Load Balancer มีปัญหากับ HTTP/2/gRPC
+3. **Kubernetes Core, QoS & RBAC:** เขียน Raw Kubernetes YAML (`ConfigMap`, `Secret`, `Deployment`, `Service`) โดยไม่อาศัย Helm, คำนวณ **QoS Class (`Guaranteed`, `Burstable`, `BestEffort`)**, อธิบาย **CPU CFS Throttling**, และออกแบบสิทธิ์แบบ Least-Privilege **RBAC** ได้
+4. **GPU Hardware & Transformer 101:** อธิบายเส้นทางข้อมูล `CPU RAM ↔ PCIe ↔ GPU HBM ↔ L2/SRAM ↔ Tensor Cores`, คำนวณเหตุผลที่ **KV-Cache** ลดงานช่วง Decode จาก $O(S^2)$ เหลือ $O(S)$, เข้าใจ **Thai Token Fertility**, และพิสูจน์ข้อแตกต่างระหว่าง `FP16` Overflow vs `BF16` และ `INT4-RTN` vs `AWQ` ด้วย Python Lab
+5. **Infrastructure as Code (IaC) Core:** อธิบายวงจร `Provider` → `Resource` → `terraform.tfstate` → `Plan/Apply` และตรวจจับ **Configuration Drift** ด้วย OpenTofu ได้
+
+---
+
+## 2. แผนภาพสถาปัตยกรรมรากฐานทั้ง 3 ชั้น (Core Architecture Diagrams)
+
+### 2.1 สถาปัตยกรรม Container Isolation & PID 1 Signal Flow (Linux Kernel Layer)
+คอนเทนเนอร์ไม่ใช่ Virtual Machine แต่คือโปรเซส Linux ธรรมดาที่ถูก **Namespaces** (แยกมุมมอง) และ **cgroups** (จำกัดทรัพยากร) ครอบไว้:
+
+```mermaid
+flowchart LR
+    subgraph HostKernel["Linux Host Kernel (Shared Kernel)"]
+        CGroup["cgroups v2 (CPU Quota + Memory Limit 64Mi)"]
+        NS["Namespaces (PID, NET, MNT, UTS)"]
+        OOM["Linux OOM Killer (ExitCode 137 if RSS > Limit)"]
+    end
+
+    subgraph BadContainer["Shell-Form Container (Anti-Pattern)"]
+        SH["PID 1: /bin/sh -c (Swallows SIGTERM)"]
+        PY1["PID 7: python3 app.py (Orphaned until SIGKILL)"]
+        SH --> PY1
+    end
+
+    subgraph GoodContainer["Exec-Form Container (Production)"]
+        PY2["PID 1: python3 app.py (Receives SIGTERM Directly)"]
+    end
+
+    CGroup --> BadContainer & GoodContainer
+    CGroup -.->|"Exceeds Memory Limit"| OOM
+    NS -->|"Isolates Process Tree"| GoodContainer
+```
+
+### 2.2 สถาปัตยกรรม Kubernetes Control Plane vs Worker Node
+ก่อนใช้ Helm ในบทที่ 2 ต้องเข้าใจก่อนว่าเมื่อคุณสั่ง `kubectl apply` คำสั่งนั้นเดินทางผ่านองค์ประกอบใดบ้าง:
+
+```mermaid
+flowchart TB
+    User["Engineer (kubectl apply)"] -->|"HTTPS + RBAC Auth"| API["kube-apiserver (Control Plane)"]
+
+    subgraph ControlPlane["Kubernetes Control Plane"]
+        API <--> ETCD[("etcd (Cluster State Store)")]
+        SCHED["kube-scheduler (Binds Pending Pods to Nodes)"]
+        CTRL["kube-controller-manager (Reconciles Replicas & Endpoints)"]
+        API <--> SCHED & CTRL
+    end
+
+    subgraph WorkerNode["Worker Node (Kind / VM)"]
+        KL["kubelet (Watches PodSpec & Runs Probes)"]
+        RT["containerd + runc (Pulls Image & Sets cgroups)"]
+        KP["kube-proxy (Updates iptables/IPVS Service Routing)"]
+        POD["AI Inference Pod (UID 10001, Port 8000)"]
+        KL --> RT --> POD
+    end
+
+    API <-->|"Watch & Report Status"| KL
+    API -->|"EndpointSlice Updates"| KP
+```
+
+### 2.3 สถาปัตยกรรมลำดับชั้นหน่วยความจำการ์ดจอ (GPU Hardware & Memory Hierarchy)
+ความเข้าใจเรื่องคอขวด Memory-Bandwidth vs Compute-Bound ในบทที่ 2–3 ตั้งอยู่บนลำดับชั้นของฮาร์ดแวร์การ์ดจอนี้:
+
+```mermaid
+flowchart LR
+    CPU["Host CPU & System RAM (DDR5 ~50-100 GB/s)"] <-->|"PCIe Gen4 x16 (~24-28 GB/s Bottleneck)"| HBM["GPU HBM / VRAM (24 GB L4: 300 GB/s | H100: 3,350 GB/s)"]
+    HBM <-->|"L2 Cache (~50 MB)"| SRAM["On-Chip SRAM / Shared Memory (~20 TB/s, KB per SM)"]
+    SRAM <-->|"Register File"| SM["Streaming Multiprocessors (SMs) & Tensor Cores (Compute)"]
+```
+
+---
+
+## 3. ทฤษฎีเจาะลึก คณิตศาสตร์วิศวกรรม และตาราง Trade-offs
+
+### 3.1 Linux Containers, PID 1 Signals และ OOM Killer
+
+1. **Namespaces vs cgroups:**
+   - **Namespaces (`PID`, `NET`, `MNT`, `IPC`, `UTS`):** ทำให้โปรเซสในคอนเทนเนอร์เห็นเหมือนมีเครื่องเป็นของตัวเอง (มี `PID 1`, มี IP/Port `8000` ของตัวเองโดยไม่ชนกับคอนเทนเนอร์อื่น)
+   - **cgroups v2 (Control Groups):** ทำหน้าที่เป็น "รั้วกั้นทรัพยากร" กำหนดว่าโปรเซสใช้ CPU ได้กี่ millicores และใช้ RAM (`RSS` + `Page Cache`) ได้สูงสุดกี่ MiB
+2. **กับดัก `PID 1` (`CMD` Shell-form vs `ENTRYPOINT` Exec-form):**
+   - เมื่อ Kubernetes หรือ Docker สั่งหยุด Pod จะส่งสัญญาณ **`SIGTERM`** ไปยัง **`PID 1`** ของคอนเทนเนอร์ แล้วรอ `terminationGracePeriodSeconds` (ค่าเริ่มต้น 30 วินาที) ก่อนส่ง **`SIGKILL`** (บังคับฆ่าทันที)
+   - หากคุณเขียน `CMD python3 /app/app.py` (Shell-form) ตัวที่รับตำแหน่ง `PID 1` คือ `/bin/sh -c` ซึ่งไม่ส่งต่อ `SIGTERM` ให้ Python ส่งผลให้คำขอที่ค้างอยู่ถูกตัดขาดตอนโดน `SIGKILL` และ Pod เสียเวลาค้างรอ 30 วินาทีทุกครั้งที่ Deploy
+   - **วิธีที่ถูกต้อง:** ใช้ Exec-form `ENTRYPOINT ["python3", "/app/app.py"]` เพื่อให้ Python เป็น `PID 1` โดยตรง
+3. **Linux OOM Killer (`ExitCode 137`):**
+   - เมื่อหน่วยความจำจริงที่โปรเซสจองและเขียนข้อมูลลงไป (**RSS: Resident Set Size**) ทะลุเพดาน `memory` limit ของ cgroup เคอร์เนลจะส่งสัญญาณ `SIGKILL` (Signal 9) ทันที รหัสจบงานจะเป็น $128 + 9 = \mathbf{137}$ (`OOMKilled`)
+
+---
+
+### 3.2 Networking & Protocols สำหรับระบบ AI (TCP, DNS, SSE, gRPC, TLS)
+
+วิศวกร AI Infrastructure ต้องรู้ว่าข้อมูลระหว่าง Client, AI Gateway และ `vLLM` เดินทางผ่านโปรโตคอลใด:
+
+| โปรโตคอล / กลไก | หน้าที่ใน AI Platform | ข้อควรระวังหน้างานจริง |
+| :--- | :--- | :--- |
+| **TCP & TLS/mTLS** | สร้างท่อส่งข้อมูลที่เชื่อถือได้และเข้ารหัส (TLS Termination ที่ Gateway/Ingress) | การเปิด TLS Handshake ใหม่ทุกคำขอเพิ่ม Latency ~20–50ms; ควรใช้ HTTP Keep-Alive Connection Pooling |
+| **DNS / CoreDNS** | แปลงชื่อ K8s Service เช่น `vllm-primary-svc.ai-platform.svc.cluster.local` เป็น ClusterIP | หาก CoreDNS ช้าหรือล่ม ทุก Pod จะต่อหากันไม่ได้แม้ IP จะยังปกติ |
+| **REST (HTTP/1.1 JSON)** | รอจนประมวลผลเสร็จทั้งก้อนแล้วค่อยส่ง `Content-Length` กลับมาครั้งเดียว | เหมาะกับ API ทั่วไป แต่ **ไม่เหมาะกับ LLM** เพราะผู้ใช้ต้องรอ TTFT = เวลารวมทั้งหมด (10–30 วินาที) |
+| **SSE (`text/event-stream`)** | ส่งข้อมูลแบบ Streaming ทีละ Token (`data: {...}\n\n`) บน HTTP Response เดียว | **มาตรฐานหลักของ LLM API** — ต้องตั้ง Timeout แบบ `stream_timeout` (TTFT) แยกจาก Total Request Timeout |
+| **HTTP/2 & gRPC** | ส่งหลาย Stream พร้อมกันบน TCP Connection เดียว (Multiplexing) เช่น Envoy `ext_proc` กับ EPP | **กับดัก L4 Load Balancer:** K8s `ClusterIP` (`kube-proxy` iptables) กระจายโหลดระดับ TCP Connection ไม่ใช่ระดับ Request ทำให้ HTTP/2/gRPC อาจติด Sticky Connection อยู่กับ Pod เดียว |
+
+---
+
+### 3.3 Kubernetes Core, QoS Classes, CPU Throttling, RBAC และ Secrets
+
+#### 1. `requests` vs `limits` และ QoS Classes (เหตุผลที่ Pod ถูก Evict หรือช้า)
+Kubernetes จัดอันดับความสำคัญเวลาโหนดทรัพยากรเต็ม (QoS Class) จากการตั้งค่า `resources`:
+
+| QoS Class | เงื่อนไขการตั้งค่า | พฤติกรรมเมื่อ Node RAM ตึง | คำแนะนำสำหรับ AI Workloads |
+| :--- | :--- | :--- | :--- |
+| **`Guaranteed`** | ตั้ง `requests == limits` ทั้ง CPU และ Memory (ทุก Container) | ถูก Evict **หลังสุด** | ใช้กับ Production `vLLM` / Gateway ที่ต้องการเสถียรภาพสูงสุด |
+| **`Burstable`** | ตั้ง `requests < limits` หรือตั้งแค่บางส่วน | ถูก Evict **ระดับกลาง** (ถ้าใช้เกิน `requests`) | เหมาะกับงาน Batch หรือ Dev (ระวัง `memory` limit ต่ำเกินไปจะโดน `OOMKilled 137`) |
+| **`BestEffort`** | ไม่ตั้งทั้ง `requests` และ `limits` | ถูก Evict **เป็นรายแรก** | **ห้ามใช้ใน Production** |
+
+> [!WARNING]
+> **กับดัก CPU CFS Throttling:** ใน Linux cgroups การตั้ง `cpu: limits` (เช่น `500m`) จะบีบให้โปรเซสหยุดทำงานกลางคันทุกๆ 100ms (CFS Quota Period) ทันทีที่ใช้โควตาครบ แม้โหนดจะมี CPU ว่างเหลือเฟือก็ตาม! สำหรับ **Tokenizer หรือ AI Gateway ที่ไวต่อความหน่วง (Latency-Sensitive)** ให้ตั้ง `memory` `requests == limits` แต่ **ตั้ง `cpu` `requests` ให้พอเพียงโดยไม่ต้องบีบ `cpu` `limits` แคบเกินไป**
+
+#### 2. RBAC (`ServiceAccount`, `Role`, `RoleBinding`) และ Secrets Hygiene
+- **RBAC:** Pod ไม่ควรใช้สิทธิ์ `cluster-admin` แต่ให้ผูก **`ServiceAccount`** เฉพาะงานเข้ากับ **`Role`** (สิทธิ์ภายใน Namespace เช่น `get/list` เฉพาะ `pods`) ผ่าน **`RoleBinding`** (หลัก **Least Privilege**)
+- **Secrets Hygiene:** Kubernetes `Secret` มาตรฐานเป็นเพียงข้อความ **Base64-encoded (ถอดรหัสกลับได้ทันทีด้วย `base64 -d`) ไม่ใช่การเข้ารหัส!** ในระบบ Production จึงต้องเปิด `etcd` Encryption at Rest และดึง Secret จาก **External Secrets Operator (ESO) + AWS Secrets Manager / HashiCorp Vault** โดยใช้ **IRSA / Workload Identity** แทนการฝัง Static Key
+
+---
+
+### 3.4 GPU Hardware & Transformer 101 (คณิตศาสตร์ก่อนเข้าบทที่ 2–3)
+
+#### 1. Tokenization & Thai Token Fertility (ทำไมภาษาไทยถึงแพงและช้ากว่าอังกฤษ?)
+โมเดล LLM ไม่ได้อ่านตัวอักษรทีละตัว แต่หั่นข้อความเป็นหน่วยย่อย (**Tokens**) ด้วยอัลกอริทึมอย่าง **BPE (Byte-Pair Encoding)**:
+- **ภาษาอังกฤษ:** คำทั่วไป 1 คำใช้เฉลี่ย **~4 ตัวอักษร/Token** (ข้อความ 1,000 ตัวอักษร $\approx 250$ tokens)
+- **ภาษาไทย:** เนื่องจากไม่มีช่องว่างคั่นคำและพยัญชนะ/สระ/วรรณยุกต์แยกไบต์ใน UTF-8 Tokenizer ทั่วไปจะหั่นละเอียดกว่าถึง **~1.5 ตัวอักษร/Token** (ข้อความ 1,000 ตัวอักษร $\approx 667$ tokens หรือ **2.67× Token Fertility**)
+- **ผลกระทบทางวิศวกรรม:** Prompt ภาษาไทยที่ความยาวเนื้อหาเท่าภาษาอังกฤษจะกิน **KV-Cache VRAM เพิ่มขึ้น 2.67 เท่า**, ใช้เวลา Decode นานขึ้น 2.67 เท่า, และคิดเป็นค่าใช้จ่ายต่อข้อความแพงขึ้น 2.67 เท่า!
+
+#### 2. Self-Attention ($Q, K, V$) และคณิตศาสตร์ของ KV-Cache
+ในสถาปัตยกรรม **Decoder-only Transformer** (เช่น Qwen2.5, Llama-3.1) ทุก Token จะถูกแปลงเป็น 3 เวกเตอร์: **Query ($Q$)**, **Key ($K$)**, และ **Value ($V$)** แล้วคำนวณความสัมพันธ์:
+$$\text{Attention}(Q, K, V) = \text{softmax}\left(\frac{Q K^T}{\sqrt{d_{\text{head}}}}\right) V$$
+
+- **ทำไมต้องแคชเฉพาะ $K$ และ $V$ (ไม่แคช $Q$)?** เพราะในเฟส **Decode (สร้างคำตอบทีละ Token)** เวกเตอร์ $Q$ ของ Token เก่าไม่ถูกนำมาใช้คำนวณอีกต่อไป มีเพียง $Q_{\text{new}}$ ของ Token ล่าสุดที่ต้องนำไปเทียบกับ $K_{\text{all}}$ และดึงข้อมูลจาก $V_{\text{all}}$ ของทุก Token ก่อนหน้า
+- **ตัวอย่างการคำนวณจริง (Worked Numerical Example — Prompt $S=2048$, Gen $G=256$, $L=28$, $d=3584$):**
+  - **หากไม่ใช้ KV-Cache:** ทุกครั้งที่สร้าง Token ใหม่ ต้องคำนวณ Attention ใหม่ทั้งแถว ($O(S^2)$ ต่อ Step):
+    $$\text{Ops}_{\text{no\_cache}} = \sum_{t=2049}^{2304} 2 \cdot L \cdot t^2 \cdot d \approx \mathbf{2.44 \times 10^{14}\text{ ops}}$$
+  - **หากใช้ KV-Cache:** เก็บ $K, V$ เดิมไว้ใน VRAM แล้วคำนวณเฉพาะ $Q_{\text{new}}$ เทียบกับ $K, V$ ($O(S)$ ต่อ Step):
+    $$\text{Ops}_{\text{with\_cache}} = \sum_{t=2049}^{2304} 2 \cdot L \cdot t \cdot d \approx \mathbf{1.12 \times 10^{11}\text{ ops}}$$
+  - **ผลลัพธ์:** KV-Cache ช่วยลดจำนวนการคำนวณลงถึง **~2,179 เท่า** โดยแลกกับการใช้พื้นที่ VRAM (ซึ่งเป็นเหตุผลที่เราต้องคำนวณ VRAM Sizing ในบทที่ 2 และใช้ PagedAttention ในบทที่ 3)
+
+#### 3. Floating-Point Formats & Quantization Mechanics (`FP32` / `FP16` / `BF16` / `FP8` / `INT4`)
+ตัวเลขทศนิยมในคอมพิวเตอร์ประกอบด้วย **Sign (1 bit) + Exponent (ช่วงค่า/Dynamic Range) + Mantissa (ความละเอียดทศนิยม)**:
+
+| Format | Bits (S / E / M) | ค่าสูงสุด (Max Normal) | จุดเด่น / ข้อควรระวังสำหรับ AI Infra |
+| :--- | :---: | :---: | :--- |
+| **`FP32`** | `1 / 8 / 23` | `3.4 × 10^38` | แม่นยำสูงสุด แต่กิน VRAM 4 bytes/param (ใหญ่เกินไปสำหรับ LLM Serving) |
+| **`FP16`** | `1 / 5 / 10` | **`65,504`** | Exponent แค่ 5 บิต — **เกิด Overflow (`inf` / `NaN`) ง่ายมาก** เมื่อค่า Activation พุ่งเกิน `65,504` |
+| **`BF16`** | `1 / 8 / 7` | **`3.4 × 10^38`** | มี 8-bit Exponent เท่า `FP32` ไม่เกิด Overflow แต่ใช้ VRAM แค่ครึ่งเดียว (2 bytes/param) — **มาตรฐานของ Modern LLM** |
+| **`FP8`** | `1 / 4 / 3` (`E4M3`) | `448` | ใช้บน GPU ยุค Ada (L4/RTX 40xx) และ Hopper (H100) ลด VRAM และเพิ่ม Bandwidth 2× |
+| **`INT4 (AWQ)`** | 4-bit Integer | `-8 .. +7` (ต่อ Group) | **Naive RTN** ปัดเศษทุก Weight เท่ากันจนพังเมื่อเจอ Activation Outlier; **`AWQ`** ค้นหา ~1% Salient Weight Channels แล้วคูณ Scale ป้องกันความคลาดเคลื่อนก่อน Quantize |
+
+---
+
+### 3.5 Infrastructure as Code (IaC) Core: OpenTofu State & Drift
+- **Declarative vs Imperative:** แทนที่จะเขียนสคริปต์สั่งทีละขั้น (`kubectl create ...`), IaC แบบ Declarative (OpenTofu) ให้เราประกาศ **"สถานะปลายทางที่ต้องการ"** แล้วให้เครื่องมือเทียบกับ **`terraform.tfstate`** เพื่อสร้างแผน (`tofu plan`) และปรับระบบให้ตรง (`tofu apply`)
+- **Configuration Drift:** เกิดขึ้นเมื่อมีคนเข้าไปแก้ทรัพยากรด้วยมือใน Console/Terminal โดยไม่ผ่าน IaC ทำให้ของจริงไม่ตรงกับ `tfstate`
+- **State Security & Locking:** ห้ามเก็บ `terraform.tfstate` ที่มีรหัสผ่านลง Git และในทีมต้องเปิด **Remote State Locking** (เช่น S3 + DynamoDB/Lockfile) เพื่อป้องกันวิศวกร 2 คนสั่ง `tofu apply` ชนกัน
+
+---
+
+## 4. ปฏิบัติการ Hands-On Lab แบบ Step-by-Step (`labs/m0-fundamentals/`)
+
+แล็บทั้งหมดในโมดูลนี้รันบนเครื่อง Local 16GB RAM ได้ 100% ด้วยงบ **\$0** (ไม่ต้องใช้ GPU) โดยชุดแล็บ Python และ Static Verification (`verify_m0.sh`) ใช้ RAM น้อยกว่า **512 MB** จึงสามารถรันทดสอบได้ทันทีแม้บนเครื่อง WSL2 ที่ยังไม่ได้ปรับ `.wslconfig`:
+
+### 4.1 แล็บที่ 1: Linux PID 1 `SIGTERM` & cgroup OOMKiller (`01-linux-container-signals/`)
+```bash
+cd labs/m0-fundamentals/01-linux-container-signals
+
+# 1. ทดสอบ Python Worker รับ SIGTERM แบบตรงไปตรงมา (กด Ctrl+C หรือส่ง kill -TERM)
+python3 app.py
+
+# 2. (ถ้ามี Docker) เทียบความเร็วในการปิดตัวของ Shell-form vs Exec-form
+docker build -f Dockerfile.shell-form -t m0-shell:1.0 .
+docker build -f Dockerfile.exec-form  -t m0-exec:1.0 .
+# docker run -d --name test-shell m0-shell:1.0 && time docker stop test-shell  # รอ ~10 วินาที!
+# docker run -d --name test-exec  m0-exec:1.0  && time docker stop test-exec   # ปิดทันที < 1 วินาที!
+
+# 3. ทดสอบ OOMKiller (รันแบบ dry-run ก่อน หรือจำกัด RAM 64MB ใน Docker)
+python3 oom_trigger.py --dry-run
+# docker run --rm --memory=64m --memory-swap=64m -v "$PWD:/app" python:3.12-slim python3 /app/oom_trigger.py --mb 128
+# echo $?  -> จะได้ Exit Code 137 (OOMKilled)
+```
+
+### 4.2 แล็บที่ 2: REST vs SSE Token Streaming (`02-networking-sse-dns/`)
+```bash
+cd labs/m0-fundamentals/02-networking-sse-dns
+
+# 1. รัน Automated Test เปรียบเทียบ TTFT ของ /v1/rest vs /v1/stream
+python3 -m unittest test_sse_vs_rest.py -v
+
+# 2. (ทางเลือก) เปิด Server แล้วดูความต่างด้วยตาผ่าน curl -N
+# Terminal 1: python3 sse_vs_rest_server.py --port 8080
+# Terminal 2: curl -N "http://127.0.0.1:8080/v1/stream?tokens=8&delay_ms=150"
+```
+
+### 4.3 แล็บที่ 3: Raw Kubernetes YAML, QoS & RBAC (`03-k8s-core-qos-rbac/`)
+```bash
+cd labs/m0-fundamentals/03-k8s-core-qos-rbac
+
+# ตรวจสอบความถูกต้องของ Raw Manifests (ไม่ต้องมี Helm)
+# หากมี kind cluster อยู่แล้ว สามารถลอง kubectl apply --dry-run=client -f .
+cat 01-raw-deployment-service.yaml
+cat 02-oom-and-throttle-demo.yaml
+cat 03-rbac-least-privilege.yaml
+
+# พิสูจน์ว่า K8s Secret เป็นแค่ Base64 (ไม่ใช่ Encryption)
+python3 -c 'import base64; enc = base64.b64encode(b"my-api-key").decode(); print("Encoded:", enc, "| Decoded:", base64.b64decode(enc).decode())'
+```
+
+### 4.4 แล็บที่ 4: Zero-GPU Transformer KV-Cache & Precision Lab (`04-transformer-kv-precision/`)
+```bash
+cd labs/m0-fundamentals/04-transformer-kv-precision
+
+# 1. รัน Lab ดูตัวเลขจริงทั้ง 4 การทดลอง (KV-Cache Ops, Thai Fertility, FP16 Overflow, RTN vs AWQ)
+python3 kv_cache_and_precision_lab.py
+
+# 2. รัน Unit Tests ตรวจสอบความถูกต้องทางคณิตศาสตร์
+python3 -m unittest test_kv_cache_and_precision_lab.py -v
+```
+
+### 4.5 แล็บที่ 5: OpenTofu State & Configuration Drift (`05-iac-state-drift/`)
+```bash
+cd labs/m0-fundamentals/05-iac-state-drift
+
+# (เมื่อติดตั้ง OpenTofu แล้ว) ทดลองสร้างไฟล์ผ่าน hashicorp/local provider
+# tofu init
+# tofu plan
+# tofu apply -auto-approve
+# แก้ไข generated/platform-config.json ด้วยมือ แล้วรัน tofu plan อีกรอบเพื่อสังเกต Drift!
+# tofu destroy -auto-approve
+```
+
+ตัวอย่างผลลัพธ์เมื่อรัน `tofu plan` หลังแก้ไข `generated/platform-config.json` ด้วยมือ (OpenTofu ตรวจพบ Configuration Drift และวางแผนเขียนทับกลับให้ตรงกับโค้ด):
+```text
+  # local_file.platform_config will be replaced (or updated in-place) due to drift
+-/+ resource "local_file" "platform_config" {
+      ~ content        = jsonencode(...) -> (known after apply)
+      ~ content_sha256 = "..." -> (known after apply)
+    }
+Plan: 1 to add, 0 to change, 1 to destroy.
+```
+
+---
+
+## 5. การจำลองความล้มเหลวและการกู้คืน (Failure Injection & Chaos Drills)
+
+1. **Chaos Drill #1 — Graceful Shutdown ล้มเหลวตอน Deploy (`PID 1` Shell-form):**
+   - **อาการ:** สั่ง `docker stop` หรือ `kubectl delete pod` แล้วค้างนาน 10–30 วินาทีก่อนดับด้วย `ExitCode 137` ทำให้คำขอ SSE ที่กำลังสตรีมขาดกลางคัน
+   - **การแก้ไข:** เปลี่ยนจาก `CMD python3 ...` เป็น `ENTRYPOINT ["python3", "/app/app.py"]` เพื่อให้ Python เป็น `PID 1` รับ `SIGTERM` ได้ทันที
+2. **Chaos Drill #2 — `OOMKilled` (`ExitCode 137`) & `403 Forbidden` RBAC:**
+   - **อาการ:** Pod ใน `02-oom-and-throttle-demo.yaml` จอง RAM 128 MiB ภายใต้เพดาน `64Mi` จึงโดนเคอร์เนลสั่งฆ่าทันที หรือ ServiceAccount พยายาม `delete pods` แต่ได้ `403 Forbidden`
+   - **การแก้ไข:** ตรวจ `kubectl describe pod` (ดู `Reason: OOMKilled`, `Exit Code: 137`) เพื่อปรับ `memory` requests/limits ให้สมดุล และเช็กสิทธิ์ด้วย `kubectl auth can-i get pods --as=system:serviceaccount:ai-platform:ai-platform-readonly -n ai-platform`
+
+---
+
+## 6. Mid-Level Interview Fundamental Q&A (5 ข้อพร้อมเฉลย)
+
+### คำถามข้อที่ 1: ทำไมการตั้ง `CMD python3 app.py` ใน Dockerfile ถึงทำให้ระบบ AI เสียคำขอตอน Rolling Update?
+#### เฉลยแนวทางการตอบระดับ Strong Mid-Level (Model Answer)
+เพราะรูปแบบ Shell-form (`CMD python3 app.py`) จะให้ `/bin/sh -c` ขึ้นเป็น **`PID 1`** ของคอนเทนเนอร์ และรัน `python3` เป็น Child Process เมื่อ Kubernetes ส่ง `SIGTERM` เพื่อทำ Graceful Shutdown ตัว `/bin/sh` จะไม่ส่งต่อสัญญาณให้ Python ทำให้แอปไม่รู้ตัวว่ากำลังถูกปิดและยังรับคำขอค้างอยู่ จนครบ `terminationGracePeriodSeconds` แล้วโดน `SIGKILL` (`ExitCode 137`) ตัดสายกลางคัน วิธีแก้คือใช้ **Exec-form (`ENTRYPOINT ["python3", "app.py"]`)** หรือ `exec` ใน entrypoint script เพื่อให้แอปเป็น `PID 1` โดยตรง
+
+### คำถามข้อที่ 2: ทำไมผู้เชี่ยวชาญถึงแนะนำให้ตั้ง `memory requests == limits` แต่ระมัดระวังการตั้ง `cpu limits` บน AI Gateway / Tokenizer?
+#### เฉลยแนวทางการตอบระดับ Strong Mid-Level (Model Answer)
+Memory เป็น **Incompressible Resource** (บีบอัดไม่ได้ — ถ้าเกินคือ `OOMKilled` ทันที) การตั้ง `memory requests == limits` ร่วมกับ `cpu requests == limits` จะได้ **`Guaranteed` QoS** ซึ่งถูก Evict หลังสุด แต่สำหรับ CPU ซึ่งเป็น **Compressible Resource** การตั้ง `cpu limits` จะไปเปิดกลไก **Linux CFS Quota Throttling** ทำให้โปรเซสถูกแช่แข็งทุกๆ 100ms เมื่อใช้โควตาหมดแม้โหนดจะยังว่าง ส่งผลให้ **TTFT/ITL พุ่งเป็น Spike** ดังนั้นบริการที่ไวต่อความหน่วงจึงนิยมตั้ง `cpu requests` ให้เพียงพอและปล่อย `cpu limits` กว้าง (หรือเปิด headroom สูง)
+
+### คำถามข้อที่ 3: อธิบายด้วยภาษาเข้าใจง่ายว่า KV-Cache คืออะไร และทำไมภาษาไทยถึงกิน KV-Cache มากกว่าภาษาอังกฤษ?
+#### เฉลยแนวทางการตอบระดับ Strong Mid-Level (Model Answer)
+ใน Transformer Decoder การสร้างคำตอบทีละ Token ต้องนำเวกเตอร์ $Q_{\text{new}}$ ของ Token ล่าสุดไปคูณกับ $K$ และ $V$ ของทุก Token ก่อนหน้า ถ้าไม่เก็บ $K, V$ ไว้ (**KV-Cache**) ระบบต้องคำนวณ $K, V$ ของข้อความเก่าซ้ำใหม่ทุกรอบ ($O(S^2)$) การแคช $K, V$ ช่วยลดงานคำนวณเหลือ $O(S)$ ส่วนสาเหตุที่ภาษาไทยกิน KV-Cache มากกว่าอังกฤษ **~2.5–3 เท่า** เพราะ Tokenizer (BPE) ส่วนใหญ่ถูกเทรนบนภาษาอังกฤษเป็นหลัก ทำให้ข้อความภาษาไทยถูกหั่นเป็น Token ย่อยถี่กว่า (~1.5 ตัวอักษร/Token เทียบกับ ~4 ตัวอักษร/Token ของอังกฤษ)
+
+### คำถามข้อที่ 4: ทำไม Production LLM Inference ถึงนิยม `BF16` มากกว่า `FP16` และ `AWQ` เหนือกว่า Naive `INT4` อย่างไร?
+#### เฉลยแนวทางการตอบระดับ Strong Mid-Level (Model Answer)
+`FP16` มี Exponent แค่ 5 บิต ทำให้ค่าสูงสุดอยู่ที่ **`65,504`** เมื่อค่า Activation พุ่งเกินจุดนี้จะเกิด Overflow (`inf`/`NaN`) ได้ง่าย ในขณะที่ **`BF16`** ใช้ 8-bit Exponent เท่า `FP32` (รับค่าได้ถึง `~3.4 × 10^38`) จึงเสถียรกว่ามาก ส่วนการลดขนาดเหลือ `INT4`: **Naive RTN** จะปัดเศษ Weight ทุกช่องด้วยสเกลเดียวกัน ทำให้ Weight ที่เชื่อมกับ Activation Outlier ขนาดใหญ่เกิดความคลาดเคลื่อนสูง แต่ **`AWQ` (Activation-Aware Weight Quantization)** จะสเกล Weight ช่องสำคัญขึ้นก่อน Quantize เพื่อรักษาความละเอียด ทำให้ Output Error (MSE) ต่ำกว่าอย่างชัดเจน
+
+### คำถามข้อที่ 5: Kubernetes `Secret` ปลอดภัยแค่ไหนใน Production และ `OpenTofu` `terraform.tfstate` มีความเสี่ยงด้าน Security อย่างไร?
+#### เฉลยแนวทางการตอบระดับ Strong Mid-Level (Model Answer)
+โดยค่าเริ่มต้น Kubernetes `Secret` เก็บข้อมูลใน `etcd` เป็นเพียง **Base64-encoded ไม่ได้เข้ารหัส** ใครที่มีสิทธิ์ `get secrets` ก็ถอดรหัสอ่านได้ทันที จึงต้องเปิด `etcd` Encryption at Rest และใช้ **External Secrets Operator (ESO)** ดึงความลับจาก Vault/AWS Secrets Manager ผ่าน Workload Identity (**IRSA**) เช่นเดียวกับ **`terraform.tfstate`** ของ OpenTofu ที่เก็บ Attribute ทั้งหมดรวมถึง Secret เป็น Plaintext จึงห้าม Commit ลง Git เด็ดขาด และต้องเก็บใน Remote Backend ที่เข้ารหัส (KMS) พร้อม State Locking
+
+---
+
+## 7. ตรวจสอบความสำเร็จของบทที่ 0ข (Verification, Deliverables & Resources)
+
+```bash
+# 1. ตรวจสอบโค้ด Unit Tests และ Manifests ของ Module 0 (Static Mode)
+VERIFY_MODE=static bash labs/m0-fundamentals/verify_m0.sh
+
+# 2. ตรวจสอบโหมด Cluster/Tooling (เมื่อมี kubectl / tofu)
+VERIFY_MODE=cluster bash labs/m0-fundamentals/verify_m0.sh
+```
+
+### 7.1 รายการไฟล์ส่งมอบใน [`labs/m0-fundamentals/`](../labs/m0-fundamentals/) (Deliverables)
+- [`01-linux-container-signals/`](../labs/m0-fundamentals/01-linux-container-signals/): `app.py`, `Dockerfile.shell-form`, `Dockerfile.exec-form`, `oom_trigger.py`
+- [`02-networking-sse-dns/`](../labs/m0-fundamentals/02-networking-sse-dns/): `sse_vs_rest_server.py`, `test_sse_vs_rest.py`
+- [`03-k8s-core-qos-rbac/`](../labs/m0-fundamentals/03-k8s-core-qos-rbac/): `01-raw-deployment-service.yaml`, `02-oom-and-throttle-demo.yaml`, `03-rbac-least-privilege.yaml`
+- [`04-transformer-kv-precision/`](../labs/m0-fundamentals/04-transformer-kv-precision/): `kv_cache_and_precision_lab.py`, `test_kv_cache_and_precision_lab.py`
+- [`05-iac-state-drift/`](../labs/m0-fundamentals/05-iac-state-drift/): `versions.tf`, `variables.tf`, `main.tf`, `outputs.tf`
+- [`verify_m0.sh`](../labs/m0-fundamentals/verify_m0.sh): สคริปต์ตรวจสอบอัตโนมัติ
+
+### 7.2 เกณฑ์ผ่าน (Pass Criteria Checklist)
+- [ ] รัน `VERIFY_MODE=static bash labs/m0-fundamentals/verify_m0.sh` ผ่าน 100%
+- [ ] อธิบายความต่างของ PID 1 Shell-form vs Exec-form และ `ExitCode 137` (`OOMKilled`) ได้
+- [ ] รัน `kv_cache_and_precision_lab.py` และเข้าใจเหตุผลที่ KV-Cache ลดงาน Decode, Thai Token Fertility, `FP16` vs `BF16`, และ `RTN` vs `AWQ`
+- [ ] พร้อมเข้าสู่ **บทที่ 1: Reproducible AI Foundations** ([`chapters/01-foundations-containers-iac.md`](../chapters/01-foundations-containers-iac.md))
+
+### 7.3 แหล่งเรียนรู้อ้างอิงประจำบทที่ 0ข (Curated Verified Resources)
+- **Containers & Linux Internals:** [iximiuz Labs](https://labs.iximiuz.com/) และ [SadServers](https://sadservers.com/)
+- **Kubernetes Core Concepts:** [Kubernetes Official Concepts](https://kubernetes.io/docs/concepts/) และ [Killercoda](https://killercoda.com/)
+- **Quantization & Efficient LLM Systems:** [MIT 6.5940 EfficientML.ai](https://hanlab.mit.edu/course)
+- **OpenTofu Core Docs:** [OpenTofu Documentation](https://opentofu.org/docs/)
 
 ---
 
@@ -1100,6 +1477,10 @@ docker rm -f ai-inference-test
 
 #### ขั้นตอนที่ 4: ตรวจสอบและรันโค้ด OpenTofu แบบ 2 ขั้น (`infra/` → `infra/k8s-bootstrap/`)
 ในโฟลเดอร์ [`labs/m1-foundations/infra/`](../labs/m1-foundations/infra/) เราออกแบบโค้ด Infrastructure as Code ที่ยึดค่าตัวแปรกลางจาก `SPEC_AND_STYLE_GUIDE.md` ทุกประการ และแยกออกเป็น 2 Stage เพื่อไม่ให้ `provider "kubernetes"` พึ่งพา output ของ `kind_cluster` ภายใน root เดียวกัน (ทำให้ `tofu plan` / `tofu apply` ทำงานได้สะอาดตั้งแต่รอบแรก):
+
+> [!NOTE]
+> **ทำไมต้องปิด `kindnetd` แล้วลง `Cilium eBPF` ก่อน Stage 2?**
+> **CNI (Container Network Interface)** คือปลั๊กอินที่แจก IP และคุมการเชื่อมต่อระหว่าง Pod ใน Kubernetes โดยตัวพื้นฐานของ `kind` (`kindnetd`) **ไม่บังคับใช้กฎ `NetworkPolicy` จริง** เราจึงปิดมัน (`disable_default_cni = true`) แล้วติดตั้ง **Cilium eBPF** (พร้อม **Hubble** สำหรับดู Flow เครือข่าย) แทน และต้องรัน `install-cilium.sh` หลัง Stage 1 เพื่อให้นำปลั๊กอินเครือข่ายขึ้นก่อน โหนดจึงจะเปลี่ยนสถานะเป็น `Ready` สำหรับ Stage 2 ได้ครับ
 
 ```bash
 # (จากรากโปรเจกต์ ai-infra-handbook/)
@@ -1853,6 +2234,17 @@ vllmArgs:
   1. **ถ้างบจำกัดและห้ามเพิ่มการ์ดจอ:** ต้องเปลี่ยนกลยุทธ์เป็น **`maxSurge: 0, maxUnavailable: 1`** เพื่อให้ Kubernetes ยอมถอนพอดเก่าออก 1 ตัวก่อน (ผ่าน `preStop` graceful drain) เพื่อคืนโควตา GPU 1 ใบให้พอดใหม่ขึ้นมาแทน *(แลกกับขีดความสามารถในการรับโหลดของคลัสเตอร์ที่ลดลงเหลือ 75% ชั่วคราวระหว่างการอัปเดต ซึ่งเราสามารถตั้งให้ AI Gateway ส่งโหลดส่วนที่ล้นไปยัง Fallback Endpoint ชั่วคราวได้)*
   2. **ถ้ามีงาน Batch รันอยู่บนคลัสเตอร์เดียวกัน:** ใช้ **`PriorityClass`** ให้พอด Production มีลำดับความสำคัญสูงกว่าพอด Batch เมื่อตั้ง `maxSurge: 1` พอดใหม่ของ Production จะสั่ง Preempt (เตะ) พอดงาน Batch ออกเพื่อยึด GPU มาทำการ Rolling Update แบบ `maxUnavailable: 0` ได้โดยไม่กระทบลูกค้า
   3. **ถ้าใช้ Cloud Cluster Autoscaler / Karpenter:** ตั้ง `maxSurge: 1` ร่วมกับการเปิดโหนด GPU ชั่วคราว (Spot/On-demand Surge Node) เฉพาะช่วง Deploy แล้วหดกลับเมื่อพอดเก่าถูกถอนออกเสร็จ
+
+#### ตารางเปรียบเทียบกลยุทธ์การ Deploy โมเดล AI บน Kubernetes (Deployment Strategies)
+*(หมายเหตุ: สำหรับพื้นฐาน `requests`/`limits` QoS Class และ CPU CFS Throttling สามารถทบทวนเพิ่มเติมได้ใน [บทที่ 0ข หัวข้อ 3.3](../chapters/00b-core-fundamentals.md))*
+
+| กลยุทธ์ (Strategy) | การใช้ GPU ระหว่าง Rollout | ความเสี่ยง Downtime / Bad Model | กรณีที่เหมาะสมสำหรับ AI Serving |
+| :--- | :---: | :---: | :--- |
+| **`Recreate`** | ใช้ 1× GPU (ลบเก่าก่อนสร้างใหม่) | มี Downtime 35–75 วินาที | Dev/Staging ที่มี GPU ใบเดียว (`maxUnavailable: 100%`) |
+| **`RollingUpdate`** | 1× ถึง 2× (ตาม `maxSurge` / `maxUnavailable`) | ต่ำ หากมี `readinessProbe` + `preStop` | Production ทั่วไปเมื่ออัปเดตโค้ดหรือเวอร์ชันโมเดลที่ผ่าน Eval แล้ว |
+| **`Blue-Green`** | ต้องมี GPU 2× เท่าตัวเต็ม | ต่ำมาก (สลับ Service ทันที + Rollback ไว) | ระบบ Mission-Critical ที่มีโควตา GPU สำรอง |
+| **`Canary` (10% → 100%)** | ใช้ GPU เพิ่ม 1 Pod สำหรับ Canary | ต่ำที่สุด (จำกัดผลกระทบเฉพาะบาง % ทราฟฟิก) | ทดสอบโมเดลที่ทำ Quantization ใหม่ (AWQ/FP8) บนทราฟฟิกจริง |
+| **`Shadow` (Dark Launch)** | 2× (Copy ทราฟฟิกไปรันเงียบๆ ไม่ส่งกลับผู้ใช้) | **0% ต่อผู้ใช้** (แต่จ่ายค่า GPU 2 เท่า) | เปรียบเทียบคุณภาพและ Latency ระหว่างโมเดลเก่า-ใหม่ก่อนเปิดใช้จริง |
 
 ---
 
@@ -2802,6 +3194,7 @@ $$M_{\text{nested}} = \prod_{k=1}^{L} (1 + R_k)$$
 1. **ทำ Failover แบบ Single Attempt ที่ชั้น AI Gateway (`LiteLLM Proxy`):** บังคับให้ Client SDK ตั้ง `max_retries = 0` และตั้ง **`num_retries: 0`** ใน `router_settings` เพื่อให้ทันทีที่ Primary หมดเวลา **`stream_timeout: 3.0s`** ระบบจะตัดสายและส่งต่อไปยังกลุ่มสำรอง (`fallbacks: [{"qwen2.5-7b": ["qwen2.5-7b-secondary"]}, {"qwen2.5-7b-batch": ["qwen2.5-7b-secondary"]}]`) โดยไม่เสียเวลารอ Timeout ซ้ำอีกรอบบน Pod ที่กำลังค้าง! (หากตั้ง `num_retries: 1` การส่งซ้ำจะใช้เวลา $> 6$ วินาทีก่อนถึง Fallback)
 2. **กำหนดงบประมาณการลองซ้ำ (Retry Budget):** หากอัตราส่วนของคำขอที่เป็นการ Retry เกิน $10\%$ ของทราฟฟิกทั้งหมด หรือ Backend หลักล้มเหลวติดต่อกันเกิน `allowed_fails: 3` ภายใน 60 วินาที ให้เปิด **Circuit Breaker (`cooldown_time: 30`)** เพื่อส่งทราฟฟิกตรงไปยัง `vllm-secondary-svc` ทันทีโดยไม่ต้องเสียเวลารอ Timeout ซ้ำ
 3. **แยก `stream_timeout` (TTFT Timeout) ออกจาก `timeout` รวม:** ในการสตรีมคำตอบ LLM การสร้างคำตอบทั้งหมดอาจใช้เวลา 15 วินาที แต่โทเคนแรก (TTFT) ต้องมาภายใน **3.0 วินาที** ดังนั้นใน `litellm_config.yaml` เราจึงตั้ง `stream_timeout: 3.0` เพื่อให้สลับไปหาเรพลิกาสำรองทันทีหากเรพลิกาหลักไม่ส่งโทเคนแรกออกมาภายใน 3 วินาที!
+4. **Exponential Backoff + Full Jitter และ Idempotency (สำหรับงาน Batch):** ในกรณีของ `tier-batch` หรือ Client ที่จำเป็นต้องลองซ้ำหลังเจอ `HTTP 429` ห้ามยิงซ้ำทันทีพร้อมกัน (Thundering Herd) แต่ต้องหน่วงเวลาแบบ Exponential Backoff + Full Jitter ($t_{\text{wait}} = \text{random}(0, \min(t_{\text{cap}}, t_{\text{base}} \cdot 2^{\text{attempt}}))$) และส่ง `X-Request-ID` / `Idempotency-Key` เพื่อไม่ให้ Gateway คิดเงินหรือเขียน Audit Log ซ้ำซ้อน
 
 ### 3.4 คณิตศาสตร์การตรวจสอบเลขบัตรประชาชนไทย 13 หลัก (PDPA PII Masking & OWASP LLM Top 10 2025)
 
@@ -3315,6 +3708,10 @@ $$\text{Quantile}(q) = B_{\text{lower}} + (B_{\text{upper}} - B_{\text{lower}}) 
 | **Prefix Cache Hit Rate (%)** | `sum(rate(vllm:prefix_cache_hits_total[5m])) / clamp_min(sum(rate(vllm:prefix_cache_queries_total[5m])), 1e-9)` | `> 0.70` (70% สำหรับงาน RAG/Agent; ใช้ `1e-9` แทน `1` เพื่อไม่ให้ตัวหารเพี้ยนเมื่อ QPS ต่ำ) |
 | **Preemption Rate (Recomputes/sec)** | `sum(rate(vllm:num_preemptions_total[5m]))` | ต้องเท่ากับ `0` (Alert ทันทีเมื่อ `> 0`) |
 | **Total Output Token Throughput** | `sum(rate(vllm:generation_tokens_total[1m]))` | ติดตามความจุรวมของคลัสเตอร์ (Tokens/sec) |
+
+> [!WARNING]
+> **ข้อควรระวังพื้นฐาน: Prometheus Pull Model & High-Cardinality Trap**  
+> Prometheus ทำงานแบบ **Pull-based Scrape** (วิ่งไปดึง `/metrics` จาก Pod ทุกๆ 15–30 วินาที) และเก็บแต่ละชุด Label เป็น 1 Time Series แยกกัน **ห้ามนำค่าที่เปลี่ยนไปเรื่อยๆ อย่าง `user_id`, `request_id`, หรือ `prompt_hash` มาใส่เป็น Label ใน Prometheus Metric โดยเด็ดขาด** เพราะจะทำให้เกิด **Cardinality Explosion** จน Prometheus กิน RAM ทะลุเพดานและล่มทั้งระบบ (ให้เก็บ `user_id`/`request_id` ไว้ใน Structured JSON Logs หรือ OTel Trace Span Attributes แทน)
 
 ### 3.3 คณิตศาสตร์การขยายขนาดด้วย KEDA (`ScaledObject`) และ Error Budget Burn Rate
 
@@ -4738,7 +5135,7 @@ bash labs/m7-cluster-training/verify_m7.sh
 
 | บล็อก | สัปดาห์ | บทเรียนและแล็บใน Repo | จุดเน้นหลัก (Core Competency) | Paired Free External Labs (Allowlist) | Gate / เป้าหมายปลายบล็อก |
 | :---: | :---: | :--- | :--- | :--- | :--- |
-| **Block 1** | **W1–W3** | [`chapters/00`](../chapters/00-onboarding-and-setup.md), [`chapters/01`](../chapters/01-foundations-containers-iac.md)<br>[`labs/m1-foundations/`](../labs/m1-foundations/) | Multi-stage Docker (`uv`, Non-root `10001`, `readOnlyRootFilesystem`), FastAPI Bounded Queue (`429`), OpenTofu Local Kind + `HF_HOME`, Trivy CI, Linux Networking | • [iximiuz Labs](https://labs.iximiuz.com/) (Containers & Linux Networking)<br>• [SadServers](https://sadservers.com/) (Easy 8–10 scenarios)<br>• [Linux Foundation](https://training.linuxfoundation.org/) (ค้นหา LFS101) | `verify_m1.sh` ผ่าน + ADR-001 + แก้ Linux/Container drills |
+| **Block 1** | **W1–W3** | [`chapters/00`](../chapters/00-onboarding-and-setup.md), [`chapters/00b`](../chapters/00b-core-fundamentals.md), [`chapters/01`](../chapters/01-foundations-containers-iac.md)<br>[`labs/m0-fundamentals/`](../labs/m0-fundamentals/), [`labs/m1-foundations/`](../labs/m1-foundations/) | Pre-Flight Core Fundamentals (PID 1/OOM, SSE, K8s QoS/RBAC, KV-Cache/Precision, Drift) + Multi-stage Docker (`uv`, Non-root `10001`), Bounded Queue (`429`), OpenTofu & Trivy CI | • [iximiuz Labs](https://labs.iximiuz.com/) (Containers & Linux Networking)<br>• [SadServers](https://sadservers.com/) (Easy 8–10 scenarios)<br>• [Linux Foundation](https://training.linuxfoundation.org/) (ค้นหา LFS101) | `verify_m0.sh` + `verify_m1.sh` ผ่าน + ADR-001 |
 | **Block 2** | **W4–W6** | [`chapters/02`](../chapters/02-kubernetes-gpu-orchestration.md)<br>[`labs/m2-k8s-gpu/`](../labs/m2-k8s-gpu/) | K8s Probes (`startup`/`readiness`/`liveness`), `preStop`, Helm Chart, `vram_calculator.py` (GQA), Time-Slicing (`--enforce-eager`) vs MIG, `fake-gpu-operator` | • [Linux Foundation LFS158](https://training.linuxfoundation.org/training/introduction-to-kubernetes/)<br>• [Killercoda](https://killercoda.com/) (CKA & CKNE scenarios)<br>• [Kubernetes the Hard Way](https://github.com/kelseyhightower/kubernetes-the-hard-way)<br>• [SadServers](https://sadservers.com/) (Medium 5 scenarios) | **Milestone Gate 1:** `verify_m1` + `verify_m2` ผ่าน 100% + ADR-002 |
 | **Block 3** | **W7–W9** | [`chapters/03`](../chapters/03-vllm-serving-optimization.md)<br>[`labs/m3-vllm/`](../labs/m3-vllm/) | `vLLM` V1 (`v0.11.0`), PagedAttention, Unified Chunked Prefill, APC, Quantization (`AWQ`/`FP8`), Thai Eval Gate, Benchmark (TTFT/ITL/TPS) & Unit Economics | • [MIT 6.5940 EfficientML.ai (Course)](https://hanlab.mit.edu/course)<br>• [EfficientML.ai](https://efficientml.ai) (Quantization & LLM Deployment) | `verify_m3.sh` ผ่าน + Optimization Report (Before vs After) |
 | **Block 4** | **W10–W12** | [`chapters/04`](../chapters/04-ai-gateway-governance.md)<br>[`labs/m4-gateway/`](../labs/m4-gateway/) | LiteLLM Proxy, Virtual Keys & TPM/RPM, Redis Cache, `num_retries: 0` + Fallback, PDPA 13-Digit Masking, Gateway API Inference Extension (`InferencePool` v1 / EPP) | • [Killercoda](https://killercoda.com/) (Gateway API & NetworkPolicies)<br>• [NVIDIA AI Blueprints (GitHub)](https://github.com/NVIDIA-AI-Blueprints)<br>• [NVIDIA Build Blueprints](https://build.nvidia.com/blueprints) | **Milestone Gate 2:** `verify_m4.sh` + `test_gateway_resilience.py` + ADR-003 |
@@ -4755,12 +5152,12 @@ bash labs/m7-cluster-training/verify_m7.sh
 > - **Static Pass:** รันบนเครื่องทุกสเปกได้ทันที (ไม่ต้องมี Docker/Kind/GPU) เพื่อตรวจโค้ด, YAML/Helm/HCL, Unit Tests และ Simulation  
 > - **Cluster + Workspace Pass:** รันเมื่อมีเครื่องมือครบ (`docker`, `kind`, `kubectl`, `helm`, `tofu`, `trivy`, `promtool`) และกรอกเอกสารใน Workspace เสร็จสมบูรณ์ (ห้ามคัดลอก `examples/` มาส่ง)
 
-### Block 1 (W1–W3): M1 Foundations & Linux Networking
+### Block 1 (W1–W3): M0 Core Fundamentals, M1 Foundations & Linux Networking
 - **Static Pass:**
   - [ ] รัน `python3 scripts/make check-env` และ `python3 scripts/make verify-structure` ผ่าน
-  - [ ] รัน `VERIFY_MODE=static bash labs/m1-foundations/verify_m1.sh` ผ่าน 100%
+  - [ ] รัน `VERIFY_MODE=static bash labs/m0-fundamentals/verify_m0.sh` และ `VERIFY_MODE=static bash labs/m1-foundations/verify_m1.sh` ผ่าน 100%
 - **Cluster + Workspace Pass:**
-  - [ ] รัน `VERIFY_MODE=cluster bash labs/m1-foundations/verify_m1.sh` (`tofu` + `trivy` + container build & `kind` deploy) ผ่าน 100%
+  - [ ] รัน `VERIFY_MODE=cluster bash labs/m0-fundamentals/verify_m0.sh` และ `VERIFY_MODE=cluster bash labs/m1-foundations/verify_m1.sh` (`tofu` + `trivy` + container build & `kind` deploy) ผ่าน 100%
   - [ ] กรอก `labs/m1-foundations/docs/adr-001-container-and-model-cache-strategy.md` ครบถ้วน และฝึกจบ Easy scenarios (8–10 ด่าน) บน SadServers / iximiuz Labs
 
 ### Block 2 (W4–W6): M2 Kubernetes & GPU Orchestration (Milestone Gate 1)

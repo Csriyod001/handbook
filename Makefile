@@ -46,6 +46,7 @@ verify-structure: ## ตรวจสอบความครบถ้วนข�
 		"Makefile" \
 		"docs/system-design-playbooks.md" \
 		"chapters/00-onboarding-and-setup.md" \
+		"chapters/00b-core-fundamentals.md" \
 		"chapters/01-foundations-containers-iac.md" \
 		"chapters/02-kubernetes-gpu-orchestration.md" \
 		"chapters/03-vllm-serving-optimization.md" \
@@ -53,6 +54,7 @@ verify-structure: ## ตรวจสอบความครบถ้วนข�
 		"chapters/05-observability-autoscaling-sre.md" \
 		"chapters/06-capstone-siamshield-ai.md" \
 		"chapters/07-cluster-training-kueue-dra-slurm.md" \
+		"labs/m0-fundamentals/verify_m0.sh" \
 		"labs/m1-foundations/verify_m1.sh" \
 		"labs/m2-k8s-gpu/verify_m2.sh" \
 		"labs/m3-vllm/verify_m3.sh" \
@@ -90,6 +92,7 @@ verify-aws-optional: ## ตรวจสอบโครงสร้าง OpenTof
 	@bash labs/optional-cloud-aws/verify_aws_optional.sh
 
 verify-static: check-env verify-structure ## ตรวจสคริปต์และ Unit Tests โหมด Static (ไม่ต้องใช้ Docker/K8s)
+	@VERIFY_MODE=static bash labs/m0-fundamentals/verify_m0.sh
 	@VERIFY_MODE=static bash labs/m1-foundations/verify_m1.sh
 	@VERIFY_MODE=static bash labs/m2-k8s-gpu/verify_m2.sh
 	@VERIFY_MODE=static bash labs/m3-vllm/verify_m3.sh --target examples
@@ -100,6 +103,7 @@ verify-static: check-env verify-structure ## ตรวจสคริปต์�
 	@VERIFY_MODE=static bash labs/optional-cloud-aws/verify_aws_optional.sh
 
 verify-cluster: check-env ## ตรวจ Runtime, OpenTofu, Helm, Container และ Endpoint จริงบน Kind/Cluster
+	@VERIFY_MODE=cluster bash labs/m0-fundamentals/verify_m0.sh
 	@VERIFY_MODE=cluster bash labs/m1-foundations/verify_m1.sh
 	@VERIFY_MODE=cluster bash labs/m2-k8s-gpu/verify_m2.sh
 	@VERIFY_MODE=cluster bash labs/m4-gateway/verify_m4.sh

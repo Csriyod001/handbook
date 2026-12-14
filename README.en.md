@@ -57,7 +57,7 @@ To keep 85–90% of the labs runnable at `$0` on a 16GB RAM laptop while staying
 
 | Module | Focus Area & Core Technologies | Chapter | Lab & Verification |
 | :---: | :--- | :--- | :--- |
-| **M0** | 16GB/32GB Local Hybrid Lab Setup, Canonical SSOT, `uv`, `kind`, `OpenTofu` | [`chapters/00`](./chapters/00-onboarding-and-setup.md) | [`scripts/check-env.sh`](./scripts/check-env.sh) |
+| **M0** | 16GB/32GB Local Hybrid Lab Setup, Pre-Flight Core Fundamentals (Linux/SSE/K8s/KV-Cache/IaC), Canonical SSOT | [`chapters/00`](./chapters/00-onboarding-and-setup.md), [`chapters/00b`](./chapters/00b-core-fundamentals.md) | [`scripts/check-env.sh`](./scripts/check-env.sh), [`labs/m0-fundamentals/`](./labs/m0-fundamentals/) |
 | **M1** | Multi-stage Docker (`uv`, `UID 10001`, `readOnlyRootFilesystem`), FastAPI Bounded Queue (`429`), OpenTofu + Cilium eBPF, Trivy CI | [`chapters/01`](./chapters/01-foundations-containers-iac.md) | [`labs/m1-foundations/`](./labs/m1-foundations/) |
 | **M2** | K8s Probes (`startup`/`readiness`/`liveness`), `preStop`, Helm Chart, GQA VRAM Calculator (Pure Binary `GiB`), Time-Slicing vs MIG | [`chapters/02`](./chapters/02-kubernetes-gpu-orchestration.md) | [`labs/m2-k8s-gpu/`](./labs/m2-k8s-gpu/) |
 | **M3** | `vLLM` V1 (`v0.11.0`), PagedAttention, APC, Chunked Prefill, `AWQ`/`FP8`, Thai Eval Gate, Unit Economics (1× & 2× L4 HA) | [`chapters/03`](./chapters/03-vllm-serving-optimization.md) | [`labs/m3-vllm/`](./labs/m3-vllm/) |

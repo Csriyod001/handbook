@@ -2,7 +2,7 @@
 
 เอกสารฉบับนี้คือ **Single Source of Truth (SSOT)** สำหรับการเขียนเนื้อหาทุกบทใน `chapters/` และการพัฒนาโค้ดปฏิบัติการทุกโมดูลใน `labs/` ของหนังสือคู่มือเชิงปฏิบัติการ **"Zero to Mid-Level-Capable AI Platform & AI Infrastructure Engineering Handbook (12-Week Competency-Based Roadmap)"**
 
-ผู้เขียนและผู้พัฒนาโค้ดในทุกบท (Chapters 00–07) และทุกแล็บ (`labs/m1-foundations` ถึง `labs/m7-cluster-training`) **ต้องยึดถือโครงสร้าง ชื่อตัวแปร พอร์ต ชื่อโมเดล ชื่อ Prometheus Metrics และกฎความถูกต้องทางวิศวกรรมในเอกสารนี้ตรงกัน 100%** ห้ามตั้งชื่อต่างกันข้ามบทโดยเด็ดขาด
+ผู้เขียนและผู้พัฒนาโค้ดในทุกบท (Chapters 00–07) และทุกแล็บ (`labs/m0-fundamentals` ถึง `labs/m7-cluster-training`) **ต้องยึดถือโครงสร้าง ชื่อตัวแปร พอร์ต ชื่อโมเดล ชื่อ Prometheus Metrics และกฎความถูกต้องทางวิศวกรรมในเอกสารนี้ตรงกัน 100%** ห้ามตั้งชื่อต่างกันข้ามบทโดยเด็ดขาด
 
 ---
 
@@ -16,6 +16,7 @@ ai-infra-handbook/
 ├── Makefile                               # คำสั่งตรวจสภาพแวดล้อม (check-env), รันแล็บ, และรวมเล่มหนังสือ
 ├── chapters/                              # เนื้อหาหนังสือเรียนเชิงปฏิบัติการ (Practical Engineering Handbook)
 │   ├── 00-onboarding-and-setup.md         # บทที่ 0: การเตรียมเครื่อง Local 16GB RAM, เครื่องมือ & แนวคิด Hybrid Lab
+│   ├── 00b-core-fundamentals.md           # บทที่ 0ข: รากฐานวิศวกรรมระบบสำหรับผู้เปลี่ยนสาย (Linux/Net/K8s Core/LLM 101/IaC)
 │   ├── 01-foundations-containers-iac.md   # บทที่ 1 (W1-W2): Production Containers (uv), Bounded Queue, CI/CD & OpenTofu
 │   ├── 02-kubernetes-gpu-orchestration.md # บทที่ 2 (W3-W4): K8s Probes, Helm, VRAM Math, Time-Slicing vs MIG & Fake GPU
 │   ├── 03-vllm-serving-optimization.md    # บทที่ 3 (W5-W6): vLLM V1 Internals, PagedAttention, APC, Quantization & Benchmarking
@@ -24,6 +25,7 @@ ai-infra-handbook/
 │   ├── 06-capstone-siamshield-ai.md       # บทที่ 6 (W11-W12): Capstone Design Doc, Two-Tier Platform, Chaos & Interview Defense
 │   └── 07-cluster-training-kueue-dra-slurm.md # บทที่ 7 (W19-W21): AI Cluster Scheduling & Training Infra (Kueue, DRA, Slurm)
 ├── labs/                                  # โค้ดปฏิบัติการจริง, Starter Scaffolds, Manifests และสคริปต์ตรวจผลลัพธ์
+│   ├── m0-fundamentals/                   # แล็บ Module 0 (Linux Signals/OOM, SSE vs REST, Raw K8s QoS/RBAC, Transformer/Precision, IaC Drift)
 │   ├── m1-foundations/                    # แล็บ Module 1 (Dockerfile, FastAPI Bounded Queue, OpenTofu, Trivy CI)
 │   ├── m2-k8s-gpu/                        # แล็บ Module 2 (Helm Chart, Startup/Readiness Probes, VRAM Calculator, Time-slicing)
 │   ├── m3-vllm/                           # แล็บ Module 3 (vLLM V1 Baseline vs Optimized Scripts, Benchmark Suite; symlinked as m3-vllm-serving)

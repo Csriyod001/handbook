@@ -32,7 +32,7 @@
 
 | บล็อก | สัปดาห์ | บทเรียนและแล็บใน Repo | จุดเน้นหลัก (Core Competency) | Paired Free External Labs (Allowlist) | Gate / เป้าหมายปลายบล็อก |
 | :---: | :---: | :--- | :--- | :--- | :--- |
-| **Block 1** | **W1–W3** | [`chapters/00`](./chapters/00-onboarding-and-setup.md), [`chapters/01`](./chapters/01-foundations-containers-iac.md)<br>[`labs/m1-foundations/`](./labs/m1-foundations/) | Multi-stage Docker (`uv`, Non-root `10001`, `readOnlyRootFilesystem`), FastAPI Bounded Queue (`429`), OpenTofu Local Kind + `HF_HOME`, Trivy CI, Linux Networking | • [iximiuz Labs](https://labs.iximiuz.com/) (Containers & Linux Networking)<br>• [SadServers](https://sadservers.com/) (Easy 8–10 scenarios)<br>• [Linux Foundation](https://training.linuxfoundation.org/) (ค้นหา LFS101) | `verify_m1.sh` ผ่าน + ADR-001 + แก้ Linux/Container drills |
+| **Block 1** | **W1–W3** | [`chapters/00`](./chapters/00-onboarding-and-setup.md), [`chapters/00b`](./chapters/00b-core-fundamentals.md), [`chapters/01`](./chapters/01-foundations-containers-iac.md)<br>[`labs/m0-fundamentals/`](./labs/m0-fundamentals/), [`labs/m1-foundations/`](./labs/m1-foundations/) | Pre-Flight Core Fundamentals (PID 1/OOM, SSE, K8s QoS/RBAC, KV-Cache/Precision, Drift) + Multi-stage Docker (`uv`, Non-root `10001`), Bounded Queue (`429`), OpenTofu & Trivy CI | • [iximiuz Labs](https://labs.iximiuz.com/) (Containers & Linux Networking)<br>• [SadServers](https://sadservers.com/) (Easy 8–10 scenarios)<br>• [Linux Foundation](https://training.linuxfoundation.org/) (ค้นหา LFS101) | `verify_m0.sh` + `verify_m1.sh` ผ่าน + ADR-001 |
 | **Block 2** | **W4–W6** | [`chapters/02`](./chapters/02-kubernetes-gpu-orchestration.md)<br>[`labs/m2-k8s-gpu/`](./labs/m2-k8s-gpu/) | K8s Probes (`startup`/`readiness`/`liveness`), `preStop`, Helm Chart, `vram_calculator.py` (GQA), Time-Slicing (`--enforce-eager`) vs MIG, `fake-gpu-operator` | • [Linux Foundation LFS158](https://training.linuxfoundation.org/training/introduction-to-kubernetes/)<br>• [Killercoda](https://killercoda.com/) (CKA & CKNE scenarios)<br>• [Kubernetes the Hard Way](https://github.com/kelseyhightower/kubernetes-the-hard-way)<br>• [SadServers](https://sadservers.com/) (Medium 5 scenarios) | **Milestone Gate 1:** `verify_m1` + `verify_m2` ผ่าน 100% + ADR-002 |
 | **Block 3** | **W7–W9** | [`chapters/03`](./chapters/03-vllm-serving-optimization.md)<br>[`labs/m3-vllm/`](./labs/m3-vllm/) | `vLLM` V1 (`v0.11.0`), PagedAttention, Unified Chunked Prefill, APC, Quantization (`AWQ`/`FP8`), Thai Eval Gate, Benchmark (TTFT/ITL/TPS) & Unit Economics | • [MIT 6.5940 EfficientML.ai (Course)](https://hanlab.mit.edu/course)<br>• [EfficientML.ai](https://efficientml.ai) (Quantization & LLM Deployment) | `verify_m3.sh` ผ่าน + Optimization Report (Before vs After) |
 | **Block 4** | **W10–W12** | [`chapters/04`](./chapters/04-ai-gateway-governance.md)<br>[`labs/m4-gateway/`](./labs/m4-gateway/) | LiteLLM Proxy, Virtual Keys & TPM/RPM, Redis Cache, `num_retries: 0` + Fallback, PDPA 13-Digit Masking, Gateway API Inference Extension (`InferencePool` v1 / EPP) | • [Killercoda](https://killercoda.com/) (Gateway API & NetworkPolicies)<br>• [NVIDIA AI Blueprints (GitHub)](https://github.com/NVIDIA-AI-Blueprints)<br>• [NVIDIA Build Blueprints](https://build.nvidia.com/blueprints) | **Milestone Gate 2:** `verify_m4.sh` + `test_gateway_resilience.py` + ADR-003 |
@@ -49,12 +49,12 @@
 > - **Static Pass:** รันบนเครื่องทุกสเปกได้ทันที (ไม่ต้องมี Docker/Kind/GPU) เพื่อตรวจโค้ด, YAML/Helm/HCL, Unit Tests และ Simulation  
 > - **Cluster + Workspace Pass:** รันเมื่อมีเครื่องมือครบ (`docker`, `kind`, `kubectl`, `helm`, `tofu`, `trivy`, `promtool`) และกรอกเอกสารใน Workspace เสร็จสมบูรณ์ (ห้ามคัดลอก `examples/` มาส่ง)
 
-### Block 1 (W1–W3): M1 Foundations & Linux Networking
+### Block 1 (W1–W3): M0 Core Fundamentals, M1 Foundations & Linux Networking
 - **Static Pass:**
   - [ ] รัน `python3 scripts/make check-env` และ `python3 scripts/make verify-structure` ผ่าน
-  - [ ] รัน `VERIFY_MODE=static bash labs/m1-foundations/verify_m1.sh` ผ่าน 100%
+  - [ ] รัน `VERIFY_MODE=static bash labs/m0-fundamentals/verify_m0.sh` และ `VERIFY_MODE=static bash labs/m1-foundations/verify_m1.sh` ผ่าน 100%
 - **Cluster + Workspace Pass:**
-  - [ ] รัน `VERIFY_MODE=cluster bash labs/m1-foundations/verify_m1.sh` (`tofu` + `trivy` + container build & `kind` deploy) ผ่าน 100%
+  - [ ] รัน `VERIFY_MODE=cluster bash labs/m0-fundamentals/verify_m0.sh` และ `VERIFY_MODE=cluster bash labs/m1-foundations/verify_m1.sh` (`tofu` + `trivy` + container build & `kind` deploy) ผ่าน 100%
   - [ ] กรอก `labs/m1-foundations/docs/adr-001-container-and-model-cache-strategy.md` ครบถ้วน และฝึกจบ Easy scenarios (8–10 ด่าน) บน SadServers / iximiuz Labs
 
 ### Block 2 (W4–W6): M2 Kubernetes & GPU Orchestration (Milestone Gate 1)

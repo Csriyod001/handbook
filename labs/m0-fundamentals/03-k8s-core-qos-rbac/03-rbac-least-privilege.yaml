@@ -1,0 +1,30 @@
+# Least-Privilege RBAC Example in Namespace `ai-platform`
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: ai-platform-readonly
+  namespace: ai-platform
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: pod-reader-role
+  namespace: ai-platform
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: read-pods-binding
+  namespace: ai-platform
+subjects:
+  - kind: ServiceAccount
+    name: ai-platform-readonly
+    namespace: ai-platform
+roleRef:
+  kind: Role
+  name: pod-reader-role
+  apiGroup: rbac.authorization.k8s.io

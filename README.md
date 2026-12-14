@@ -114,6 +114,7 @@ flowchart LR
 | **SSOT** | [**`SPEC_AND_STYLE_GUIDE.md`**](./SPEC_AND_STYLE_GUIDE.md)<br>*(มาตรฐานโครงสร้างบท ตัวแปรกลาง และกฎความถูกต้องทางวิศวกรรม 12 ข้อ)* | — | อ้างอิงตลอดเล่ม | พร้อมใช้งาน |
 | **Pathway** | [**`PATHWAY_24_WEEKS.md`**](./PATHWAY_24_WEEKS.md)<br>*(แผนการเรียน 24 สัปดาห์ 8 บล็อก, รูทีน 12–15 ชม./สัปดาห์, เช็กลิสต์ Static/Cluster & Verified Free External Labs)* | — | สัปดาห์ที่ 1–24 | พร้อมใช้งาน |
 | **บทที่ 0** | [**`chapters/00-onboarding-and-setup.md`**](./chapters/00-onboarding-and-setup.md)<br>*การเตรียมเครื่อง Local 16GB–32GB (รองรับ RTX 4050 6GB & Containerized Lab), การติดตั้งเครื่องมือ (`Docker`, `kind`, `kubectl`, `helm`, `tofu`, `uv`) และวิธีป้องกันเครื่องค้าง* | [`Makefile`](./Makefile) (`make check-env`) | 2 ชม. (ก่อนเริ่ม W1) | พร้อมใช้งาน |
+| **บทที่ 0ข** | [**`chapters/00b-core-fundamentals.md`**](./chapters/00b-core-fundamentals.md)<br>*Pre-Flight สำหรับผู้เปลี่ยนสาย: Linux/cgroups/PID 1, REST vs SSE vs gRPC, K8s Core/QoS/RBAC, GPU/Transformer 101 (KV-Cache/Precision) & OpenTofu State/Drift* | [`labs/m0-fundamentals/`](./labs/m0-fundamentals/) | 4–10 ชม. (Pre-Flight) | พร้อมใช้งาน |
 | **บทที่ 1** | [**`chapters/01-foundations-containers-iac.md`**](./chapters/01-foundations-containers-iac.md)<br>*Production AI Containers (`uv`, Multi-stage, Non-root), FastAPI Bounded Queue, GitHub Actions CI (`Trivy`), OpenTofu IaC & Cilium eBPF/Hubble* | [`labs/m1-foundations/`](./labs/m1-foundations/) | สัปดาห์ที่ 1–2 (30 ชม.) | พร้อมใช้งาน |
 | **บทที่ 2** | [**`chapters/02-kubernetes-gpu-orchestration.md`**](./chapters/02-kubernetes-gpu-orchestration.md)<br>*Kubernetes Probes สำหรับ LLM, Helm Chart, Shared `HF_HOME` Cache, GPU VRAM Math (GQA), Time-Slicing vs MIG & Fake GPU* | [`labs/m2-k8s-gpu/`](./labs/m2-k8s-gpu/) | สัปดาห์ที่ 3–4 (30 ชม.) | พร้อมใช้งาน |
 | **บทที่ 3** | [**`chapters/03-vllm-serving-optimization.md`**](./chapters/03-vllm-serving-optimization.md)<br>*เจาะลึก `vLLM` V1 Engine, PagedAttention, Continuous Batching, Prefix Caching (APC), Quantization (AWQ/FP8), Thai Eval Gate & Unit Economics* | [`labs/m3-vllm/`](./labs/m3-vllm/) | สัปดาห์ที่ 5–6 (30 ชม.) | พร้อมใช้งาน |
@@ -187,7 +188,7 @@ docker compose -f docker-compose.lab.yml run --rm --service-ports lab
    ```bash
    python3 scripts/make check-env
    ```
-3. **รันชุดตรวจสอบอัตโนมัติฉบับเต็มตาม CI (`Static M1–M7 + Optional AWS`, `Manuscript Check`, `51-Test E2E Suite`):**
+3. **รันชุดตรวจสอบอัตโนมัติฉบับเต็มตาม CI (`Static M0–M7 + Optional AWS`, `Manuscript Check`, `51-Test E2E Suite`):**
    ```bash
    python3 scripts/make verify-static
    python3 scripts/build_manuscript.py --check

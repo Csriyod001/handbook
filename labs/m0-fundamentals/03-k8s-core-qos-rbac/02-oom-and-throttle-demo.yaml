@@ -1,0 +1,70 @@
+# Educational Comparison: OOMKilled (ExitCode 137) vs Avoiding CPU CFS Throttling
+apiVersion: v1
+kind: Pod
+metadata:
+  name: m0-oom-drill-pod
+  namespace: ai-platform
+  labels:
+    app: m0-oom-drill
+spec:
+  restartPolicy: Never
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+  containers:
+    - name: oom-demo
+      image: python:3.12-slim
+      # Allocates 128 MiB inside a 64 MiB memory limit -> triggers cgroup OOMKiller (ExitCode 137)
+      command:
+        - python3
+        - -c
+        - "buf = bytearray(128 * 1024 * 1024); buf[::4096] = b'x' * (len(buf)//4096)"
+      # requests < limits -> Burstable QoS Class
+      resources:
+        requests:
+          cpu: "50m"
+          memory: "32Mi"
+        limits:
+          cpu: "200m"
+          memory: "64Mi"
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+---
+# Production Tip for Latency-Sensitive Tokenizers / Gateways:
+# Set memory requests == limits (prevent unexpected OOM eviction),
+# but omit CPU limits (or keep ample headroom) to avoid Linux CFS CPU throttling spikes.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: m0-no-cpu-throttle-pod
+  namespace: ai-platform
+  labels:
+    app: m0-no-cpu-throttle
+spec:
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 10001
+  containers:
+    - name: latency-sensitive-worker
+      image: python:3.12-slim
+      command: ["python3", "-m", "http.server", "8000", "--directory", "/tmp"]
+      resources:
+        requests:
+          cpu: "250m"
+          memory: "128Mi"
+        limits:
+          memory: "128Mi"
+      securityContext:
+        allowPrivilegeEscalation: false
+        readOnlyRootFilesystem: true
+        capabilities:
+          drop: ["ALL"]
+      volumeMounts:
+        - name: tmp-dir
+          mountPath: /tmp
+  volumes:
+    - name: tmp-dir
+      emptyDir: {}

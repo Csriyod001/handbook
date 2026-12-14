@@ -303,6 +303,10 @@ docker rm -f ai-inference-test
 #### ขั้นตอนที่ 4: ตรวจสอบและรันโค้ด OpenTofu แบบ 2 ขั้น (`infra/` → `infra/k8s-bootstrap/`)
 ในโฟลเดอร์ [`labs/m1-foundations/infra/`](../labs/m1-foundations/infra/) เราออกแบบโค้ด Infrastructure as Code ที่ยึดค่าตัวแปรกลางจาก `SPEC_AND_STYLE_GUIDE.md` ทุกประการ และแยกออกเป็น 2 Stage เพื่อไม่ให้ `provider "kubernetes"` พึ่งพา output ของ `kind_cluster` ภายใน root เดียวกัน (ทำให้ `tofu plan` / `tofu apply` ทำงานได้สะอาดตั้งแต่รอบแรก):
 
+> [!NOTE]
+> **ทำไมต้องปิด `kindnetd` แล้วลง `Cilium eBPF` ก่อน Stage 2?**
+> **CNI (Container Network Interface)** คือปลั๊กอินที่แจก IP และคุมการเชื่อมต่อระหว่าง Pod ใน Kubernetes โดยตัวพื้นฐานของ `kind` (`kindnetd`) **ไม่บังคับใช้กฎ `NetworkPolicy` จริง** เราจึงปิดมัน (`disable_default_cni = true`) แล้วติดตั้ง **Cilium eBPF** (พร้อม **Hubble** สำหรับดู Flow เครือข่าย) แทน และต้องรัน `install-cilium.sh` หลัง Stage 1 เพื่อให้นำปลั๊กอินเครือข่ายขึ้นก่อน โหนดจึงจะเปลี่ยนสถานะเป็น `Ready` สำหรับ Stage 2 ได้ครับ
+
 ```bash
 # (จากรากโปรเจกต์ ai-infra-handbook/)
 # Stage 1: สร้างคลัสเตอร์ Kind 3 โหนด (`ai-platform-local`) พร้อม extraMounts /cache/huggingface

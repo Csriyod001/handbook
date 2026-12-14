@@ -136,6 +136,10 @@ $$\text{Quantile}(q) = B_{\text{lower}} + (B_{\text{upper}} - B_{\text{lower}}) 
 | **Preemption Rate (Recomputes/sec)** | `sum(rate(vllm:num_preemptions_total[5m]))` | ต้องเท่ากับ `0` (Alert ทันทีเมื่อ `> 0`) |
 | **Total Output Token Throughput** | `sum(rate(vllm:generation_tokens_total[1m]))` | ติดตามความจุรวมของคลัสเตอร์ (Tokens/sec) |
 
+> [!WARNING]
+> **ข้อควรระวังพื้นฐาน: Prometheus Pull Model & High-Cardinality Trap**  
+> Prometheus ทำงานแบบ **Pull-based Scrape** (วิ่งไปดึง `/metrics` จาก Pod ทุกๆ 15–30 วินาที) และเก็บแต่ละชุด Label เป็น 1 Time Series แยกกัน **ห้ามนำค่าที่เปลี่ยนไปเรื่อยๆ อย่าง `user_id`, `request_id`, หรือ `prompt_hash` มาใส่เป็น Label ใน Prometheus Metric โดยเด็ดขาด** เพราะจะทำให้เกิด **Cardinality Explosion** จน Prometheus กิน RAM ทะลุเพดานและล่มทั้งระบบ (ให้เก็บ `user_id`/`request_id` ไว้ใน Structured JSON Logs หรือ OTel Trace Span Attributes แทน)
+
 ### 3.3 คณิตศาสตร์การขยายขนาดด้วย KEDA (`ScaledObject`) และ Error Budget Burn Rate
 
 #### 1. สมการคำนวณจำนวนพอดเป้าหมายของ KEDA (Desired Replicas Formula)

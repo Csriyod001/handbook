@@ -1,0 +1,11 @@
+# Anti-Pattern Example: Shell-form CMD wraps the app in `/bin/sh -c`,
+# which swallows SIGTERM instead of forwarding it to Python.
+# Docker/Kubernetes waits 10s-30s and then kills the container with SIGKILL (ExitCode 137).
+FROM python:3.12-slim
+
+RUN useradd --uid 10001 --create-home appuser
+WORKDIR /app
+COPY app.py /app/app.py
+
+USER 10001
+CMD python3 /app/app.py

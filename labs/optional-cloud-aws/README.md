@@ -40,6 +40,24 @@
 
 ---
 
+## 3.1 พื้นฐาน Cloud VPC Networking สำหรับ GPU Cluster (สิ่งที่ควรรู้ก่อนขึ้น Production)
+
+ในระบบจริงระดับองค์กร เราจะไม่เปิดพอร์ต SSH หรือวาง GPU Node ไว้บน Public Internet โดยตรง แต่จะวางใน **Private Subnet** ภายใน **VPC (Virtual Private Cloud)**:
+
+```mermaid
+flowchart LR
+    Eng["Engineer (AWS CLI / Console)"] -->|"AWS SSM Session (No Port 22)"| GPU["Private Subnet: GPU Node (g6.xlarge, SG: Egress HTTPS Only)"]
+    GPU -->|"Gateway VPC Endpoint ($0 Data Transfer)"| S3[("Amazon S3 (Model Cache)")]
+    GPU -->|"Interface VPC Endpoint / PrivateLink"| ECR["Amazon ECR (Container Images)"]
+    GPU -.->|"Outbound Package Updates"| NAT["Public Subnet: NAT Gateway -> Internet"]
+```
+
+- **Security Group (SG):** ทำหน้าที่เป็น Stateful Firewall ระดับ Instance — ในแล็บนี้เราไม่เปิด Inbound Port 22 เลย (ใช้ SSM แทน) เพื่อตัดความเสี่ยง Brute-force
+- **VPC Endpoint สำหรับ S3 & ECR:** การดึงโมเดล 15 GB ผ่าน **NAT Gateway** มีค่า Data Processing (`~$0.045/GB`) แต่การใช้ **S3 Gateway VPC Endpoint** วิ่งใน Region เดียวกันฟรีทั้งหมดและเร็วกว่ามาก
+- **Cross-AZ Data Transfer:** การส่งข้อมูลข้าม Availability Zone (AZ) มีค่าใช้จ่าย (`~$0.01–$0.02/GB`) และเพิ่ม Network Latency ดังนั้น Pod ที่คุยกับ Shared Storage (`EFS`/`FSx`) หรือ Redis ควรวางให้อยู่ใน AZ เดียวกันเมื่อเป็นไปได้
+
+---
+
 ## 4. คำสั่งใช้งาน OpenTofu
 ```bash
 cd labs/optional-cloud-aws/infra

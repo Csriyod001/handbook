@@ -25,6 +25,7 @@ DIST_FILE = REPO_ROOT / "dist" / "FULL_MANUSCRIPT.md"
 SOURCE_FILES: list[tuple[str, str]] = [
     ("README", "README.md"),
     ("CH00", "chapters/00-onboarding-and-setup.md"),
+    ("CH00B", "chapters/00b-core-fundamentals.md"),
     ("CH01", "chapters/01-foundations-containers-iac.md"),
     ("CH02", "chapters/02-kubernetes-gpu-orchestration.md"),
     ("CH03", "chapters/03-vllm-serving-optimization.md"),
@@ -585,6 +586,7 @@ def build_manuscript(check_only: bool = False) -> int:
     part_banners = {
         "README": "> **ส่วนนำ — ภาพรวมแผนการเรียนรู้และสถาปัตยกรรมหลัก** ([`README.md`](../README.md))",
         "CH00": "> **ส่วนที่ 0 — Onboarding & 16GB RAM Setup** ([`chapters/00-onboarding-and-setup.md`](../chapters/00-onboarding-and-setup.md))",
+        "CH00B": "> **ส่วนที่ 0ข — Module 0: Core Infrastructure & AI Systems Fundamentals** ([`chapters/00b-core-fundamentals.md`](../chapters/00b-core-fundamentals.md))",
         "CH01": "> **ส่วนที่ 1 — Module 1: Containers, Bounded Queue & IaC** ([`chapters/01-foundations-containers-iac.md`](../chapters/01-foundations-containers-iac.md))",
         "CH02": "> **ส่วนที่ 2 — Module 2: Kubernetes & GPU Orchestration** ([`chapters/02-kubernetes-gpu-orchestration.md`](../chapters/02-kubernetes-gpu-orchestration.md))",
         "CH03": "> **ส่วนที่ 3 — Module 3: Model Serving & `vLLM` Optimization** ([`chapters/03-vllm-serving-optimization.md`](../chapters/03-vllm-serving-optimization.md))",

@@ -214,4 +214,17 @@ python3 scripts/make verify-static
 ### 5.1 เกณฑ์ผ่านของบทที่ 0 (Pass Criteria ก่อนเริ่มบทที่ 1)
 - [ ] คำสั่ง `make check-env` แสดงสถานะ `[OK]` สำหรับการตรวจสอบ RAM, พื้นที่ดิสก์ และโฟลเดอร์แคช
 - [ ] อ่านและเข้าใจไฟล์มาตรฐานกลาง [**`SPEC_AND_STYLE_GUIDE.md`**](../SPEC_AND_STYLE_GUIDE.md) โดยเฉพาะตารางตัวแปรกลาง (Namespace `ai-platform`, ชื่อโมเดล, และชื่อ Prometheus Metrics ของ `vLLM` V1)
-- [ ] พร้อมเข้าสู่ **บทที่ 1: Reproducible AI Foundations — Containers, CI/CD & Infrastructure as Code** (`chapters/01-foundations-containers-iac.md`)
+
+### 5.2 แบบประเมินความพร้อมก่อนเริ่ม (Pre-Flight Self-Assessment สำหรับผู้เปลี่ยนสาย)
+ก่อนเข้าสู่บทที่ 1 ให้ลองตอบคำถาม 6 ข้อนี้ด้วยตัวเอง:
+1. อธิบายความต่างระหว่าง `CMD python3 app.py` กับ `ENTRYPOINT ["python3", "app.py"]` ต่อการรับสัญญาณ `SIGTERM` ของ PID 1 ได้หรือไม่?
+2. รู้หรือไม่ว่าทำไม `ExitCode 137` (`OOMKilled`) ถึงเกิดขึ้น และ `cgroup` จำกัด RAM อย่างไร?
+3. อธิบายความต่างของ `REST` vs `Server-Sent Events (SSE)` vs `gRPC` และเหตุผลที่ L4 Load Balancer มีปัญหากับ HTTP/2 ได้หรือไม่?
+4. แยก `requests` vs `limits` บน Kubernetes (`Guaranteed` vs `Burstable` QoS), ปัญหา **CPU CFS Throttling**, และหลักการ **RBAC** (`ServiceAccount` / `Role` / `RoleBinding`) ได้หรือไม่?
+5. เข้าใจหรือไม่ว่าทำไมการแคช **K และ V (KV-Cache)** จึงลดงานช่วง Decode จาก $O(S^2)$ เหลือ $O(S)$ และทำไม `FP16` ถึง Overflow ง่ายกว่า `BF16`?
+6. รู้หรือไม่ว่า `OpenTofu` `terraform.tfstate` เก็บอะไร และเกิดอะไรขึ้นเมื่อมี **Configuration Drift**?
+
+> [!TIP]
+> **หากยังตอบไม่ได้ตั้งแต่ 2 ข้อขึ้นไป:** แนะนำให้เรียน [**บทที่ 0ข: Core Fundamentals (`chapters/00b-core-fundamentals.md`)**](../chapters/00b-core-fundamentals.md) และทำแล็บ 5 ชุดใน [`labs/m0-fundamentals/`](../labs/m0-fundamentals/) (ใช้เวลา 4–6 ชม. สำหรับสาย SWE หรือ 8–10 ชม. สำหรับผู้เริ่ม Infra ใหม่, งบ \$0) ให้ครบก่อน แล้วค่อยเริ่ม **บทที่ 1** ([`chapters/01-foundations-containers-iac.md`](../chapters/01-foundations-containers-iac.md)) จะช่วยให้เข้าใจบทที่ 1–7 ลื่นไหลขึ้นมากครับ:
+> - **สาย Data Scientist / ML (ติดข้อ 1–4 หรือข้อ 6):** เน้นทำ **Lab 01 (PID 1/OOM), Lab 02 (SSE), Lab 03 (K8s QoS/RBAC), และ Lab 05 (OpenTofu Drift)**
+> - **สาย SWE / Backend Dev (ติดข้อ 5):** เน้นทำ **Lab 04 (KV-Cache, Thai Token Fertility, FP16 vs BF16, และ RTN vs AWQ)**

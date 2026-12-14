@@ -1,0 +1,10 @@
+# Production Pattern: Exec-form ENTRYPOINT runs Python directly as PID 1,
+# so `docker stop` / Kubernetes SIGTERM reaches the signal handler immediately.
+FROM python:3.12-slim
+
+RUN useradd --uid 10001 --create-home appuser
+WORKDIR /app
+COPY app.py /app/app.py
+
+USER 10001
+ENTRYPOINT ["python3", "/app/app.py"]

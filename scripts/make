@@ -35,6 +35,7 @@ REQUIRED_STRUCTURE = [
     "Makefile",
     "docs/system-design-playbooks.md",
     "chapters/00-onboarding-and-setup.md",
+    "chapters/00b-core-fundamentals.md",
     "chapters/01-foundations-containers-iac.md",
     "chapters/02-kubernetes-gpu-orchestration.md",
     "chapters/03-vllm-serving-optimization.md",
@@ -42,6 +43,7 @@ REQUIRED_STRUCTURE = [
     "chapters/05-observability-autoscaling-sre.md",
     "chapters/06-capstone-siamshield-ai.md",
     "chapters/07-cluster-training-kueue-dra-slurm.md",
+    "labs/m0-fundamentals/verify_m0.sh",
     "labs/m1-foundations/verify_m1.sh",
     "labs/m2-k8s-gpu/verify_m2.sh",
     "labs/m3-vllm/verify_m3.sh",
@@ -136,6 +138,7 @@ def execute_target(target: str, cwd: Path, repo_root: Path, dry_run: bool) -> in
             if rc != 0:
                 return rc
         checks = [
+            (["bash", str(repo_root / "labs/m0-fundamentals/verify_m0.sh")], {"VERIFY_MODE": "static"}),
             (["bash", str(repo_root / "labs/m1-foundations/verify_m1.sh")], {"VERIFY_MODE": "static"}),
             (["bash", str(repo_root / "labs/m2-k8s-gpu/verify_m2.sh")], {"VERIFY_MODE": "static"}),
             (["bash", str(repo_root / "labs/m3-vllm/verify_m3.sh"), "--target", "examples"], {"VERIFY_MODE": "static"}),
@@ -155,6 +158,7 @@ def execute_target(target: str, cwd: Path, repo_root: Path, dry_run: bool) -> in
         if execute_target("check-env", cwd, repo_root, dry_run) != 0:
             return 1
         checks = [
+            ["bash", str(repo_root / "labs/m0-fundamentals/verify_m0.sh")],
             ["bash", str(repo_root / "labs/m1-foundations/verify_m1.sh")],
             ["bash", str(repo_root / "labs/m2-k8s-gpu/verify_m2.sh")],
             ["bash", str(repo_root / "labs/m4-gateway/verify_m4.sh")],

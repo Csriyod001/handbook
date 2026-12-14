@@ -469,6 +469,17 @@ vllmArgs:
   2. **ถ้ามีงาน Batch รันอยู่บนคลัสเตอร์เดียวกัน:** ใช้ **`PriorityClass`** ให้พอด Production มีลำดับความสำคัญสูงกว่าพอด Batch เมื่อตั้ง `maxSurge: 1` พอดใหม่ของ Production จะสั่ง Preempt (เตะ) พอดงาน Batch ออกเพื่อยึด GPU มาทำการ Rolling Update แบบ `maxUnavailable: 0` ได้โดยไม่กระทบลูกค้า
   3. **ถ้าใช้ Cloud Cluster Autoscaler / Karpenter:** ตั้ง `maxSurge: 1` ร่วมกับการเปิดโหนด GPU ชั่วคราว (Spot/On-demand Surge Node) เฉพาะช่วง Deploy แล้วหดกลับเมื่อพอดเก่าถูกถอนออกเสร็จ
 
+#### ตารางเปรียบเทียบกลยุทธ์การ Deploy โมเดล AI บน Kubernetes (Deployment Strategies)
+*(หมายเหตุ: สำหรับพื้นฐาน `requests`/`limits` QoS Class และ CPU CFS Throttling สามารถทบทวนเพิ่มเติมได้ใน [บทที่ 0ข หัวข้อ 3.3](../chapters/00b-core-fundamentals.md))*
+
+| กลยุทธ์ (Strategy) | การใช้ GPU ระหว่าง Rollout | ความเสี่ยง Downtime / Bad Model | กรณีที่เหมาะสมสำหรับ AI Serving |
+| :--- | :---: | :---: | :--- |
+| **`Recreate`** | ใช้ 1× GPU (ลบเก่าก่อนสร้างใหม่) | มี Downtime 35–75 วินาที | Dev/Staging ที่มี GPU ใบเดียว (`maxUnavailable: 100%`) |
+| **`RollingUpdate`** | 1× ถึง 2× (ตาม `maxSurge` / `maxUnavailable`) | ต่ำ หากมี `readinessProbe` + `preStop` | Production ทั่วไปเมื่ออัปเดตโค้ดหรือเวอร์ชันโมเดลที่ผ่าน Eval แล้ว |
+| **`Blue-Green`** | ต้องมี GPU 2× เท่าตัวเต็ม | ต่ำมาก (สลับ Service ทันที + Rollback ไว) | ระบบ Mission-Critical ที่มีโควตา GPU สำรอง |
+| **`Canary` (10% → 100%)** | ใช้ GPU เพิ่ม 1 Pod สำหรับ Canary | ต่ำที่สุด (จำกัดผลกระทบเฉพาะบาง % ทราฟฟิก) | ทดสอบโมเดลที่ทำ Quantization ใหม่ (AWQ/FP8) บนทราฟฟิกจริง |
+| **`Shadow` (Dark Launch)** | 2× (Copy ทราฟฟิกไปรันเงียบๆ ไม่ส่งกลับผู้ใช้) | **0% ต่อผู้ใช้** (แต่จ่ายค่า GPU 2 เท่า) | เปรียบเทียบคุณภาพและ Latency ระหว่างโมเดลเก่า-ใหม่ก่อนเปิดใช้จริง |
+
 ---
 
 ### คำถามข้อที่ 5: การออกแบบ Kubernetes Probes ทั้ง 3 ตัวสำหรับโมเดลขนาดใหญ่
